@@ -1,0 +1,23 @@
+# Pace
+
+A personal task manager and daily planner built for a static Vercel site and a hosted Supabase project.
+
+## 1. Set up Supabase
+
+1. Sign in to [Supabase](https://supabase.com/dashboard), click **New project**, choose your free organization, enter **Pace**, generate and save a database password, pick a nearby region, then click **Create new project**. Wait for provisioning.
+2. Open **SQL Editor → New query**. Paste the entire [migration](supabase/migrations/001_pace.sql) and click **Run** once on the fresh project. The migration creates three tables, owner-only RLS, the sync function, update triggers and the Realtime publication memberships.
+3. Open **Database → Publications → supabase_realtime**. Verify **tasks**, **categories** and **focus_sessions** are enabled. If a switch is off, enable it. To verify in SQL Editor, run the query below. Expect three rows with RLS and Realtime both true.
+4. Open **Authentication → Sign In / Providers → Email** and enable email authentication. Under **Authentication → Users → Add user → Create new user**, enter your email and a password, select **Auto Confirm User** and create the account. Under **Authentication → Sign In / Providers → User Signups**, turn off **Allow new users to sign up** and save. Pace uses the same email and password on each device.
+5. Open **Authentication → URL Configuration**. Set **Site URL** to `http://localhost:5173` for development. Under **Redirect URLs**, click **Add URL**, enter `http://localhost:5173/`, and save. After deployment, update these settings as described below.
+6. Click **Connect** in your project and copy the **Project URL**. Open **Settings → API Keys** and copy the publishable key, or the legacy **anon** public key. Copy `.env.example` to `.env.local` at the repository root. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` respectively. Only the public client key belongs in Vite.
+
+```sql
+select t.tablename, t.rowsecurity as rls,
+       exists (select 1 from pg_publication_tables p
+               where p.pubname='supabase_realtime' and p.schemaname=t.schemaname
+                 and p.tablename=t.tablename) as realtime
+from pg_tables t where t.schemaname='public'
+  and t.tablename in ('tasks','categories','focus_sessions');
+```
+
+Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postgres-changes), [auth configuration](https://supabase.com/docs/guides/auth/general-configuration), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
