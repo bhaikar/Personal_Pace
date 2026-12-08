@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useState} from 'react'
-import {ListChecks,Plus} from 'lucide-react'
+import {CalendarDays,CloudCheck,ListChecks,Plus} from 'lucide-react'
 import { Auth, Brand, useIdentity } from '../features/Auth'
+import { Today } from '../features/Today'
 import { Tasks,TaskEditor } from '../features/Tasks'
 import { useStore } from '../data/store'
 import {newTask,type Task,type Change} from '../data/model'
@@ -8,6 +9,8 @@ import {completion} from '../lib/tasks'
 import {WorkspaceContext} from './workspace'
 function Workspace({owner}:{owner:string}) {
   const {data,save:write,status,error}=useStore(owner)
+  const [page,setPage]=useState<'Today'|'Tasks'>('Today'),[now,setNow]=useState(()=>new Date())
+  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return ()=>clearInterval(timer)},[])
   const [editor,setEditor]=useState<Task|null>(null),[search,setSearch]=useState('')
   const [toast,setToast]=useState<{message:string;undo?:Change[]}|null>(null)
   const add=useCallback((parent?:string)=>setEditor({...newTask(owner),parent_id:parent??null}),[owner])
@@ -25,11 +28,11 @@ function Workspace({owner}:{owner:string}) {
   useEffect(()=>{const handler=(e:KeyboardEvent)=>{
     if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')|| (e.target instanceof HTMLElement && (e.target.matches('input,textarea,select')||e.target.isContentEditable)))return
     if(e.key.toLowerCase()==='n'){e.preventDefault();add()}
-    if(e.key==='/'){e.preventDefault();document.getElementById('task-search')?.focus()}
+    if(e.key==='/'){e.preventDefault();setPage('Tasks');requestAnimationFrame(()=>document.getElementById('task-search')?.focus())}
   };window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[add])
   return <WorkspaceContext.Provider value={{owner,data,save,edit:setEditor,add,finish,report}}><div className="shell">
-    <aside><Brand/><nav><button><ListChecks/>Tasks</button><button onClick={()=>add()}><Plus/>Add task</button></nav><small>{status}</small></aside>
-    <main className="content">{error&&<p role="alert">{error}</p>}<Tasks search={search} setSearch={setSearch}/></main>
+    <aside><Brand/><nav aria-label="Workspace"><button aria-current={page==='Today'?'page':undefined} onClick={()=>setPage('Today')}><CalendarDays/>Today</button><button aria-current={page==='Tasks'?'page':undefined} onClick={()=>setPage('Tasks')}><ListChecks/>Tasks</button><button className="mobile-add" onClick={()=>add()}><Plus/>Add</button></nav><small className="sync"><CloudCheck size={16}/>{status}</small></aside>
+    <main className="content">{error&&<p role="alert">{error}</p>}{page==='Today'?<Today now={now}/>:<Tasks search={search} setSearch={setSearch}/>}</main>
     {editor&&<TaskEditor key={editor.id} initial={editor} close={()=>setEditor(null)}/>}
     {toast&&<div className="toast" role="status">{toast.message}{toast.undo&&<button onClick={()=>void save(toast.undo!,'Change undone').catch(e=>report(String(e)))}>Undo</button>}<button aria-label="Dismiss" onClick={()=>setToast(null)}>×</button></div>}
     </div></WorkspaceContext.Provider>
