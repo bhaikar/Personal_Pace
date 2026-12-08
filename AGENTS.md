@@ -12,21 +12,29 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 
 - Workspace is D:\PROJECT\PROJECT\Personal-analytic.
 - Origin is https://github.com/bhaikar/Personal_Pace.git and the branch is main.
-- Implementation checkpoints ended at e2d6c5d. Commit 43850b0 added initial agent guidance. This handoff is a subsequent documentation checkpoint.
+- The latest release checkpoint is `7f8609e Version-1`, verified on GitHub main. It committed the private-file ignore rule. The preceding `0421169 Vesrion-1` was an empty release marker. Use these as release references when later documentation commits advance main.
 - After every checkpoint, run relevant tests and npm run build, fix failures, update documentation as needed, commit, push to origin/main, and verify the remote commit. Tell the user what changed, how to test it, and whether the push succeeded.
 - Inspect the diff and stage explicit paths. Preserve unrelated user edits.
-- The user explicitly requested that pace-private.txt and its .gitignore change stay local. Preserve both. Keep that file's contents out of documentation, commits, tool output and messages.
+- Keep pace-private.txt local. The tracked .gitignore now excludes it. Preserve that rule and keep the file’s contents out of documentation, commits, tool output and messages.
 - .env.local and other .env files are ignored. .env.example is tracked and must have empty placeholder values. Keep keys out of commits and tool output.
 - Git commands in the sandbox may report dubious ownership. A command-scoped safe.directory for this workspace has worked. Git writes and network operations have required approved escalation in this environment.
 
 ## Resume here
 
-The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration history records 20261208214914 (`pace`) and 20261208214959 (`pace_client_grants`). Use follow-up migrations for changes. The first migration requires an empty schema.
+The app and hosted Supabase setup are complete through the Version-1 checkpoint. Both repository migrations are installed. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
 
-1. The owner account is confirmed, email authentication is enabled and public signups are disabled, verified on 2026-12-09. The owner signed in privately and Pace reached Synced. Session persistence across reload passed.
-2. Hosted UI checks passed for task creation and edits, two tabs sharing an edit, soft deletion and Undo. External database edits appeared without reload for tasks and categories. A focus session logged through Pace reached Postgres, and external duration and tombstone updates changed Stats. The UI reported Realtime connected. The two browser tabs shared origin storage, so independent-device verification remains pending.
-3. Hosted offline replay and conflict convergence passed on 2026-12-09. A temporary test route served the production shell from its service-worker cache with outbound connections blocked for that document. The signed-in app showed Offline. A new task and a rename survived a reload. A hosted read confirmed the new task was absent and the original title still present. A separate database session then applied a newer rename. Opening the normal planner URL restored connectivity. Pace reached Synced, uploaded exactly one queued task and displayed the newer hosted title. Postgres retained the newer title and its change sequence. Both verification tasks were soft-deleted. This exercised replay on reopening the app, with a database session as the concurrent writer. Physical two-device testing and checking the development redirect URLs remain available as separate checks.
-4. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings.
+Vercel deployment is pending authorization. Follow the [deployment instructions](README.md#deploy-to-vercel), set both Vite environment variables, and use the assigned production origin for the Supabase Site URL and redirect allowlist. Verify the development redirect settings in the dashboard as well. After deployment, test the production URL on a laptop and phone with separate browser storage, including a reconnect while the app stays open.
+
+## Hosted verification checkpoints
+
+| Commit | Verified outcome |
+| --- | --- |
+| `d54aef1` | Installed the schema and narrowed client grants. Hosted migration history records `20261208214914 pace` and `20261208214959 pace_client_grants`. |
+| `31c4e09` | Verified the confirmed owner account, email/password sign-in, disabled public signups and session persistence. Task edits, soft deletion and Undo propagated across two tabs sharing browser storage. Category edits and focus-session changes reached the UI. |
+| `e44e5fe` | Checked the production build against hosted Postgres. A browser edit reached the database, a database edit appeared without refresh, and Pace returned to Synced after reload. The active task lists matched after cleanup. |
+| `8055115` | Verified offline persistence, reconnect replay and last-write-wins conflict handling through the production app against hosted Postgres. |
+
+For the offline check, a temporary test route served the cached production shell and blocked outbound connections for one signed-in document. A new task and a rename survived reload while Postgres still held the baseline. A separate database session renamed the same task later. Reopening the normal planner restored connectivity, uploaded the queued task exactly once and preserved the newer hosted rename in both the UI and Postgres. The two test tasks were soft-deleted and the production build was regenerated to remove the test route. Physical two-device testing and an in-place network reconnect remain separate checks.
 
 ## Supabase connection and environment
 
@@ -36,9 +44,9 @@ The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration hi
 - Optional supabase/agent-skills installation has not been performed.
 - The public client key in ignored .env.local was accepted by the project's Auth settings endpoint. Keep .env.example values empty.
 - The development server was replaced with production preview on port 5173 for the hosted PWA tests. Check the listener before starting another instance. To resume development, stop only that preview process and run npm run dev -- --host 0.0.0.0.
-- The hosted catalog verified all three owner RLS policies, authenticated read/insert/update grants, sync indexes, stamp triggers, Realtime memberships and the security-invoker RPC with if_absent support. Migration 002 removes broader hosted default privileges on the sequence and trigger function. The security advisor returned zero findings after migration.
-- The later account/sync security advisor check reported Auth leaked-password protection disabled. No Pace table or RPC finding was returned. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
-- A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. This preceded owner account creation. See Resume here for subsequent authenticated UI checks.
+- The hosted catalog verified all three owner RLS policies, authenticated read/insert/update grants, sync indexes, stamp triggers, Realtime memberships and the security-invoker RPC with if_absent support. Migration 002 removes broader hosted default privileges on the sequence and trigger function.
+- The 2026-12-09 security advisor check reported Auth leaked-password protection disabled. No Pace table or RPC finding was returned. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+- A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. This preceded owner account creation. See Hosted verification checkpoints for the authenticated UI results.
 
 ## Implemented features
 
@@ -82,11 +90,11 @@ Offline use requires opening and signing into each installation online once. Tes
 
 Use Node 22.12 or newer. Run npm ci when dependencies need installation, npm run dev for development, npm test for automated checks, npm run build for strict TypeScript and production output, and npm run preview -- --port 4173 for production PWA testing.
 
-Last completed verification before this handoff:
+Local verification at the Version-1 handoff
 
 - All 12 tests passed, as did strict TypeScript and the production PWA build.
 - A temporary isolated PGlite harness tested migration execution, RPC behavior, stale-write rejection, priority cap and owner isolation. Hosted Supabase was not part of that check.
 - A temporary headless Edge harness against a local test endpoint tested sign-in, priorities, time blocks, focus logging, categories, backup round trip, dark mode, mobile overflow, offline reload and reconnect replay. Hosted Auth and online sync were subsequently checked through the current browser as recorded above.
-- Temporary harnesses were outside the repository. The committed tests and README manual checks are available to the next chat.
+- The local PGlite and Edge harnesses were outside the repository. The committed tests and README manual checks are available to the next chat.
 
 Report hosted verification separately from local results. Update this file when completing Supabase setup or deployment so later chats can resume accurately.
