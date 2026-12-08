@@ -33,3 +33,7 @@ Run `npm run dev`. Open Tasks, press **N**, enter a title and save. Use **Add de
 ## 4. Test the planner
 
 Run `npm run dev` and open Today. Add tasks with **Add to today**, choose up to three priorities, and drag a task onto an hour. On a phone, tap the hour and choose the task and duration. Open **End-of-day wrap-up** and move an unfinished task to tomorrow. Verify its deadline and time block in Tasks.
+
+## 5. Test focus and stats
+
+Run `npm run dev`. Select a task under **Today → Focus session**, start the timer, refresh and check its remaining time. Choose **Finish and log** to record elapsed seconds or let it finish automatically. A short break is available after a work interval. Complete a task, then open Stats. Weeks start Monday. The streak counts consecutive local dates with a completion, starting yesterday if today is still empty.
