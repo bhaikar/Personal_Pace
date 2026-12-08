@@ -45,3 +45,40 @@ Run `npm test`, then `npm run build` and `npm run preview -- --port 4173`. Sign 
 Pace stores each account's pending batches and records in IndexedDB. A batch is committed locally before it appears in the UI. Each reconnect replays batches with their original edit times, then pulls paginated changes. Postgres assigns a per-write sequence under an owner lock. This sequence is the incremental sync watermark, so an offline edit with an old wall-clock timestamp can still reach every device. `updated_at` chooses the winning row. Keep device clocks set automatically. Realtime wakes the pull loop on all three tables, with catch-up on foregrounding, resubscription and a 30-second retry. Supabase outages leave the queue intact. The app must be open to replay it.
 
 Use the deployed HTTPS URL for installation on phones. On iPhone open Safari, tap **Share → Add to Home Screen → Add**. In Chrome or Edge use the address-bar install icon or the browser menu's **Install** option. Open Pace and sign in online once per installation before going offline. Browser storage clearing removes local data including unsent edits.
+
+## 7. Settings and deployment
+
+Run `npm run dev`. Under Settings, add a category, switch between light, dark and device appearance, and export a JSON backup. Import the file, review the record count and click **Restore backup**. Restore merges records by ID into the same account. A matching ID takes the backup value as a new edit. The backup contains your planner data as plain text.
+
+### Deploy to Vercel
+
+1. Sign in to [Vercel](https://vercel.com/dashboard). Click **Add New → Project**.
+2. Under **Import Git Repository**, connect your GitHub account if prompted. Grant access to **bhaikar/Personal_Pace**, find **Personal_Pace**, and click **Import**.
+3. Set the project name to an available name. Choose **Vite** under **Framework Preset**, leave **Root Directory** at the repository root, and use **main** as the production branch. Under **Build and Output Settings**, use **npm run build** for Build Command and **dist** for Output Directory. The repository includes these defaults.
+4. Expand **Environment Variables** and add the following two values from the same Supabase project. Enable the **Production** environment for both. Include **Preview** if you want preview deployments to access that project.
+
+   | Name | Value |
+   | --- | --- |
+   | `VITE_SUPABASE_URL` | Project URL, e.g. `https://your-project-ref.supabase.co` |
+   | `VITE_SUPABASE_ANON_KEY` | Publishable key or legacy anon public key |
+
+5. Click **Deploy**. After the build finishes, open **Visit**, and copy the stable production origin, e.g. `https://your-project.vercel.app`.
+6. Open the Supabase project. Go to **Authentication → URL Configuration**. Set **Site URL** to the production origin, then click **Save changes**. Under **Redirect URLs → Add URL**, add that same URL with a trailing slash, e.g. `https://your-project.vercel.app/`. Keep `http://localhost:5173/` for local development. If using a custom domain, repeat for that origin. Password sign-in itself requires no redirect.
+7. Open the production URL on your laptop and phone, sign in with the same account, and create a task on one device. Check it arrives on the other without refreshing. Repeat with a category, a completed focus session, and a deletion. Disconnect the phone, edit a task, reload, reconnect, and verify convergence on both devices.
+8. To change keys later, use **Vercel project → Settings → Environment Variables**. Save the values, then open **Deployments → latest deployment → ⋯ → Redeploy** so Vite embeds the new public values.
+
+Provider references: [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite), [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables), [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys).
+
+### Project layout
+
+```text
+supabase/migrations/   Schema, RLS, triggers, Realtime and transactional writes
+src/app/               Navigation, workspace provider, theme and dialogs
+src/data/              Validation, Supabase client, sync engine and IndexedDB
+src/features/          Sign-in, Tasks, Today, focus timer, stats and Settings
+src/lib/               Local dates, recurrence, smart groups and backups
+tests/                 Domain and durable sync tests
+public/                PWA icons
+```
+
+If you ran the SQL from the initial migration checkpoint while following development, update the existing sync function by running the final `create or replace function public.pace_apply` statement, ending at its `end $$;`, in SQL Editor. Fresh projects receive this version in step 1.

@@ -1,0 +1,218 @@
+import { useState } from 'react'
+import { Download, LogOut, Palette, Plus, Trash2, Upload } from 'lucide-react'
+import { z } from 'zod'
+import { useWorkspace } from '../app/workspace'
+import { categorySchema, type Change } from '../data/model'
+import { backend } from '../data/client'
+import { exportBackup, restoreChanges } from '../lib/backup'
+import { dayKey } from '../lib/tasks'
+export function Settings({
+  theme,
+  onTheme,
+}: {
+  theme: string
+  onTheme: (value: string) => void
+}) {
+  const w = useWorkspace(),
+    [name, setName] = useState(''),
+    [color, setColor] = useState('#547e62')
+  const [error, setError] = useState(''),
+    [restore, setRestore] = useState<Change[] | null>(null),
+    [busy, setBusy] = useState(false)
+  async function act(action: () => Promise<void>) {
+    setError('')
+    setBusy(true)
+    try {
+      await action()
+    } catch (e) {
+      setError(
+        e instanceof z.ZodError
+          ? e.issues[0].message
+          : e instanceof Error
+            ? e.message
+            : String(e),
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  function download() {
+    const blob = new Blob([JSON.stringify(exportBackup(w.data), null, 2)], {
+      type: 'application/json',
+    })
+    const url = URL.createObjectURL(blob),
+      a = document.createElement('a')
+    a.href = url
+    a.download = 'pace-' + dayKey() + '.json'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+  return (
+    <>
+      <header className="page-head">
+        <h1>Settings</h1>
+      </header>
+      <div className="stack settings">
+        <section className="card">
+          <h2>Appearance</h2>
+          <label>
+            Color mode
+            <select value={theme} onChange={(e) => onTheme(e.target.value)}>
+              <option value="system">Use device setting</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+        </section>
+        <section className="card">
+          <h2>
+            <Palette size={19} />
+            Categories
+          </h2>
+          {w.data.categories
+            .filter((c) => !c.deleted_at)
+            .map((c) => (
+              <div className="category-line" key={c.id}>
+                <i className="color-dot" style={{ background: c.color }} />
+                <span>{c.name}</span>
+                <button
+                  disabled={busy}
+                  className="icon"
+                  aria-label={'Delete category ' + c.name}
+                  onClick={() =>
+                    void act(() =>
+                      w.save(
+                        [
+                          {
+                            table: 'categories',
+                            row: { ...c, deleted_at: new Date().toISOString() },
+                          },
+                        ],
+                        'Category removed',
+                        [{ table: 'categories', row: c }],
+                      ),
+                    )
+                  }
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          <form
+            className="category-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void act(async () => {
+                const row = categorySchema.parse({
+                  id: crypto.randomUUID(),
+                  user_id: w.owner,
+                  name,
+                  color,
+                  updated_at: new Date().toISOString(),
+                  deleted_at: null,
+                })
+                await w.save([{ table: 'categories', row }], 'Category added')
+                setName('')
+              })
+            }}
+          >
+            <label>
+              Category name
+              <input
+                required
+                maxLength={80}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Personal"
+              />
+            </label>
+            <label>
+              Color
+              <input
+                type="color"
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+              />
+            </label>
+            <button disabled={busy} className="secondary">
+              <Plus size={15} />
+              Add
+            </button>
+          </form>
+        </section>
+        <section className="card">
+          <h2>JSON backup</h2>
+          <p>
+            Back up tasks, categories and focus sessions, including pending
+            edits and deleted records.
+          </p>
+          <div className="backup-actions">
+            <button className="secondary" onClick={download}>
+              <Download size={16} />
+              Export JSON
+            </button>
+            <label className="file-button">
+              <Upload size={16} />
+              Import JSON
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  setRestore(null)
+                  if (file)
+                    void act(async () => {
+                      setRestore(
+                        restoreChanges(JSON.parse(await file.text()), w.owner),
+                      )
+                    })
+                }}
+              />
+            </label>
+          </div>
+          {restore && (
+            <div className="restore">
+              <p>
+                Restore {restore.length} records? Matching IDs will use the
+                backup values. Other records stay in your planner.
+              </p>
+              <button
+                className="primary"
+                disabled={busy || !restore.length}
+                onClick={() =>
+                  void act(async () => {
+                    await w.save(restore, 'Backup restored')
+                    setRestore(null)
+                  })
+                }
+              >
+                Restore backup
+              </button>
+              <button onClick={() => setRestore(null)}>Cancel</button>
+            </div>
+          )}
+        </section>
+        <section className="card">
+          <h2>Account</h2>
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() =>
+              void act(async () => {
+                const { error } = await backend().auth.signOut({
+                  scope: 'local',
+                })
+                if (error) throw error
+              })
+            }
+          >
+            <LogOut size={16} />
+            Sign out on this device
+          </button>
+        </section>
+        {error && <p role="alert">{error}</p>}
+      </div>
+    </>
+  )
+}

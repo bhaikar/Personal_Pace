@@ -1,45 +1,216 @@
-import {useCallback,useEffect,useState} from 'react'
-import {BarChart3,CalendarDays,CloudCheck,ListChecks,Plus} from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  BarChart3,
+  CalendarDays,
+  CloudCheck,
+  CloudOff,
+  RefreshCw,
+  Settings2,
+  ListChecks,
+  Plus,
+} from 'lucide-react'
 import { Auth, Brand, useIdentity } from '../features/Auth'
+import { Settings } from '../features/Settings'
+import { useTheme } from './theme'
 import { Focus } from '../features/Focus'
 import { Stats } from '../features/Stats'
 import { Today } from '../features/Today'
-import { Tasks,TaskEditor } from '../features/Tasks'
+import { Tasks, TaskEditor } from '../features/Tasks'
 import { useStore } from '../data/store'
-import {newTask,type Task,type Change} from '../data/model'
-import {completion} from '../lib/tasks'
-import {WorkspaceContext} from './workspace'
-function Workspace({owner}:{owner:string}) {
-  const {data,save:write,status,error}=useStore(owner)
-  const [page,setPage]=useState<'Today'|'Tasks'|'Stats'>('Today'),[now,setNow]=useState(()=>new Date())
-  useEffect(()=>{const timer=window.setInterval(()=>setNow(new Date()),30000);return ()=>clearInterval(timer)},[])
-  const [editor,setEditor]=useState<Task|null>(null),[search,setSearch]=useState('')
-  const [toast,setToast]=useState<{message:string;undo?:Change[]}|null>(null)
-  const add=useCallback((parent?:string)=>setEditor({...newTask(owner),parent_id:parent??null}),[owner])
-  const report=(message:string)=>setToast({message})
-  async function save(changes:Change[],message?:string,undo?:Change[]) {
-    const now=Date.now()
-    await write(changes.map(c=>({...c,row:{...c.row,updated_at:new Date(Math.max(now,Date.parse(c.row.updated_at)+1)).toISOString()}} as Change)))
-    if(message)setToast({message,undo})
+import { newTask, type Task, type Change } from '../data/model'
+import { completion } from '../lib/tasks'
+import { WorkspaceContext } from './workspace'
+function Workspace({
+  owner,
+  theme,
+  setTheme,
+}: { owner: string } & ReturnType<typeof useTheme>) {
+  const { data, save: write, status, error, live } = useStore(owner)
+  const [page, setPage] = useState<'Today' | 'Tasks' | 'Stats' | 'Settings'>(
+      'Today',
+    ),
+    [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+  const [editor, setEditor] = useState<Task | null>(null),
+    [search, setSearch] = useState('')
+  const [toast, setToast] = useState<{
+    message: string
+    undo?: Change[]
+  } | null>(null)
+  const add = useCallback(
+    (parent?: string) =>
+      setEditor({ ...newTask(owner), parent_id: parent ?? null }),
+    [owner],
+  )
+  const report = (message: string) => setToast({ message })
+  async function save(changes: Change[], message?: string, undo?: Change[]) {
+    await write(changes)
+    if (message) setToast({ message, undo })
   }
-  function finish(t:Task){
-    const changes:Change[]=t.status==='done'?[{table:'tasks',row:{...t,status:'todo',completed_at:null}}]:completion(t)
-    const filtered=changes.filter((c,i)=>i===0 || !data.tasks.some(row=>row.id===c.row.id))
-    void save(filtered,t.status==='done'?'Task reopened':'Task completed').catch(e=>report(String(e)))
+  function finish(t: Task) {
+    const changes: Change[] =
+      t.status === 'done'
+        ? [
+            {
+              table: 'tasks',
+              row: { ...t, status: 'todo', completed_at: null },
+            },
+          ]
+        : completion(t)
+    const filtered = changes.filter(
+      (c, i) => i === 0 || !data.tasks.some((row) => row.id === c.row.id),
+    )
+    void save(
+      filtered,
+      t.status === 'done' ? 'Task reopened' : 'Task completed',
+    ).catch((e) => report(String(e)))
   }
-  useEffect(()=>{const handler=(e:KeyboardEvent)=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')|| (e.target instanceof HTMLElement && (e.target.matches('input,textarea,select')||e.target.isContentEditable)))return
-    if(e.key.toLowerCase()==='n'){e.preventDefault();add()}
-    if(e.key==='/'){e.preventDefault();setPage('Tasks');requestAnimationFrame(()=>document.getElementById('task-search')?.focus())}
-  };window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler)},[add])
-  return <WorkspaceContext.Provider value={{owner,data,save,edit:setEditor,add,finish,report}}><div className="shell">
-    <aside><Brand/><nav aria-label="Workspace"><button aria-current={page==='Today'?'page':undefined} onClick={()=>setPage('Today')}><CalendarDays/>Today</button><button aria-current={page==='Tasks'?'page':undefined} onClick={()=>setPage('Tasks')}><ListChecks/>Tasks</button><button className="mobile-add" onClick={()=>add()}><Plus/>Add</button><button aria-current={page==='Stats'?'page':undefined} onClick={()=>setPage('Stats')}><BarChart3/>Stats</button></nav><small className="sync"><CloudCheck size={16}/>{status}</small></aside>
-    <main className="content">{error&&<p role="alert">{error}</p>}{page==='Today'?<Today now={now}/>:page==='Stats'?<Stats now={now}/>:<Tasks search={search} setSearch={setSearch}/>}<Focus visible={page==='Today'}/></main>
-    {editor&&<TaskEditor key={editor.id} initial={editor} close={()=>setEditor(null)}/>}
-    {toast&&<div className="toast" role="status">{toast.message}{toast.undo&&<button onClick={()=>void save(toast.undo!,'Change undone').catch(e=>report(String(e)))}>Undo</button>}<button aria-label="Dismiss" onClick={()=>setToast(null)}>×</button></div>}
-    </div></WorkspaceContext.Provider>
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        document.querySelector('dialog[open]') ||
+        (e.target instanceof HTMLElement &&
+          (e.target.matches('input,textarea,select') ||
+            e.target.isContentEditable))
+      )
+        return
+      if (e.key.toLowerCase() === 'n') {
+        e.preventDefault()
+        add()
+      }
+      if (e.key === '/') {
+        e.preventDefault()
+        setPage('Tasks')
+        requestAnimationFrame(() =>
+          document.getElementById('task-search')?.focus(),
+        )
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [add])
+  return (
+    <WorkspaceContext.Provider
+      value={{ owner, data, save, edit: setEditor, add, finish, report }}
+    >
+      <div className="shell">
+        <aside>
+          <Brand />
+          <nav aria-label="Workspace">
+            <button
+              aria-current={page === 'Today' ? 'page' : undefined}
+              onClick={() => setPage('Today')}
+            >
+              <CalendarDays />
+              Today
+            </button>
+            <button
+              aria-current={page === 'Tasks' ? 'page' : undefined}
+              onClick={() => setPage('Tasks')}
+            >
+              <ListChecks />
+              Tasks
+            </button>
+            <button className="mobile-add" onClick={() => add()}>
+              <Plus />
+              Add
+            </button>
+            <button
+              aria-current={page === 'Stats' ? 'page' : undefined}
+              onClick={() => setPage('Stats')}
+            >
+              <BarChart3 />
+              Stats
+            </button>
+          </nav>
+          <div className="side-bottom">
+            <button
+              className="settings-link"
+              aria-label="Settings"
+              aria-current={page === 'Settings' ? 'page' : undefined}
+              onClick={() => setPage('Settings')}
+            >
+              <Settings2 size={19} />
+              <span>Settings</span>
+            </button>
+            <small
+              className="sync"
+              title={
+                live
+                  ? 'Realtime connected'
+                  : 'Checking for changes on reconnect and every 30 seconds'
+              }
+            >
+              {status === 'Offline' ? (
+                <CloudOff size={16} />
+              ) : status === 'Syncing' ? (
+                <RefreshCw size={16} />
+              ) : (
+                <CloudCheck size={16} />
+              )}{' '}
+              {status}
+            </small>
+          </div>
+        </aside>
+        <main className="content">
+          {error && <p role="alert">{error}</p>}
+          {page === 'Today' ? (
+            <Today now={now} />
+          ) : page === 'Settings' ? (
+            <Settings theme={theme} onTheme={setTheme} />
+          ) : page === 'Stats' ? (
+            <Stats now={now} />
+          ) : (
+            <Tasks search={search} setSearch={setSearch} />
+          )}
+          <Focus visible={page === 'Today'} />
+        </main>
+        {editor && (
+          <TaskEditor
+            key={editor.id}
+            initial={editor}
+            close={() => setEditor(null)}
+          />
+        )}
+        {toast && (
+          <div className="toast" role="status">
+            {toast.message}
+            {toast.undo && (
+              <button
+                onClick={() =>
+                  void save(toast.undo!, 'Change undone').catch((e) =>
+                    report(String(e)),
+                  )
+                }
+              >
+                Undo
+              </button>
+            )}
+            <button aria-label="Dismiss" onClick={() => setToast(null)}>
+              ×
+            </button>
+          </div>
+        )}
+      </div>
+    </WorkspaceContext.Provider>
+  )
 }
 export default function App() {
-  const user=useIdentity()
-  return user===undefined?<main className="auth"><Brand/></main>:user?<Workspace key={user} owner={user}/>:<Auth/>
+  const appearance = useTheme()
+  const user = useIdentity()
+  return user === undefined ? (
+    <main className="auth">
+      <Brand />
+    </main>
+  ) : user ? (
+    <Workspace key={user} owner={user} {...appearance} />
+  ) : (
+    <Auth />
+  )
 }

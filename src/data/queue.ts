@@ -1,82 +1,157 @@
-import {openDB,type DBSchema} from 'idb'
-import {changeSchema,empty,type Change,type Data,type Table} from './model'
+import { openDB, type DBSchema } from 'idb'
+import {
+  changeSchema,
+  empty,
+  type Change,
+  type Data,
+  type Table,
+} from './model'
 
-export const tables:Table[]=['categories','tasks','focus_sessions']
-export type Cursors=Record<Table,number>
-export interface Entry {id:string;changes:Change[]}
+export const tables: Table[] = ['categories', 'tasks', 'focus_sessions']
+export type Cursors = Record<Table, number>
+export interface Entry {
+  id: string
+  changes: Change[]
+}
 export interface Snapshot {
-  confirmed:Data; pending:Entry[]; cursors:Cursors; revision:number
+  confirmed: Data
+  pending: Entry[]
+  cursors: Cursors
+  revision: number
 }
-interface CacheDB extends DBSchema {workspaces:{key:string;value:Snapshot}}
-const database=()=>openDB<CacheDB>('pace-cache',1,{upgrade(db){db.createObjectStore('workspaces')}})
-const blank=():Snapshot=>({confirmed:empty(),pending:[],cursors:{tasks:0,categories:0,focus_sessions:0},revision:0})
-export async function read(owner:string){
-  const db=await database()
-  try {return (await db.get('workspaces',owner))??blank()}finally{db.close()}
+interface CacheDB extends DBSchema {
+  workspaces: { key: string; value: Snapshot }
 }
-async function transact(owner:string,edit:(state:Snapshot)=>void){
-  const db=await database()
+const database = () =>
+  openDB<CacheDB>('pace-cache', 1, {
+    upgrade(db) {
+      db.createObjectStore('workspaces')
+    },
+  })
+const blank = (): Snapshot => ({
+  confirmed: empty(),
+  pending: [],
+  cursors: { tasks: 0, categories: 0, focus_sessions: 0 },
+  revision: 0,
+})
+export async function read(owner: string) {
+  const db = await database()
   try {
-    const tx=db.transaction('workspaces','readwrite')
-    const state=(await tx.store.get(owner))??blank()
-    edit(state);state.revision++
-    await tx.store.put(state,owner);await tx.done
-    return state
-  }finally{db.close()}
+    return (await db.get('workspaces', owner)) ?? blank()
+  } finally {
+    db.close()
+  }
 }
-function merged<T extends {id:string;updated_at:string}>(rows:T[],incoming:T[]){
-  if(!incoming.length)return rows
-  const map=new Map(rows.map(r=>[r.id,r]))
-  for(const row of incoming){
-    const other=map.get(row.id)
-    if(!other||Date.parse(row.updated_at)>=Date.parse(other.updated_at)) map.set(row.id,row)
+async function transact(owner: string, edit: (state: Snapshot) => void) {
+  const db = await database()
+  try {
+    const tx = db.transaction('workspaces', 'readwrite')
+    const state = (await tx.store.get(owner)) ?? blank()
+    edit(state)
+    state.revision++
+    await tx.store.put(state, owner)
+    await tx.done
+    return state
+  } finally {
+    db.close()
+  }
+}
+function merged<T extends { id: string; updated_at: string }>(
+  rows: T[],
+  incoming: T[],
+) {
+  if (!incoming.length) return rows
+  const map = new Map(rows.map((r) => [r.id, r]))
+  for (const row of incoming) {
+    const other = map.get(row.id)
+    if (!other || Date.parse(row.updated_at) >= Date.parse(other.updated_at))
+      map.set(row.id, row)
   }
   return [...map.values()]
 }
-export function merge(data:Data,changes:Change[]):Data {
+export function merge(data: Data, changes: Change[]): Data {
   return {
-    categories:merged(data.categories,changes.flatMap(c=>c.table==='categories'?[c.row]:[])),
-    tasks:merged(data.tasks,changes.flatMap(c=>c.table==='tasks'?[c.row]:[])),
-    focus_sessions:merged(data.focus_sessions,changes.flatMap(c=>c.table==='focus_sessions'?[c.row]:[]))
+    categories: merged(
+      data.categories,
+      changes.flatMap((c) => (c.table === 'categories' ? [c.row] : [])),
+    ),
+    tasks: merged(
+      data.tasks,
+      changes.flatMap((c) => (c.table === 'tasks' ? [c.row] : [])),
+    ),
+    focus_sessions: merged(
+      data.focus_sessions,
+      changes.flatMap((c) => (c.table === 'focus_sessions' ? [c.row] : [])),
+    ),
   }
 }
-export function visible(state:Snapshot){return merge(state.confirmed,state.pending.flatMap(e=>e.changes))}
-export async function enqueue(owner:string,mutations:Change[],now=Date.now()){
-  const validated=mutations.map(c=>changeSchema.parse(c))
-  if(validated.some(c=>c.row.user_id!==owner))throw new Error('The backup or edit belongs to another account.')
-  return transact(owner,state=>{
-    const data=visible(state)
-    const changes=validated.map(c=>{
-      const prior=data[c.table].find(r=>r.id===c.row.id)
-      const stamp=Math.max(now,prior?Date.parse(prior.updated_at)+1:0)
-      return changeSchema.parse({...c,row:{...c.row,updated_at:new Date(stamp).toISOString()}})
+export function visible(state: Snapshot) {
+  let data = state.confirmed
+  for (const entry of state.pending) {
+    const applicable = entry.changes.filter(
+      (c) =>
+        c.table !== 'tasks' ||
+        !c.if_absent ||
+        !data.tasks.some((t) => t.id === c.row.id),
+    )
+    data = merge(data, applicable)
+  }
+  return data
+}
+export async function enqueue(
+  owner: string,
+  mutations: Change[],
+  now = Date.now(),
+) {
+  const validated = mutations.map((c) => changeSchema.parse(c))
+  if (validated.some((c) => c.row.user_id !== owner))
+    throw new Error('The backup or edit belongs to another account.')
+  return transact(owner, (state) => {
+    const data = visible(state)
+    const changes = validated.map((c) => {
+      const prior = data[c.table].find((r) => r.id === c.row.id)
+      const stamp = Math.max(now, prior ? Date.parse(prior.updated_at) + 1 : 0)
+      return changeSchema.parse({
+        ...c,
+        row: { ...c.row, updated_at: new Date(stamp).toISOString() },
+      })
     })
-    state.pending.push({id:crypto.randomUUID(),changes})
+    state.pending.push({ id: crypto.randomUUID(), changes })
   })
 }
 
-export interface Delta {changes:Change[];cursor:number}
-export interface Transport {
-  push:(changes:Change[])=>Promise<void>
-  page:(table:Table,after:number)=>Promise<Delta>
+export interface Delta {
+  changes: Change[]
+  cursor: number
 }
-export async function replay(owner:string,transport:Transport){
-  const before=await read(owner)
-  for(const entry of before.pending)await transport.push(entry.changes)
-  const updates:Change[]=[],cursors={...before.cursors}
-  for(const table of tables){
-    for(;;){
-      const delta=await transport.page(table,cursors[table])
-      if(!delta.changes.length)break
-      if(delta.cursor<=cursors[table])throw new Error('Invalid sync cursor.')
-      if(delta.changes.some(c=>c.table!==table||c.row.user_id!==owner))throw new Error('Invalid sync response.')
-      updates.push(...delta.changes);cursors[table]=delta.cursor
+export interface Transport {
+  push: (changes: Change[]) => Promise<void>
+  page: (table: Table, after: number) => Promise<Delta>
+}
+export async function replay(owner: string, transport: Transport) {
+  const before = await read(owner)
+  for (const entry of before.pending) await transport.push(entry.changes)
+  const updates: Change[] = [],
+    cursors = { ...before.cursors }
+  for (const table of tables) {
+    for (;;) {
+      const delta = await transport.page(table, cursors[table])
+      if (!delta.changes.length) break
+      if (delta.cursor <= cursors[table])
+        throw new Error('Invalid sync cursor.')
+      if (
+        delta.changes.some((c) => c.table !== table || c.row.user_id !== owner)
+      )
+        throw new Error('Invalid sync response.')
+      updates.push(...delta.changes)
+      cursors[table] = delta.cursor
     }
   }
-  const sent=new Set(before.pending.map(e=>e.id))
-  return transact(owner,state=>{
-    state.confirmed=merge(state.confirmed,updates)
-    state.pending=state.pending.filter(e=>!sent.has(e.id))
-    for(const table of tables)state.cursors[table]=Math.max(state.cursors[table],cursors[table])
+  const sent = new Set(before.pending.map((e) => e.id))
+  return transact(owner, (state) => {
+    state.confirmed = merge(state.confirmed, updates)
+    state.pending = state.pending.filter((e) => !sent.has(e.id))
+    for (const table of tables)
+      state.cursors[table] = Math.max(state.cursors[table], cursors[table])
   })
 }

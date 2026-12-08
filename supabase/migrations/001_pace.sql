@@ -60,7 +60,7 @@ grant usage on sequence public.pace_change_seq to authenticated;
 
 -- One queue entry is one transaction, including repeat completion and its successor.
 -- The allowlist controls identifiers. Values stay parameterized and RLS remains active.
-create function public.pace_apply(changes jsonb) returns void
+create or replace function public.pace_apply(changes jsonb) returns void
 language plpgsql security invoker set search_path = '' as $$
 declare
   item jsonb; t text; cols text; assignments text;
@@ -81,8 +81,8 @@ begin
       from unnest(string_to_array(cols,',')) as c;
     execute format('insert into public.%1$I as dest (id,user_id,%2$s)
       select id,user_id,%2$s from jsonb_populate_record(null::public.%1$I, $1)
-      on conflict (id) do update set %3$s where dest.updated_at < excluded.updated_at',
-      t,cols,assignments) using item->'row';
+      on conflict (id) do update set %3$s where not $2 and dest.updated_at < excluded.updated_at',
+      t,cols,assignments) using item->'row', coalesce((item->>'if_absent')::boolean,false);
   end loop;
   -- Resolve concurrent offline pins consistently, keeping the three most recent.
   with ranked as (
