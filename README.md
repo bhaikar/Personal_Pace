@@ -25,3 +25,7 @@ Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postg
 ## 2. Run auth and data access
 
 Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost address printed by Vite. Sign in with your confirmed account, refresh, and check that the session persists. Run `npm run build` for strict type checking and a production build. A fresh account starts with an empty planner.
+
+## 3. Test tasks
+
+Run `npm run dev`. Open Tasks, press **N**, enter a title and save. Use **Add details** for a due date, repeat rule and notes. Open the task to add a subtask, snooze it, edit it, or delete it and use **Undo**. Press **/** to search. Complete a repeating task and inspect the next due date. Run `npm test` for smart-group and recurrence tests.
