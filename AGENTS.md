@@ -26,7 +26,7 @@ The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration hi
 1. The owner account is confirmed, email authentication is enabled and public signups are disabled, verified on 2026-12-09. The owner signed in privately and Pace reached Synced. Session persistence across reload passed.
 2. Hosted UI checks passed for task creation and edits, two tabs sharing an edit, soft deletion and Undo. External database edits appeared without reload for tasks and categories. A focus session logged through Pace reached Postgres, and external duration and tombstone updates changed Stats. The UI reported Realtime connected. The two browser tabs shared origin storage, so independent-device verification remains pending.
 3. Finish production PWA offline editing across reloads, reconnect replay and conflict convergence. The in-app browser API exposes no network-offline control. Clean up only verification records. Check development URL settings in the Auth dashboard.
-   The user chose to keep the current browser. Production preview now runs at http://localhost:5173/ in place of the development server, preserving the authenticated origin. The main in-app browser tab is on Tasks. One disposable task (5e148f28-ccd0-416a-ba52-9bb9aceaeddd, title Pace hosted verification tab B) is retained for the offline test. The verification category and focus session have been soft-deleted. Ask the user to disconnect the internet manually, then test reload and edits, and reconnect when prompted. Soft-delete the task after verification.
+   The user chose to keep the current browser. Production preview runs at http://localhost:5173/ in place of the development server, preserving the authenticated origin. A subsequent production round trip passed, with a UI edit verified in Postgres and an external database edit observed in the browser without reload. After reload Pace reached Synced, which also means no local pending batches. The verification task, category and focus session have all been soft-deleted. The browser task list and hosted active task list matched. Offline reload and independent-device conflict testing remain unverified.
 4. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings.
 
 ## Supabase connection and environment
@@ -38,6 +38,7 @@ The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration hi
 - The public client key in ignored .env.local was accepted by the project's Auth settings endpoint. Keep .env.example values empty.
 - The development server was replaced with production preview on port 5173 for the hosted PWA tests. Check the listener before starting another instance. To resume development, stop only that preview process and run npm run dev -- --host 0.0.0.0.
 - The hosted catalog verified all three owner RLS policies, authenticated read/insert/update grants, sync indexes, stamp triggers, Realtime memberships and the security-invoker RPC with if_absent support. Migration 002 removes broader hosted default privileges on the sequence and trigger function. The security advisor returned zero findings after migration.
+- The later account/sync security advisor check reported Auth leaked-password protection disabled. No Pace table or RPC finding was returned. See https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
 - A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. This preceded owner account creation. See Resume here for subsequent authenticated UI checks.
 
 ## Implemented features
@@ -86,7 +87,7 @@ Last completed verification before this handoff:
 
 - All 12 tests passed, as did strict TypeScript and the production PWA build.
 - A temporary isolated PGlite harness tested migration execution, RPC behavior, stale-write rejection, priority cap and owner isolation. Hosted Supabase was not part of that check.
-- A temporary headless Edge harness against a local test endpoint tested sign-in, priorities, time blocks, focus logging, categories, backup round trip, dark mode, mobile overflow, offline reload and reconnect replay. Hosted Auth and Realtime remain to be checked.
+- A temporary headless Edge harness against a local test endpoint tested sign-in, priorities, time blocks, focus logging, categories, backup round trip, dark mode, mobile overflow, offline reload and reconnect replay. Hosted Auth and online sync were subsequently checked through the current browser as recorded above.
 - Temporary harnesses were outside the repository. The committed tests and README manual checks are available to the next chat.
 
 Report hosted verification separately from local results. Update this file when completing Supabase setup or deployment so later chats can resume accurately.
