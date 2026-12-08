@@ -37,3 +37,11 @@ Run `npm run dev` and open Today. Add tasks with **Add to today**, choose up to 
 ## 5. Test focus and stats
 
 Run `npm run dev`. Select a task under **Today → Focus session**, start the timer, refresh and check its remaining time. Choose **Finish and log** to record elapsed seconds or let it finish automatically. A short break is available after a work interval. Complete a task, then open Stats. Weeks start Monday. The streak counts consecutive local dates with a completion, starting yesterday if today is still empty.
+
+## 6. Test offline, Realtime and installation
+
+Run `npm test`, then `npm run build` and `npm run preview -- --port 4173`. Sign in online at `http://localhost:4173` once and allow the service worker to finish installing. In Chromium DevTools, **Application → Service Workers** shows the active worker. Under **Network**, select **Offline**, reload, add or edit a task, reload again, and verify it is still there. Switch to **No throttling**, wait for **Synced**, then check the same account in a second browser. Test soft deletion and a conflict by editing the same task offline on A and later on B before reconnecting A.
+
+Pace stores each account's pending batches and records in IndexedDB. A batch is committed locally before it appears in the UI. Each reconnect replays batches with their original edit times, then pulls paginated changes. Postgres assigns a per-write sequence under an owner lock. This sequence is the incremental sync watermark, so an offline edit with an old wall-clock timestamp can still reach every device. `updated_at` chooses the winning row. Keep device clocks set automatically. Realtime wakes the pull loop on all three tables, with catch-up on foregrounding, resubscription and a 30-second retry. Supabase outages leave the queue intact. The app must be open to replay it.
+
+Use the deployed HTTPS URL for installation on phones. On iPhone open Safari, tap **Share → Add to Home Screen → Add**. In Chrome or Edge use the address-bar install icon or the browser menu's **Install** option. Open Pace and sign in online once per installation before going offline. Browser storage clearing removes local data including unsent edits.
