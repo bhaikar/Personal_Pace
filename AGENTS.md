@@ -21,26 +21,22 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 
 ## Resume here
 
-The local implementation is complete through polish. The next requested work is to verify the live Supabase MCP connection and set up the hosted Pace database. The user has authorized database setup in project lbmddwfgkpyasseczzoc.
+The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration history records 20261208214914 (`pace`) and 20261208214959 (`pace_client_grants`). Use follow-up migrations for changes. The first migration requires an empty schema.
 
-1. Discover the Supabase MCP tools in the new chat. Make a harmless live project or schema read and confirm the project reference. CLI enabled/OAuth status established configuration and login, but this previous chat had no Supabase tools loaded, so a live MCP request has not been verified.
-2. Inspect existing public tables, migrations, functions, policies and Realtime publication membership before applying changes.
-3. If no Pace objects exist, read and apply supabase/migrations/001_pace.sql using the MCP migration tool. This is a fresh-project migration containing CREATE statements and cannot simply be rerun against an existing Pace schema.
-4. If objects exist, compare them with the repository SQL and preserve existing data. Add a follow-up migration for missing or outdated objects. The final pace_apply includes if_absent support for repeat successors. Inspect state after any migration error before retrying.
-5. Verify the three tables, ownership policies, grants, updated_at/change_seq trigger, pace_apply RPC, indexes and supabase_realtime memberships. Review available Supabase security advisor findings relevant to these objects.
-6. Verify email auth. The implemented option is email and password. A confirmed user must exist before public signup is disabled. The private local text file is not a verified Supabase Auth identity. Ask for the email if connected project data does not establish the intended account.
-7. Verify hosted sign-in and authenticated data operations, Realtime updates between two sessions, offline editing across reloads, reconnect replay, conflicts and soft deletes. Clean up only verification records created for that purpose where appropriate.
-8. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings. No production URL has been established.
+1. Resume at account setup. The owner identified their email in the setup chat. At the database checkpoint the project had zero Auth users, email auth was enabled, public signups were allowed and email confirmation was required. Use the dashboard flow in README.md to create the confirmed owner account and then close signups. Recheck both before continuing.
+2. Verify password sign-in, two-session Realtime delivery, offline editing across reloads, reconnect replay, conflicts and soft deletes through Pace against the hosted project. Clean up only verification records. Check the development URL settings in the Auth dashboard.
+3. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings.
 
 ## Supabase connection and environment
 
 - Project reference is lbmddwfgkpyasseczzoc and URL is https://lbmddwfgkpyasseczzoc.supabase.co.
 - Global Codex MCP server name is supabase, using streamable HTTP at https://mcp.supabase.com/mcp. Its query parameters select this project and features docs,account,database,debugging,development,functions,branching,feedback,notebooks.
-- Server registration completed and OAuth returned Successfully logged in. codex mcp list showed enabled/OAuth. This new chat is intended to load its tools. Recheck availability before reporting a blocker or requesting another login.
+- Live MCP project URL, catalog reads and migrations succeeded during the hosted database checkpoint.
 - Optional supabase/agent-skills installation has not been performed.
-- During this handoff, a nonempty key supplied by the user was found in tracked .env.example. It was moved to ignored .env.local, the URL above was added, and .env.example was restored to empty values. The key has not yet been validated against the project. Check presence without printing values. The Vite app needs the publishable or legacy anon client key.
+- The public client key in ignored .env.local was accepted by the project's Auth settings endpoint. Keep .env.example values empty.
 - Restart Vite after environment changes. The previous server was started with npm run dev -- --host 0.0.0.0 at http://localhost:5173. Check whether it is still running before starting another instance.
-- Hosted schema, existing users, signup/redirect settings and Vercel settings have not yet been inspected through MCP.
+- The hosted catalog verified all three owner RLS policies, authenticated read/insert/update grants, sync indexes, stamp triggers, Realtime memberships and the security-invoker RPC with if_absent support. Migration 002 removes broader hosted default privileges on the sequence and trigger function. The security advisor returned zero findings after migration.
+- A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. The check left zero Auth users and zero planner records. End-to-end user sessions are still pending.
 
 ## Implemented features
 
@@ -62,7 +58,7 @@ The local implementation is complete through polish. The next requested work is 
 - src/data/model.ts holds zod schemas/types. client.ts creates the Supabase client from VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.
 - src/data/queue.ts implements IndexedDB snapshots, mutation batches, optimistic projection, merge and replay. store.ts connects TanStack Query, Supabase RPC and Realtime.
 - src/lib/tasks.ts provides local dates, smart groups and recurrence. backup.ts validates relationships and restores records for the same account.
-- supabase/migrations/001_pace.sql contains the schema and RPC. README.md contains setup, deployment and checkpoint testing instructions.
+- supabase/migrations/001_pace.sql contains the schema and RPC. 002_pace_client_grants.sql narrows client privileges. README.md contains setup, deployment and checkpoint testing instructions.
 - tests/tasks.test.ts and tests/queue.test.ts cover domain and sync behavior.
 - vite.config.ts configures React, Tailwind, chunks and PWA generation. vercel.json configures static output and service-worker cache headers.
 
