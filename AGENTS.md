@@ -23,9 +23,11 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 
 The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration history records 20261208214914 (`pace`) and 20261208214959 (`pace_client_grants`). Use follow-up migrations for changes. The first migration requires an empty schema.
 
-1. Resume at account setup. The owner identified their email in the setup chat. At the database checkpoint the project had zero Auth users, email auth was enabled, public signups were allowed and email confirmation was required. Use the dashboard flow in README.md to create the confirmed owner account and then close signups. Recheck both before continuing.
-2. Verify password sign-in, two-session Realtime delivery, offline editing across reloads, reconnect replay, conflicts and soft deletes through Pace against the hosted project. Clean up only verification records. Check the development URL settings in the Auth dashboard.
-3. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings.
+1. The owner account is confirmed, email authentication is enabled and public signups are disabled, verified on 2026-12-09. The owner signed in privately and Pace reached Synced. Session persistence across reload passed.
+2. Hosted UI checks passed for task creation and edits, two tabs sharing an edit, soft deletion and Undo. External database edits appeared without reload for tasks and categories. A focus session logged through Pace reached Postgres, and external duration and tombstone updates changed Stats. The UI reported Realtime connected. The two browser tabs shared origin storage, so independent-device verification remains pending.
+3. Finish production PWA offline editing across reloads, reconnect replay and conflict convergence. The in-app browser API exposes no network-offline control. Clean up only verification records. Check development URL settings in the Auth dashboard.
+   The user chose to keep the current browser. Production preview now runs at http://localhost:5173/ in place of the development server, preserving the authenticated origin. The main in-app browser tab is on Tasks. One disposable task (5e148f28-ccd0-416a-ba52-9bb9aceaeddd, title Pace hosted verification tab B) is retained for the offline test. The verification category and focus session have been soft-deleted. Ask the user to disconnect the internet manually, then test reload and edits, and reconnect when prompted. Soft-delete the task after verification.
+4. Vercel deployment remains pending. Follow the README when deployment is authorized, set both Vite environment variables, and add the actual production origin to Supabase Site URL and redirect settings.
 
 ## Supabase connection and environment
 
@@ -34,9 +36,9 @@ The hosted schema is installed in project lbmddwfgkpyasseczzoc. MCP migration hi
 - Live MCP project URL, catalog reads and migrations succeeded during the hosted database checkpoint.
 - Optional supabase/agent-skills installation has not been performed.
 - The public client key in ignored .env.local was accepted by the project's Auth settings endpoint. Keep .env.example values empty.
-- Restart Vite after environment changes. The previous server was started with npm run dev -- --host 0.0.0.0 at http://localhost:5173. Check whether it is still running before starting another instance.
+- The development server was replaced with production preview on port 5173 for the hosted PWA tests. Check the listener before starting another instance. To resume development, stop only that preview process and run npm run dev -- --host 0.0.0.0.
 - The hosted catalog verified all three owner RLS policies, authenticated read/insert/update grants, sync indexes, stamp triggers, Realtime memberships and the security-invoker RPC with if_absent support. Migration 002 removes broader hosted default privileges on the sequence and trigger function. The security advisor returned zero findings after migration.
-- A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. The check left zero Auth users and zero planner records. End-to-end user sessions are still pending.
+- A rolled-back hosted SQL check under the authenticated database role verified RPC writes, direct-update timestamp and sequence assignment, stale-write rejection, if_absent preservation and a soft delete. This preceded owner account creation. See Resume here for subsequent authenticated UI checks.
 
 ## Implemented features
 
