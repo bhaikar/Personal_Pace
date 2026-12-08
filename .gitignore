@@ -5,3 +5,4 @@ dist/
 *.tsbuildinfo
 coverage/
 playwright-report/
+pace-private.txt
