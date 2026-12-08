@@ -22,6 +22,10 @@ from pg_tables t where t.schemaname='public'
 
 Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postgres-changes), [auth configuration](https://supabase.com/docs/guides/auth/general-configuration), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 
+## Goals and milestones setup status
+
+Pace can read the existing owner-scoped goals, goal_checkins and milestones tables and subscribe to changes through Realtime. Their schema and the nullable tasks.goal_id column must already exist. To check this stage, sign in, export a JSON backup from Settings and inspect the three goal collections. Existing installations upgrade their local cache automatically. The goal write path is still in development.
+
 ## 2. Run auth and data access
 
 Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost address printed by Vite. Sign in with your confirmed account, refresh, and check that the session persists. Run `npm run build` for strict type checking and a production build. A fresh account starts with an empty planner.

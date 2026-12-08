@@ -7,7 +7,13 @@ import {
   type Table,
 } from './model'
 
-export const tables: Table[] = ['categories', 'tasks', 'focus_sessions']
+export const goalTables = ['goals', 'goal_checkins', 'milestones'] as const
+export const tables: Table[] = [
+  'categories',
+  'tasks',
+  'focus_sessions',
+  ...goalTables,
+]
 export type Cursors = Record<Table, number>
 export interface Entry {
   id: string
@@ -31,13 +37,28 @@ const database = () =>
 const blank = (): Snapshot => ({
   confirmed: empty(),
   pending: [],
-  cursors: { tasks: 0, categories: 0, focus_sessions: 0 },
+  cursors: {
+    goals: 0,
+    goal_checkins: 0,
+    milestones: 0,
+    tasks: 0,
+    categories: 0,
+    focus_sessions: 0,
+  },
   revision: 0,
 })
+function upgrade(snapshot?: Snapshot): Snapshot {
+  if (!snapshot) return blank()
+  return {
+    ...snapshot,
+    confirmed: { ...empty(), ...snapshot.confirmed },
+    cursors: { ...blank().cursors, ...snapshot.cursors },
+  }
+}
 export async function read(owner: string) {
   const db = await database()
   try {
-    return (await db.get('workspaces', owner)) ?? blank()
+    return upgrade(await db.get('workspaces', owner))
   } finally {
     db.close()
   }
@@ -46,7 +67,7 @@ async function transact(owner: string, edit: (state: Snapshot) => void) {
   const db = await database()
   try {
     const tx = db.transaction('workspaces', 'readwrite')
-    const state = (await tx.store.get(owner)) ?? blank()
+    const state = upgrade(await tx.store.get(owner))
     edit(state)
     state.revision++
     await tx.store.put(state, owner)
@@ -71,6 +92,18 @@ function merged<T extends { id: string; updated_at: string }>(
 }
 export function merge(data: Data, changes: Change[]): Data {
   return {
+    goals: merged(
+      data.goals,
+      changes.flatMap((c) => (c.table === 'goals' ? [c.row] : [])),
+    ),
+    goal_checkins: merged(
+      data.goal_checkins,
+      changes.flatMap((c) => (c.table === 'goal_checkins' ? [c.row] : [])),
+    ),
+    milestones: merged(
+      data.milestones,
+      changes.flatMap((c) => (c.table === 'milestones' ? [c.row] : [])),
+    ),
     categories: merged(
       data.categories,
       changes.flatMap((c) => (c.table === 'categories' ? [c.row] : [])),
@@ -134,6 +167,7 @@ export async function replay(owner: string, transport: Transport) {
   const updates: Change[] = [],
     cursors = { ...before.cursors }
   for (const table of tables) {
+    if (goalTables.some((t) => t === table)) cursors[table] = 0
     for (;;) {
       const delta = await transport.page(table, cursors[table])
       if (!delta.changes.length) break

@@ -8,6 +8,7 @@ import {
   read,
   replay,
   tables,
+  goalTables,
   visible,
   type Snapshot,
   type Transport,
@@ -28,6 +29,21 @@ function remote(owner: string): Transport {
       if (error) throw new Error(error.message)
     },
     async page(table, cursor) {
+      if (goalTables.some((t) => t === table)) {
+        const { data, error } = await backend()
+          .from(table)
+          .select('*')
+          .eq('user_id', owner)
+          .order('id')
+          .range(cursor, cursor + 249)
+        if (error) throw new Error(error.message)
+        return {
+          cursor: cursor + data.length,
+          changes: data.map((row: unknown) =>
+            changeSchema.parse({ table, row }),
+          ),
+        }
+      }
       const { data, error } = await backend()
         .from(table)
         .select('*')

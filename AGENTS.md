@@ -19,6 +19,12 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 - .env.local and other .env files are ignored. .env.example is tracked and must have empty placeholder values. Keep keys out of commits and tool output.
 - Git commands in the sandbox may report dubious ownership. A command-scoped safe.directory for this workspace has worked. Git writes and network operations have required approved escalation in this environment.
 
+## Goals & Milestones work in progress
+
+The owner reports that goals, goal_checkins, milestones and tasks.goal_id already exist in hosted Supabase. Preserve the supplied table definitions. The client reads the three new tables by owner in pages ordered by UUID, including tombstones, because they do not have the original change_seq column. Realtime events trigger the pull. Older cached snapshots acquire empty goal collections on read.
+
+The repository version of pace_apply only accepts tasks, categories and focus_sessions, and its task column list omits goal_id. Approval to extend the function for atomic goal writes was requested. Verify the installed function before applying a follow-up. Goal writes, cross-device threshold transitions and task-link persistence require end-to-end verification before release. Preview UI and domain tests may exist in the working tree from subsequent checkpoints.
+
 ## Resume here
 
 The app and hosted Supabase setup are complete through the Version-1 checkpoint. Both repository migrations are installed. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
