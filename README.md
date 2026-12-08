@@ -21,3 +21,7 @@ from pg_tables t where t.schemaname='public'
 ```
 
 Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postgres-changes), [auth configuration](https://supabase.com/docs/guides/auth/general-configuration), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
+
+## 2. Run auth and data access
+
+Install Node 22.12+ and run `npm ci`, then `npm run dev`. Open the localhost address printed by Vite. Sign in with your confirmed account, refresh, and check that the session persists. Run `npm run build` for strict type checking and a production build. A fresh account starts with an empty planner.

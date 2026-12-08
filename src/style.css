@@ -1,0 +1,3 @@
+@import "tailwindcss";
+:root{font-family:"Inter",system-ui,sans-serif;color:#202e27;background:#f6f7f1}
+body{margin:0} button,input,select,textarea{font:inherit} button{cursor:pointer}label{display:grid;gap:5px}input,select,textarea{border:1px solid #b9c2ba;border-radius:8px;padding:.6rem;background:white}button{padding:.55rem .8rem;border-radius:8px}h1{font-size:2rem;font-weight:650}.auth{display:grid;min-height:100svh;place-items:center}.auth-card{width:min(90vw,420px);padding:36px;background:white;border-radius:18px}.auth form{display:grid;gap:14px}.brand,.primary{display:flex;align-items:center;gap:10px}.brand{font-size:30px;font-weight:700}.primary{background:#264e41;color:white}
