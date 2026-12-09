@@ -102,3 +102,5 @@ Local verification at the Version-1 handoff
 - The local PGlite and Edge harnesses were outside the repository. The committed tests and README manual checks are available to the next chat.
 
 Report hosted verification separately from local results. Update this file when completing Supabase setup or deployment so later chats can resume accurately.
+
+Goal shelf checkpoint: Goals is present in desktop and mobile navigation. Goals.tsx manages creation and editing, and Jar.tsx draws capped marbles and labeled targets. Smoke test by creating a goal with a unit, color and deadline and reopening the jar after refresh.

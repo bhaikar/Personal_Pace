@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   BarChart3,
+  Target,
   CalendarDays,
   CloudCheck,
   CloudOff,
@@ -12,6 +13,7 @@ import {
 import { Auth, Brand, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
+import { Goals } from '../features/goals/Goals'
 import { Focus } from '../features/Focus'
 import { Stats } from '../features/Stats'
 import { Today } from '../features/Today'
@@ -26,9 +28,9 @@ function Workspace({
   setTheme,
 }: { owner: string } & ReturnType<typeof useTheme>) {
   const { data, save: write, status, error, live } = useStore(owner)
-  const [page, setPage] = useState<'Today' | 'Tasks' | 'Stats' | 'Settings'>(
-      'Today',
-    ),
+  const [page, setPage] = useState<
+      'Today' | 'Tasks' | 'Stats' | 'Goals' | 'Settings'
+    >('Today'),
     [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000)
@@ -128,6 +130,13 @@ function Workspace({
               <BarChart3 />
               Stats
             </button>
+            <button
+              aria-current={page === 'Goals' ? 'page' : undefined}
+              onClick={() => setPage('Goals')}
+            >
+              <Target />
+              Goals
+            </button>
           </nav>
           <div className="side-bottom">
             <button
@@ -162,6 +171,8 @@ function Workspace({
           {error && <p role="alert">{error}</p>}
           {page === 'Today' ? (
             <Today now={now} />
+          ) : page === 'Goals' ? (
+            <Goals />
           ) : page === 'Settings' ? (
             <Settings theme={theme} onTheme={setTheme} />
           ) : page === 'Stats' ? (

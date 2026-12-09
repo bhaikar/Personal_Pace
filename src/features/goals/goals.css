@@ -1,0 +1,133 @@
+.goal-celebration {
+  position: fixed;
+  z-index: 8;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 94vw;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px #2222;
+}
+.goal-confetti {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.goal-confetti i {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 7px;
+  height: 10px;
+  animation: jar-confetti 1s ease-out both;
+}
+@keyframes jar-confetti {
+  60% {
+    transform: translate(var(--dx), var(--dy)) rotate(125deg);
+  }
+  to {
+    transform: translate(var(--dx), 35px) rotate(220deg);
+    opacity: 0;
+  }
+}
+.jar-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 16px;
+}
+.jar-card {
+  display: grid;
+  text-align: center;
+  justify-items: center;
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+.goal-jar {
+  width: min(220px, 100%);
+  height: auto;
+}
+.goal-jar.small {
+  width: 145px;
+  max-width: 100%;
+}
+.goal-section {
+  margin: 24px 0;
+}
+.goal-section h2,
+.goal-detail h2 {
+  margin-bottom: 10px;
+}
+.goal-empty,
+.goal-summary p {
+  color: var(--muted);
+}
+.goal-detail {
+  display: grid;
+  gap: 16px;
+}
+.goal-summary,
+.goal-line,
+.check-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.goal-line {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.goal-line > span,
+.today-goals strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.today-goals {
+  margin: 18px 0;
+}
+.today-goals .goal-jar {
+  width: 65px;
+}
+.jar-level {
+  transition: transform 0.45s ease-out;
+}
+.falling-marble {
+  animation: jar-drop 0.48s ease-in forwards;
+}
+.check-actions {
+  margin-top: 10px;
+}
+.goal-detail h3 {
+  margin-top: 14px;
+}
+@keyframes jar-drop {
+  to {
+    transform: translateY(100px);
+    opacity: 0;
+  }
+}
+@media (max-width: 480px) {
+  .jar-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goal-summary .goal-jar {
+    width: 140px;
+  }
+  aside nav button {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jar-level {
+    transition: none;
+  }
+  .falling-marble,
+  .goal-confetti {
+    display: none !important;
+  }
+}

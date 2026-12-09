@@ -86,3 +86,5 @@ public/                PWA icons
 ```
 
 If you ran the SQL from the initial migration checkpoint while following development, update the existing sync function by running the final `create or replace function public.pace_apply` statement, ending at its `end $$;`, in SQL Editor. Fresh projects receive this version in step 1.
+
+In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
