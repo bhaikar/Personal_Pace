@@ -1,4 +1,4 @@
-import { thresholds } from '../lib/goals'
+import { taskCheckin, thresholds } from '../lib/goals'
 import { openDB, type DBSchema } from 'idb'
 import {
   changeSchema,
@@ -132,6 +132,15 @@ export function visible(state: Snapshot) {
     data = merge(data, applicable)
     const at = applicable.at(-1)?.row.updated_at
     if (at) {
+      for (const change of applicable) {
+        if (change.table !== 'tasks') continue
+        const task = data.tasks.find(t => t.id === change.row.id)
+        const old = before.tasks.find(t => t.id === change.row.id)
+        if (!task || (old?.status === task.status && old.goal_id === task.goal_id && old.deleted_at === task.deleted_at)) continue
+        // A backup may supply the explicit history record, including a user deletion.
+        if (applicable.some(c => c.table === 'goal_checkins' && c.row.id === task.id)) continue
+        data = merge(data, taskCheckin(task, data, task.updated_at))
+      }
       const transitions = data.goals.filter(g => !g.deleted_at)
         .flatMap(goal => thresholds(before, data, goal, at))
       data = merge(data, transitions)

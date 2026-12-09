@@ -1,4 +1,3 @@
-import { v5 } from 'uuid'
 import { dayKey, dayOffset } from './tasks'
 import type { Goal, Checkin, Data, Change, Task } from '../data/model'
 
@@ -76,7 +75,7 @@ export function thresholds(
   return changes
 }
 export function taskCheckin(task: Task, data: Data, at: string): Change[] {
-  const id = v5('Pace task goal check-in', task.id)
+  const id = task.id
   const prior = data.goal_checkins.find((r) => r.id === id)
   const linked = task.goal_id && !task.deleted_at && task.status === 'done'
   if (!linked)

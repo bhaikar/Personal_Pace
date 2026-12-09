@@ -90,3 +90,5 @@ If you ran the SQL from the initial migration checkpoint while following develop
 In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
 
 Open a jar and add a milestone with a percentage preset. Choose Check in for one unit, or + for an amount and note. Cross the target, then delete or undo the entry and check the milestone and goal status. Reopen at full progress to keep the jar active until it crosses its target again. With a deadline, pace compares progress with elapsed calendar days using a five percentage point on-track band.
+
+In a task’s details, choose an active goal. Mark the task done, then reopen and complete it again. Its goal history should show one active task check-in worth one unit. The task and its check-in sync in the same transaction.

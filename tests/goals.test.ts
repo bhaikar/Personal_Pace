@@ -145,3 +145,20 @@ it('projects offline completion and undo without queuing derived state',async()=
   expect(visible(undo).goals[0].status).toBe('active')
   expect(visible(undo).milestones[0].reached_at).toBeNull()
 })
+
+it('shows the linked check-in offline while queuing only the task transition',async()=>{
+  const owner=crypto.randomUUID(),g={...goal,user_id:owner},task={...newTask(owner),title:'Read',goal_id:g.id}
+  await enqueue(owner,[{table:'goals',row:g},{table:'tasks',row:task}])
+  const done={...task,status:'done' as const,completed_at:at}
+  const snapshot=await enqueue(owner,[{table:'tasks',row:done}])
+  const linked=visible(snapshot).goal_checkins[0]
+  expect(linked).toMatchObject({id:task.id,task_id:task.id,value:1})
+  expect(snapshot.pending.at(-1)?.changes).toHaveLength(1)
+  await enqueue(owner,[{table:'goal_checkins',row:{...linked,deleted_at:at}}])
+  const renamed=await enqueue(owner,[{table:'tasks',row:{...done,title:'Renamed'}}])
+  expect(visible(renamed).goal_checkins[0].deleted_at).toBeTruthy()
+  await enqueue(owner,[{table:'tasks',row:task}])
+  const redone=visible(await enqueue(owner,[{table:'tasks',row:done}]))
+  expect(redone.goal_checkins).toHaveLength(1)
+  expect(redone.goal_checkins[0].deleted_at).toBeNull()
+})

@@ -59,7 +59,8 @@ export function TaskRow({ task }: { task: Task }) {
               {due.toLocaleDateString([], {
                 month: 'short',
                 day: 'numeric',
-              })} · {timeLabel(task.due_at!)}
+              })}{' '}
+              · {timeLabel(task.due_at!)}
             </span>
           )}
           {task.repeat_rule !== 'none' && (
@@ -244,6 +245,26 @@ export function TaskEditor({
                     .map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                Goal
+                <select
+                  value={t.goal_id ?? ''}
+                  onChange={(e) => patch({ goal_id: e.target.value || null })}
+                >
+                  <option value="">No goal</option>
+                  {w.data.goals
+                    .filter(
+                      (g) =>
+                        !g.deleted_at &&
+                        (g.status === 'active' || g.id === t.goal_id),
+                    )
+                    .map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.title}
                       </option>
                     ))}
                 </select>
