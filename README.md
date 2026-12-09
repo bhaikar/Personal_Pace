@@ -24,7 +24,7 @@ Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postg
 
 ## Goals and milestones setup status
 
-Pace can read the existing owner-scoped goals, goal_checkins and milestones tables and subscribe to changes through Realtime. Their schema and the nullable tasks.goal_id column must already exist. To check this stage, sign in, export a JSON backup from Settings and inspect the three goal collections. Existing installations upgrade their local cache automatically. The goal write path is still in development.
+Pace can read the existing owner-scoped goals, goal_checkins and milestones tables and subscribe to changes through Realtime. Their schema and the nullable tasks.goal_id column must already exist. To check this stage, sign in, export a JSON backup from Settings and inspect the three goal collections. Existing installations upgrade their local cache automatically. For an installation missing the goal schema, first run supabase/migrations/003_pace_goals.sql. If the specified tables and task column already exist, skip 003. Then apply supabase/migrations/004_pace_atomic_goals.sql in SQL Editor. It extends pace_apply under the existing owner lock. Check-in writes, task links and threshold updates commit together. The prerequisite checks stop installation if the goal schema is missing.
 
 ## 2. Run auth and data access
 
