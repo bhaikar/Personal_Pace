@@ -104,3 +104,5 @@ Local verification at the Version-1 handoff
 Report hosted verification separately from local results. Update this file when completing Supabase setup or deployment so later chats can resume accurately.
 
 Goal shelf checkpoint: Goals is present in desktop and mobile navigation. Goals.tsx manages creation and editing, and Jar.tsx draws capped marbles and labeled targets. Smoke test by creating a goal with a unit, color and deadline and reopening the jar after refresh.
+
+Check-in checkpoint: GoalDetail supports manual entries, Undo, grouped history, milestone presets, archive and reopen. queue.visible projects threshold changes offline. Only the initiating records enter the mutation queue; the RPC computes final threshold states under its owner lock.

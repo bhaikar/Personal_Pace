@@ -13,6 +13,7 @@ import {
 import { Auth, Brand, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
+import { Celebration } from '../features/goals/Celebration'
 import { Goals } from '../features/goals/Goals'
 import { Focus } from '../features/Focus'
 import { Stats } from '../features/Stats'
@@ -189,6 +190,7 @@ function Workspace({
             close={() => setEditor(null)}
           />
         )}
+        <Celebration data={data}/>
         {toast && (
           <div className="toast" role="status">
             {toast.message}

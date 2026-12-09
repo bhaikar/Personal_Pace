@@ -88,3 +88,5 @@ public/                PWA icons
 If you ran the SQL from the initial migration checkpoint while following development, update the existing sync function by running the final `create or replace function public.pace_apply` statement, ending at its `end $$;`, in SQL Editor. Fresh projects receive this version in step 1.
 
 In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
+
+Open a jar and add a milestone with a percentage preset. Choose Check in for one unit, or + for an amount and note. Cross the target, then delete or undo the entry and check the milestone and goal status. Reopen at full progress to keep the jar active until it crosses its target again. With a deadline, pace compares progress with elapsed calendar days using a five percentage point on-track band.

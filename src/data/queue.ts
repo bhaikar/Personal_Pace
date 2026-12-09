@@ -1,3 +1,4 @@
+import { thresholds } from '../lib/goals'
 import { openDB, type DBSchema } from 'idb'
 import {
   changeSchema,
@@ -127,7 +128,14 @@ export function visible(state: Snapshot) {
         !c.if_absent ||
         !data.tasks.some((t) => t.id === c.row.id),
     )
+    const before = data
     data = merge(data, applicable)
+    const at = applicable.at(-1)?.row.updated_at
+    if (at) {
+      const transitions = data.goals.filter(g => !g.deleted_at)
+        .flatMap(goal => thresholds(before, data, goal, at))
+      data = merge(data, transitions)
+    }
   }
   return data
 }

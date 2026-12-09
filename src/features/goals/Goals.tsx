@@ -6,6 +6,7 @@ import { goalSchema, type Goal } from '../../data/model'
 import { progress } from '../../lib/goals'
 import { dayKey } from '../../lib/tasks'
 import './goals.css'
+import { GoalDetail } from './GoalDetail'
 import { Jar } from './Jar'
 function GoalForm({ goal, close }: { goal: Goal; close: () => void }) {
   const w = useWorkspace(),
@@ -149,7 +150,7 @@ export function Goals() {
             <h1>{goal.title}</h1>
             <button onClick={() => setDraft(goal)}>Edit goal</button>
           </header>
-          <section className="card"><Jar goal={goal} rows={w.data.goal_checkins} milestones={w.data.milestones}/><p>{goal.description}</p></section>
+          <GoalDetail goal={goal} back={() => select('')} />
         </>
       ) : (
         <>
