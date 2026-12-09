@@ -14,6 +14,7 @@ import { Auth, Brand, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
 import { Celebration } from '../features/goals/Celebration'
+import { TodayGoals } from '../features/goals/TodayGoals'
 import { Goals } from '../features/goals/Goals'
 import { Focus } from '../features/Focus'
 import { Stats } from '../features/Stats'
@@ -171,7 +172,10 @@ function Workspace({
         <main className="content">
           {error && <p role="alert">{error}</p>}
           {page === 'Today' ? (
-            <Today now={now} />
+            <>
+              <Today now={now} />
+              <TodayGoals />
+            </>
           ) : page === 'Goals' ? (
             <Goals />
           ) : page === 'Settings' ? (
@@ -190,7 +194,7 @@ function Workspace({
             close={() => setEditor(null)}
           />
         )}
-        <Celebration data={data}/>
+        <Celebration data={data} />
         {toast && (
           <div className="toast" role="status">
             {toast.message}

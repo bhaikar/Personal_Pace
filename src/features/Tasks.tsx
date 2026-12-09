@@ -252,6 +252,7 @@ export function TaskEditor({
               <label>
                 Goal
                 <select
+                  aria-label="Goal"
                   value={t.goal_id ?? ''}
                   onChange={(e) => patch({ goal_id: e.target.value || null })}
                 >

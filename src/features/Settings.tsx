@@ -143,8 +143,8 @@ export function Settings({
         <section className="card">
           <h2>JSON backup</h2>
           <p>
-            Back up tasks, categories and focus sessions, including pending
-            edits and deleted records.
+            Back up tasks, categories, focus sessions, goals, milestones and
+            check-ins, including pending edits and deleted records.
           </p>
           <div className="backup-actions">
             <button className="secondary" onClick={download}>

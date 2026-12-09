@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
-import {enqueue,visible} from '../src/data/queue'
+import { restoreChanges, exportBackup } from '../src/lib/backup'
+import { enqueue, visible } from '../src/data/queue'
 import { describe, it, expect } from 'vitest'
 import {
   empty,
@@ -133,32 +134,90 @@ describe('jar goals', () => {
   })
 })
 
-it('projects offline completion and undo without queuing derived state',async()=>{
-  const owner=crypto.randomUUID(),g={...goal,user_id:owner},m={...milestone,user_id:owner}
-  const c={...checkin(4),user_id:owner}
-  await enqueue(owner,[{table:'goals',row:g},{table:'milestones',row:m}])
-  const done=await enqueue(owner,[{table:'goal_checkins',row:c}])
+it('projects offline completion and undo without queuing derived state', async () => {
+  const owner = crypto.randomUUID(),
+    g = { ...goal, user_id: owner },
+    m = { ...milestone, user_id: owner }
+  const c = { ...checkin(4), user_id: owner }
+  await enqueue(owner, [
+    { table: 'goals', row: g },
+    { table: 'milestones', row: m },
+  ])
+  const done = await enqueue(owner, [{ table: 'goal_checkins', row: c }])
   expect(done.pending.at(-1)?.changes).toHaveLength(1)
   expect(visible(done).goals[0].status).toBe('completed')
   expect(visible(done).milestones[0].reached_at).toBeTruthy()
-  const undo=await enqueue(owner,[{table:'goal_checkins',row:{...c,deleted_at:at}}])
+  const undo = await enqueue(owner, [
+    { table: 'goal_checkins', row: { ...c, deleted_at: at } },
+  ])
   expect(visible(undo).goals[0].status).toBe('active')
   expect(visible(undo).milestones[0].reached_at).toBeNull()
 })
 
-it('shows the linked check-in offline while queuing only the task transition',async()=>{
-  const owner=crypto.randomUUID(),g={...goal,user_id:owner},task={...newTask(owner),title:'Read',goal_id:g.id}
-  await enqueue(owner,[{table:'goals',row:g},{table:'tasks',row:task}])
-  const done={...task,status:'done' as const,completed_at:at}
-  const snapshot=await enqueue(owner,[{table:'tasks',row:done}])
-  const linked=visible(snapshot).goal_checkins[0]
-  expect(linked).toMatchObject({id:task.id,task_id:task.id,value:1})
+it('shows the linked check-in offline while queuing only the task transition', async () => {
+  const owner = crypto.randomUUID(),
+    g = { ...goal, user_id: owner },
+    task = { ...newTask(owner), title: 'Read', goal_id: g.id }
+  await enqueue(owner, [
+    { table: 'goals', row: g },
+    { table: 'tasks', row: task },
+  ])
+  const done = { ...task, status: 'done' as const, completed_at: at }
+  const snapshot = await enqueue(owner, [{ table: 'tasks', row: done }])
+  const linked = visible(snapshot).goal_checkins[0]
+  expect(linked).toMatchObject({ id: task.id, task_id: task.id, value: 1 })
   expect(snapshot.pending.at(-1)?.changes).toHaveLength(1)
-  await enqueue(owner,[{table:'goal_checkins',row:{...linked,deleted_at:at}}])
-  const renamed=await enqueue(owner,[{table:'tasks',row:{...done,title:'Renamed'}}])
+  await enqueue(owner, [
+    { table: 'goal_checkins', row: { ...linked, deleted_at: at } },
+  ])
+  const renamed = await enqueue(owner, [
+    { table: 'tasks', row: { ...done, title: 'Renamed' } },
+  ])
   expect(visible(renamed).goal_checkins[0].deleted_at).toBeTruthy()
-  await enqueue(owner,[{table:'tasks',row:task}])
-  const redone=visible(await enqueue(owner,[{table:'tasks',row:done}]))
+  await enqueue(owner, [{ table: 'tasks', row: task }])
+  const redone = visible(await enqueue(owner, [{ table: 'tasks', row: done }]))
   expect(redone.goal_checkins).toHaveLength(1)
   expect(redone.goal_checkins[0].deleted_at).toBeNull()
+})
+
+it('restores all jar records, including a manually removed task check-in', async () => {
+  const task = {
+    ...newTask(owner),
+    title: 'Read',
+    goal_id: goal.id,
+    status: 'done' as const,
+    completed_at: at,
+  }
+  const row = { ...checkin(1), id: task.id, task_id: task.id, deleted_at: at }
+  const backup = exportBackup({
+    ...initial,
+    tasks: [task],
+    goal_checkins: [row],
+  })
+  const changes = restoreChanges(JSON.parse(JSON.stringify(backup)), owner)
+  const snapshot = await enqueue(owner, changes)
+  const restored = visible(snapshot)
+  expect(restored.goals[0].id).toBe(goal.id)
+  expect(restored.milestones[0].id).toBe(milestone.id)
+  expect(restored.goal_checkins[0]).toMatchObject({
+    id: task.id,
+    deleted_at: at,
+  })
+  expect(Date.parse(restored.goal_checkins[0].updated_at)).toBeGreaterThan(
+    Date.parse(restored.tasks[0].updated_at),
+  )
+})
+it('reads a pre-goals JSON backup', () => {
+  const originalTask = newTask(owner)
+  const legacy = { ...originalTask, title: 'Old task', goal_id: undefined }
+  const changes = restoreChanges(
+    {
+      app: 'Pace',
+      version: 1,
+      exported_at: at,
+      data: { tasks: [legacy], categories: [], focus_sessions: [] },
+    },
+    owner,
+  )
+  expect(changes[0].row).toMatchObject({ title: 'Old task', goal_id: null })
 })

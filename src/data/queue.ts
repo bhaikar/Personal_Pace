@@ -134,15 +134,27 @@ export function visible(state: Snapshot) {
     if (at) {
       for (const change of applicable) {
         if (change.table !== 'tasks') continue
-        const task = data.tasks.find(t => t.id === change.row.id)
-        const old = before.tasks.find(t => t.id === change.row.id)
-        if (!task || (old?.status === task.status && old.goal_id === task.goal_id && old.deleted_at === task.deleted_at)) continue
+        const task = data.tasks.find((t) => t.id === change.row.id)
+        const old = before.tasks.find((t) => t.id === change.row.id)
+        if (
+          !task ||
+          (old?.status === task.status &&
+            old.goal_id === task.goal_id &&
+            old.deleted_at === task.deleted_at)
+        )
+          continue
         // A backup may supply the explicit history record, including a user deletion.
-        if (applicable.some(c => c.table === 'goal_checkins' && c.row.id === task.id)) continue
+        if (
+          applicable.some(
+            (c) => c.table === 'goal_checkins' && c.row.id === task.id,
+          )
+        )
+          continue
         data = merge(data, taskCheckin(task, data, task.updated_at))
       }
-      const transitions = data.goals.filter(g => !g.deleted_at)
-        .flatMap(goal => thresholds(before, data, goal, at))
+      const transitions = data.goals
+        .filter((g) => !g.deleted_at)
+        .flatMap((goal) => thresholds(before, data, goal, at))
       data = merge(data, transitions)
     }
   }
@@ -158,9 +170,19 @@ export async function enqueue(
     throw new Error('The backup or edit belongs to another account.')
   return transact(owner, (state) => {
     const data = visible(state)
+    const taskStamps = new Map<string, number>()
     const changes = validated.map((c) => {
       const prior = data[c.table].find((r) => r.id === c.row.id)
-      const stamp = Math.max(now, prior ? Date.parse(prior.updated_at) + 1 : 0)
+      // Restoring a completed task creates its automatic row inside the RPC.
+      // Give the following backup record precedence, including a saved tombstone.
+      const generatedAt =
+        c.table === 'goal_checkins' ? taskStamps.get(c.row.id) : undefined
+      const stamp = Math.max(
+        now,
+        prior ? Date.parse(prior.updated_at) + 1 : 0,
+        generatedAt === undefined ? 0 : generatedAt + 1,
+      )
+      if (c.table === 'tasks') taskStamps.set(c.row.id, stamp)
       return changeSchema.parse({
         ...c,
         row: { ...c.row, updated_at: new Date(stamp).toISOString() },

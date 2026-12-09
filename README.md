@@ -22,9 +22,17 @@ from pg_tables t where t.schemaname='public'
 
 Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postgres-changes), [auth configuration](https://supabase.com/docs/guides/auth/general-configuration), [redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls).
 
-## Goals and milestones setup status
+## Goals & Milestones
 
-Pace can read the existing owner-scoped goals, goal_checkins and milestones tables and subscribe to changes through Realtime. Their schema and the nullable tasks.goal_id column must already exist. To check this stage, sign in, export a JSON backup from Settings and inspect the three goal collections. Existing installations upgrade their local cache automatically. For an installation missing the goal schema, first run supabase/migrations/003_pace_goals.sql. If the specified tables and task column already exist, skip 003. Then apply supabase/migrations/004_pace_atomic_goals.sql in SQL Editor. It extends pace_apply under the existing owner lock. Check-in writes, task links and threshold updates commit together. The prerequisite checks stop installation if the goal schema is missing.
+For fresh installations, run the numbered SQL migrations in order. Migration 003 adds the goal tables and nullable task goal link. An installation that already has the specified goal tables, RLS policies, timestamp triggers, Realtime memberships and task column can go directly from 002 to 004. Migration 004 extends the existing sync function. The configured Pace project has all four installed.
+
+In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
+
+Open a jar and add a milestone with a percentage preset. Choose Check in for one unit, or + for an amount and note. Cross the target, then delete or undo the entry and check the milestone and goal status. Reopen at full progress to keep the jar active until it crosses its target again. With a deadline, pace compares progress with elapsed calendar days using a five percentage point on-track band.
+
+In a task’s details, choose an active goal. Mark the task done, then reopen and complete it again. Its goal history should show one active task check-in worth one unit. The task and its check-in sync in the same transaction.
+
+On Today, use Check in beside an active goal. To test sync, open the same account on two devices, add an entry, and watch the second jar fill. Disconnect one device, add another entry, reload offline and reconnect. Check that history contains each entry once. Settings exports and restores goals, check-ins and milestones with the rest of the planner. Older backups remain supported.
 
 ## 2. Run auth and data access
 
@@ -84,11 +92,3 @@ src/lib/               Local dates, recurrence, smart groups and backups
 tests/                 Domain and durable sync tests
 public/                PWA icons
 ```
-
-If you ran the SQL from the initial migration checkpoint while following development, update the existing sync function by running the final `create or replace function public.pace_apply` statement, ending at its `end $$;`, in SQL Editor. Fresh projects receive this version in step 1.
-
-In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
-
-Open a jar and add a milestone with a percentage preset. Choose Check in for one unit, or + for an amount and note. Cross the target, then delete or undo the entry and check the milestone and goal status. Reopen at full progress to keep the jar active until it crosses its target again. With a deadline, pace compares progress with elapsed calendar days using a five percentage point on-track band.
-
-In a task’s details, choose an active goal. Mark the task done, then reopen and complete it again. Its goal history should show one active task check-in worth one unit. The task and its check-in sync in the same transaction.

@@ -16,11 +16,11 @@ export function Jar({
     entries = entriesFor(goal.id, rows),
     ratio = Math.min(1, progress(goal, rows).ratio)
   const previous = useRef(new Set(entries.map((e) => e.id))),
-    [drop, setDrop] = useState('')
+    [drop, setDrop] = useState(0)
   useEffect(() => {
     const ids = new Set(entries.map((e) => e.id))
     const added = entries.find((e) => !previous.current.has(e.id))
-    if (added) setDrop(added.id)
+    if (added) setDrop((sequence) => sequence + 1)
     previous.current = ids
   }, [entries])
   const count = Math.min(60, entries.length)
@@ -65,7 +65,7 @@ export function Jar({
             fill="currentColor"
           />
         ))}
-        {drop && (
+        {drop > 0 && (
           <circle
             key={drop}
             className="falling-marble"

@@ -1,6 +1,6 @@
 # Pace project handoff
 
-Last updated 2026-12-09. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-10. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Product and architecture
 
@@ -19,13 +19,13 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 - .env.local and other .env files are ignored. .env.example is tracked and must have empty placeholder values. Keep keys out of commits and tool output.
 - Git commands in the sandbox may report dubious ownership. A command-scoped safe.directory for this workspace has worked. Git writes and network operations have required approved escalation in this environment.
 
-## Goals & Milestones work in progress
+## Goals & Milestones
 
 The live catalog on 2026-12-10 showed the three goal tables and tasks.goal_id were missing. With the owner delegating the setup decision, migrations 003 and 004 installed the specified objects and extended pace_apply. Owner RLS and Realtime membership were verified on all three tables. tests/goals-rpc.sql passed under the authenticated role locally and on hosted Postgres, rolling back its test rows. Goal client records use paginated full reads and tombstones because these tables have no change_seq.
 
 ## Resume here
 
-The app and hosted Supabase setup are complete through the Version-1 checkpoint. Both repository migrations are installed. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
+The hosted database has migrations 001 through 004. The goal schema and atomic goal RPC have passed the authenticated rollback test. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
 
 Vercel deployment is pending authorization. Follow the [deployment instructions](README.md#deploy-to-vercel), set both Vite environment variables, and use the assigned production origin for the Supabase Site URL and redirect allowlist. Verify the development redirect settings in the dashboard as well. After deployment, test the production URL on a laptop and phone with separate browser storage, including a reconnect while the app stays open.
 
@@ -108,3 +108,5 @@ Goal shelf checkpoint: Goals is present in desktop and mobile navigation. Goals.
 Check-in checkpoint: GoalDetail supports manual entries, Undo, grouped history, milestone presets, archive and reopen. queue.visible projects threshold changes offline. Only the initiating records enter the mutation queue; the RPC computes final threshold states under its owner lock.
 
 Task-link checkpoint: the optional task goal picker and offline projection use the same task UUID for the automatic check-in as hosted pace_apply. Only an accepted task transition creates or revives it. Editing the title of a completed task preserves a manually deleted check-in.
+
+Today and backups: TodayGoals shows active jars with quick check-in. JSON import validates goal references, respects restored automatic-check-in tombstones, and accepts older backups. A production Edge test used two independent browser stores, isolated Postgres running all four migrations, and a simulated Realtime transport. It verified the second jar received the check-in, offline creation survived reload/replay, the task link reversed correctly, and Today worked at mobile width. Hosted RPC, RLS and publication membership were verified separately. A physical phone/laptop hosted test and Vercel deployment are still pending.
