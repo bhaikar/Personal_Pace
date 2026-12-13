@@ -5,6 +5,7 @@ import { useWorkspace } from '../app/workspace'
 import { categorySchema, type Change } from '../data/model'
 import { backend } from '../data/client'
 import { exportBackup, restoreChanges } from '../lib/backup'
+import { soundEnabled, setCoinSound } from './goals/coinSound'
 import { dayKey } from '../lib/tasks'
 export function Settings({
   theme,
@@ -13,6 +14,7 @@ export function Settings({
   theme: string
   onTheme: (value: string) => void
 }) {
+  const [sound, setSound] = useState(soundEnabled)
   const w = useWorkspace(),
     [name, setName] = useState(''),
     [color, setColor] = useState('#547e62')
@@ -54,7 +56,7 @@ export function Settings({
       </header>
       <div className="stack settings">
         <section className="card">
-          <h2>Appearance</h2>
+          <h2>Appearance and sound</h2>
           <label>
             Color mode
             <select value={theme} onChange={(e) => onTheme(e.target.value)}>
@@ -63,6 +65,19 @@ export function Settings({
               <option value="dark">Dark</option>
             </select>
           </label>
+          <button
+            type="button"
+            role="switch"
+            aria-label="Coin drop sound"
+            aria-checked={sound}
+            className="sound-setting"
+            onClick={() => {
+              setCoinSound(!sound)
+              setSound(!sound)
+            }}
+          >
+            Coin drop sound <span>{sound ? 'On' : 'Off'}</span>
+          </button>
         </section>
         <section className="card">
           <h2>

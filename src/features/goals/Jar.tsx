@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from 'react'
 import type { Goal, Checkin, Milestone } from '../../data/model'
 import { progress } from '../../lib/goals'
 import { pile, surfaceY } from '../../lib/coins'
-import { useDrop } from './Deposits'
+import { useDrops } from './Deposits'
 
 const glass =
   'M34 35H114C114 47 128 43 128 61V146Q128 164 110 164H38Q20 164 20 146V61C20 43 34 47 34 35Z'
@@ -25,7 +25,7 @@ export function Jar({
   const ratio = Math.min(1, progress(goal, rows).ratio)
   const coins = pile(ratio)
   const full = goal.status === 'completed'
-  const drop = useDrop(goal.id)
+  const drop = useDrops().get(goal.id)
   const marks = compact
     ? []
     : milestones.filter((m) => m.goal_id === goal.id && !m.deleted_at)

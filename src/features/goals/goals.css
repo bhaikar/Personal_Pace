@@ -4,7 +4,10 @@
   top: 18px;
   left: 50%;
   transform: translateX(-50%);
+  width: max-content;
   max-width: 94vw;
+  overflow-wrap: anywhere;
+  pointer-events: none;
   background: var(--surface);
   color: var(--ink);
   padding: 14px 20px;
@@ -101,13 +104,50 @@
   border-bottom: 1px solid var(--line);
   padding: 8px 0;
 }
-.goal-line > span,
-.today-goals strong {
+.goal-line > span {
   flex: 1;
   overflow-wrap: anywhere;
 }
-.today-goals {
-  margin: 18px 0;
+.today-goals .goal-line {
+  gap: 6px;
+}
+.today-goals .primary {
+  padding-inline: 10px;
+}
+.today-goals .check-actions {
+  margin: 0;
+}
+.today-goals small {
+  display: block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.today-goals .goal-line:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.sound-setting {
+  width: 100%;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-inline: 0;
+}
+.sound-setting span {
+  border-radius: 24px;
+  padding: 4px 14px;
+  background: var(--pale);
+  font-weight: 600;
+}
+.sound-setting[aria-checked='true'] span {
+  background: var(--green);
+  color: var(--surface);
+}
+.goal-summary h2,
+.goal-line strong {
+  font-variant-numeric: tabular-nums;
+}
+.check-actions .secondary {
+  min-width: 44px;
 }
 .today-goals .goal-jar {
   width: 65px;
@@ -200,6 +240,12 @@
   .jar-shelf {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .goal-summary {
+    text-align: center;
+  }
+  .goal-summary .check-actions {
+    justify-content: center;
+  }
   .goal-summary .goal-jar {
     width: min(220px, 100%);
     margin-inline: auto;
@@ -210,6 +256,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .jar-card {
+    transition: none;
+  }
   .jar-wobble,
   .jar-settle {
     animation: none;

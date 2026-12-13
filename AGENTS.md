@@ -8,6 +8,9 @@ Last updated 2026-12-13. Read this file before continuing. Use README.md for Sup
 2. Shelf and detail use the same gold coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 52 plus three overflow coins and four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
 3. Check-ins and milestones share achievement detection across glint, toast and confetti. Currency symbols and ISO codes work in the detail view. Check a ₹1,000 goal with a halfway preset by adding ₹500 twice, undoing and deleting. Replayed timestamps alone should never trigger another celebration.
 4. Task rows show the linked goal and history names the source task. The projected tombstone uses the same task edit time and task_id guard as pace_apply. Test by switching a done task between two goals, undoing and redoing. Only one automatic row should exist.
+5. Today.tsx includes TodayGoals below the task list and before wrap-up. The card shows a balance and percentage beside each active jar. It keeps a just-completed jar visible briefly for its final coin. The opt-in coin sound uses Web Audio and a local device preference in coinSound.ts. README covers smoke tests, motion preferences and currency. No schema or Supabase config changes for this upgrade.
+
+Coin jar verification on 2026-12-13 passed 28 automated tests, strict TypeScript and the production PWA build. Two isolated headless Edge sessions with local PGlite and simulated Realtime covered a second jar receiving a drop, reduced motion, offline reload and replay, link reversal, ₹500 bursts, glint, overflow, Undo, dark mobile layout, sound preference persistence and Web Audio oscillator starts, and JSON backup restore. Physical devices, audible output and hosted cross-device sync were not checked in this pass.
 
 ## Product and architecture
 
@@ -80,7 +83,7 @@ For the offline check, a temporary test route served the cached production shell
 - src/data/queue.ts implements IndexedDB snapshots, mutation batches, optimistic projection, merge and replay. store.ts connects TanStack Query, Supabase RPC and Realtime.
 - src/lib/tasks.ts provides local dates, smart groups and recurrence. backup.ts validates relationships and restores records for the same account.
 - supabase/migrations/001_pace.sql contains the schema and RPC. 002_pace_client_grants.sql narrows client privileges. README.md contains setup, deployment and checkpoint testing instructions.
-- tests/tasks.test.ts and tests/queue.test.ts cover domain and sync behavior.
+- tests/tasks.test.ts, tests/queue.test.ts, tests/goals.test.ts and tests/coins.test.ts cover tasks, sync, goals, backups and bounded coin rendering.
 - vite.config.ts configures React, Tailwind, chunks and PWA generation. vercel.json configures static output and service-worker cache headers.
 
 ## Data and sync behavior
@@ -93,7 +96,7 @@ pace_apply is a security-invoker RPC. Each queued batch is transactional, retain
 
 Incremental pulls use per-table change_seq cursors so accepted offline writes with older wall-clock timestamps remain discoverable. Preserve this distinction when maintaining sync. Owner advisory locks serialize server writes. Replay sends queued batches, fetches paginated deltas and acknowledges batches only after successful catch-up. Failure leaves persisted edits available for retry.
 
-Realtime events on all three tables wake the pull loop. Catch-up also runs on foreground, subscription recovery, reconnect and a 30-second interval. BroadcastChannel and Web Locks coordinate tabs where supported. Replay requires an open app. Device clock accuracy affects conflict ordering.
+Realtime events on all six tables wake the pull loop. Catch-up also runs on foreground, subscription recovery, reconnect and a 30-second interval. BroadcastChannel and Web Locks coordinate tabs where supported. Replay requires an open app. Device clock accuracy affects conflict ordering.
 
 Offline use requires opening and signing into each installation online once. Test service-worker behavior with a production build under preview or HTTPS hosting. Clearing browser storage removes pending edits.
 

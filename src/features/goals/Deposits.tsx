@@ -1,6 +1,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -8,12 +9,13 @@ import {
 } from 'react'
 import type { Data } from '../../data/model'
 import { achievements, newDeposits, progress } from '../../lib/goals'
+import { playCoin, unlockSound } from './coinSound'
 import { burstSize, pile } from '../../lib/coins'
 
 type Drop = { id: string; count: number; previousCount: number; shine: boolean }
 const Deposits = createContext(new Map<string, Drop>())
-export function useDrop(goalId: string) {
-  return useContext(Deposits).get(goalId)
+export function useDrops() {
+  return useContext(Deposits)
 }
 
 // Keep the event above the shelf sections so the final coin follows a jar
@@ -25,6 +27,14 @@ export function DepositEffects({
   data: Data
   children: ReactNode
 }) {
+  useEffect(() => {
+    window.addEventListener('click', unlockSound, true)
+    window.addEventListener('keydown', unlockSound, true)
+    return () => {
+      window.removeEventListener('click', unlockSound, true)
+      window.removeEventListener('keydown', unlockSound, true)
+    }
+  }, [])
   const previous = useRef(data)
   const [drops, setDrops] = useState(new Map<string, Drop>())
   useLayoutEffect(() => {
@@ -36,7 +46,10 @@ export function DepositEffects({
       ...completed.map((g) => g.id),
       ...reached.map((m) => m.goal_id),
     ])
-    if (!added.size && !shine.size) return
+    if (!added.size && !shine.size) {
+      if (drops.size && newDeposits(data, old).size) setDrops(new Map())
+      return
+    }
     const events = new Map<string, Drop>()
     for (const id of new Set([...added.keys(), ...shine])) {
       const rows = added.get(id) ?? []
@@ -51,7 +64,8 @@ export function DepositEffects({
       })
     }
     setDrops(events)
-  }, [data])
+    if (added.size) playCoin()
+  }, [data, drops])
   useLayoutEffect(() => {
     if (!drops.size) return
     const timer = window.setTimeout(() => setDrops(new Map()), 1500)

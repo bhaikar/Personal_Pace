@@ -26,11 +26,19 @@ Dashboard references: [Realtime](https://supabase.com/docs/guides/realtime/postg
 
 For fresh installations, run the numbered SQL migrations in order. Migration 003 adds the goal tables and nullable task goal link. An installation that already has the specified goal tables, RLS policies, timestamp triggers, Realtime memberships and task column can go directly from 002 to 004. Migration 004 extends the existing sync function. The configured Pace project has all four installed.
 
+### Coin jars
+
+The coin jar update needs no database changes. Run `npm test` for calculation, task-link and replay checks. Start the app with `npm run dev` and sign in. For offline checks, use `npm run build` followed by `npm run preview` on localhost or use your HTTPS deployment.
+
 In Goals, choose New goal, enter a title, target, unit and optional deadline, then save. Select the jar to edit it. Confirm the goal stays on its shelf after refreshing.
+
+The pile shows the total of live check-ins divided by the target. It draws up to 52 stacked coins, three overflow coins and four falling coins. A small deposit may leave the visible stack unchanged on a large target. The exact balance is always shown in the detail view. The streak counts consecutive local calendar days with a deposit, starting today or yesterday.
+
+Try a target of 1,000 with unit `₹` or `$`. Add a 50% milestone, then use **+** to deposit 500 with a note. Look for four falling coins, a glint, confetti, and a history entry such as **+₹500**. Repeat to see the completed jar overflow. Turn on reduced motion on your device to skip the animations. **Settings → Coin drop sound** is off by default and saved on this device. Browsers may require a tap or keypress after opening Pace to allow audio.
 
 Open a jar and add a milestone with a percentage preset. Choose Check in for one unit, or + for an amount and note. Cross the target, then delete or undo the entry and check the milestone and goal status. Reopen at full progress to keep the jar active until it crosses its target again. With a deadline, pace compares progress with elapsed calendar days using a five percentage point on-track band.
 
-In a task’s details, choose an active goal. Mark the task done, then reopen and complete it again. Its goal history should show one active task check-in worth one unit. The task and its check-in sync in the same transaction.
+In a task’s details, choose an active goal. Mark the task done, then reopen and complete it again. Its goal history should show one active task check-in worth one unit. The task and its check-in sync in the same transaction. Changing the goal on a completed task moves its coin. A manually deleted task check-in stays deleted on title edits.
 
 On Today, use Check in beside an active goal. To test sync, open the same account on two devices, add an entry, and watch the second jar fill. Disconnect one device, add another entry, reload offline and reconnect. Check that history contains each entry once. Settings exports and restores goals, check-ins and milestones with the rest of the planner. Older backups remain supported.
 

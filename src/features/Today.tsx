@@ -1,3 +1,4 @@
+import { TodayGoals } from './goals/TodayGoals'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -212,6 +213,7 @@ export function Today({ now }: { now: Date }) {
               Add to today
             </button>
           </section>
+          <TodayGoals />
           <button className="wrap-link" onClick={() => setPanel('wrap')}>
             <Sunset size={21} />
             End-of-day wrap-up

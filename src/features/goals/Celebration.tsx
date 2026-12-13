@@ -4,6 +4,8 @@ import type { Data } from '../../data/model'
 export function Celebration({ data }: { data: Data }) {
   const previous = useRef(data),
     [event, setEvent] = useState<{
+      goalIds: string[]
+      milestoneIds: string[]
       message: string
       big: boolean
       id: string
@@ -12,9 +14,30 @@ export function Celebration({ data }: { data: Data }) {
     const old = previous.current
     previous.current = data
     const { completed, reached } = achievements(old, data)
-    if (!completed.length && !reached.length) return
+    if (!completed.length && !reached.length) {
+      // Undo can arrive before the celebration timeout.
+      if (
+        event &&
+        (event.goalIds.some(
+          (id) =>
+            !data.goals.some(
+              (g) => g.id === id && !g.deleted_at && g.status === 'completed',
+            ),
+        ) ||
+          event.milestoneIds.some(
+            (id) =>
+              !data.milestones.some(
+                (m) => m.id === id && !m.deleted_at && m.reached_at,
+              ),
+          ))
+      )
+        setEvent(null)
+      return
+    }
     setEvent({
       id: crypto.randomUUID(),
+      goalIds: completed.map((g) => g.id),
+      milestoneIds: reached.map((m) => m.id),
       big: completed.length > 0,
       message: [
         ...completed.map((g) => 'Goal complete · ' + g.title),
@@ -23,7 +46,7 @@ export function Celebration({ data }: { data: Data }) {
         .filter(Boolean)
         .join(' · '),
     })
-  }, [data])
+  }, [data, event])
   useEffect(() => {
     if (event) {
       const timer = setTimeout(() => setEvent(null), 3200)

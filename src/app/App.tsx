@@ -15,7 +15,6 @@ import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
 import { DepositEffects } from '../features/goals/Deposits'
 import { Celebration } from '../features/goals/Celebration'
-import { TodayGoals } from '../features/goals/TodayGoals'
 import { Goals } from '../features/goals/Goals'
 import { Focus } from '../features/Focus'
 import { Stats } from '../features/Stats'
@@ -174,10 +173,7 @@ function Workspace({
           <main className="content">
             {error && <p role="alert">{error}</p>}
             {page === 'Today' ? (
-              <>
-                <Today now={now} />
-                <TodayGoals />
-              </>
+              <Today now={now} />
             ) : page === 'Goals' ? (
               <Goals />
             ) : page === 'Settings' ? (
