@@ -206,6 +206,54 @@ describe('jar goals', () => {
   })
 })
 
+it('moves the same linked coin between goals and removes it once on undo', async () => {
+  const user_id = crypto.randomUUID()
+  const a = { ...goal, user_id, target_value: 1 }
+  const b = { ...a, id: crypto.randomUUID(), title: 'Second' }
+  const task = {
+    ...newTask(user_id),
+    title: 'Linked',
+    goal_id: a.id,
+    status: 'done' as const,
+    completed_at: at,
+  }
+  const first = visible(
+    await enqueue(user_id, [
+      { table: 'goals', row: a },
+      { table: 'goals', row: b },
+      { table: 'tasks', row: task },
+    ]),
+  )
+  const moved = { ...task, goal_id: b.id }
+  const second = visible(
+    await enqueue(user_id, [{ table: 'tasks', row: moved }]),
+  )
+  expect(second.goal_checkins).toHaveLength(1)
+  expect(second.goal_checkins[0]).toMatchObject({
+    id: task.id,
+    task_id: task.id,
+    goal_id: b.id,
+    value: 1,
+  })
+  expect(newDeposits(first, second).get(b.id)).toHaveLength(1)
+  expect(second.goals.map((g) => g.status)).toEqual(['active', 'completed'])
+  const undone = visible(
+    await enqueue(user_id, [
+      { table: 'tasks', row: { ...moved, status: 'todo', completed_at: null } },
+    ]),
+  )
+  expect(undone.goal_checkins[0].deleted_at).toBe(undone.tasks[0].updated_at)
+  expect(undone.goal_checkins[0].updated_at).toBe(undone.tasks[0].updated_at)
+  expect(undone.goals.map((g) => g.status)).toEqual(['active', 'active'])
+  expect(
+    taskCheckin(
+      task,
+      { ...initial, goal_checkins: [{ ...checkin(1), id: task.id }] },
+      at,
+    ),
+  ).toEqual([])
+})
+
 it('projects offline completion and undo without queuing derived state', async () => {
   const owner = crypto.randomUUID(),
     g = { ...goal, user_id: owner },

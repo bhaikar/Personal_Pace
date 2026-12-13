@@ -123,6 +123,9 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
     .sort((a, b) => a.target_value - b.target_value)
   const [draft, setDraft] = useState<Milestone | null>(null),
     [error, setError] = useState('')
+  const taskNames = new Map(
+    w.data.tasks.filter((t) => !t.deleted_at).map((t) => [t.id, t.title]),
+  )
   const history = new Map<string, typeof entries>()
   for (const entry of entries) {
     const key = dayKey(new Date(entry.checked_at))
@@ -224,7 +227,9 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
                 <span>
                   <strong>+{goalAmount(row.value, goal.unit)}</strong> ·{' '}
                   {timeLabel(row.checked_at)}
-                  {row.task_id ? ' · Task' : ''}
+                  {row.task_id && (
+                    <p>Task · {taskNames.get(row.task_id) ?? 'Deleted task'}</p>
+                  )}
                   {row.note && <p>{row.note}</p>}
                 </span>
                 <button

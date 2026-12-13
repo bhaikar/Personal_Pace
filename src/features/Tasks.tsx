@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   CalendarDays,
   Check,
+  Coins,
   ChevronDown,
   CornerDownRight,
   Flag,
@@ -21,6 +22,9 @@ export function TaskRow({ task }: { task: Task }) {
     cat = w.data.categories.find(
       (c) => c.id === task.category_id && !c.deleted_at,
     )
+  const goal =
+    task.goal_id &&
+    w.data.goals.find((g) => g.id === task.goal_id && !g.deleted_at)
   const children = w.data.tasks.filter(
     (t) => t.parent_id === task.id && !t.deleted_at,
   )
@@ -51,6 +55,16 @@ export function TaskRow({ task }: { task: Task }) {
             <span>
               <i style={{ background: cat.color }} />
               {cat.name}
+            </span>
+          )}
+          {goal && (
+            <span className="task-goal">
+              <Coins
+                aria-hidden="true"
+                size={14}
+                style={{ color: goal.color }}
+              />
+              {goal.title}
             </span>
           )}
           {due && (
@@ -257,6 +271,14 @@ export function TaskEditor({
                   onChange={(e) => patch({ goal_id: e.target.value || null })}
                 >
                   <option value="">No goal</option>
+                  {t.goal_id &&
+                    !w.data.goals.some(
+                      (g) => g.id === t.goal_id && !g.deleted_at,
+                    ) && (
+                      <option value={t.goal_id} disabled>
+                        Deleted goal
+                      </option>
+                    )}
                   {w.data.goals
                     .filter(
                       (g) =>

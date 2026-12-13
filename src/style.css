@@ -267,6 +267,13 @@ aside > small {
   gap: 8px;
   flex-wrap: wrap;
 }
+.meta .task-goal {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.task-goal svg {
+  flex-shrink: 0;
+}
 .meta:empty {
   display: none;
 }

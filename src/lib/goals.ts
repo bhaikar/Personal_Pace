@@ -161,10 +161,16 @@ export function thresholds(
 export function taskCheckin(task: Task, data: Data, at: string): Change[] {
   const id = task.id
   const prior = data.goal_checkins.find((r) => r.id === id)
-  const linked = task.goal_id && !task.deleted_at && task.status === 'done'
-  if (!linked)
+  // Match pace_apply's task_id guard even for imported histories.
+  if (prior && prior.task_id !== task.id) return []
+  if (!task.goal_id || task.deleted_at || task.status !== 'done')
     return prior && !prior.deleted_at
-      ? [{ table: 'goal_checkins', row: { ...prior, deleted_at: at } }]
+      ? [
+          {
+            table: 'goal_checkins',
+            row: { ...prior, updated_at: at, deleted_at: at },
+          },
+        ]
       : []
   if (prior && !prior.deleted_at && prior.goal_id === task.goal_id) return []
   return [
@@ -173,7 +179,7 @@ export function taskCheckin(task: Task, data: Data, at: string): Change[] {
       row: {
         id,
         user_id: task.user_id,
-        goal_id: task.goal_id!,
+        goal_id: task.goal_id,
         task_id: task.id,
         value: 1,
         note: null,
