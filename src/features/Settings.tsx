@@ -5,6 +5,8 @@ import { useWorkspace } from '../app/workspace'
 import { categorySchema, type Change } from '../data/model'
 import { backend } from '../data/client'
 import { exportBackup, restoreChanges } from '../lib/backup'
+import { isNative } from '../platform'
+import { hapticsEnabled, hapticKey } from '../haptics'
 import { soundEnabled, setCoinSound } from './goals/coinSound'
 import { dayKey } from '../lib/tasks'
 export function Settings({
@@ -14,6 +16,7 @@ export function Settings({
   theme: string
   onTheme: (value: string) => void
 }) {
+  const [vibrate, setVibrate] = useState(() => isNative() && hapticsEnabled())
   const [sound, setSound] = useState(soundEnabled)
   const w = useWorkspace(),
     [name, setName] = useState(''),
@@ -78,6 +81,21 @@ export function Settings({
           >
             Coin drop sound <span>{sound ? 'On' : 'Off'}</span>
           </button>
+          {isNative() && (
+            <button
+              type="button"
+              role="switch"
+              aria-label="Coin haptics"
+              aria-checked={vibrate}
+              className="sound-setting"
+              onClick={() => {
+                localStorage.setItem(hapticKey, vibrate ? 'off' : 'on')
+                setVibrate(!vibrate)
+              }}
+            >
+              Coin haptics <span>{vibrate ? 'On' : 'Off'}</span>
+            </button>
+          )}
         </section>
         <section className="card">
           <h2>

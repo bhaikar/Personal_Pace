@@ -10,6 +10,8 @@ B. The web service worker is registered only outside the native bridge. The Andr
 
 C. Native sessions and cached offline identity read Preferences. Network and foreground events wake the existing queue. The browser retains localStorage. Test login, force-stop, reopen offline, add a coin, reconnect and confirm one entry on both devices.
 
+D. assets/logo.svg is the coin-jar source for npm run android:assets. Native haptics default on, with one impact per deposit batch, prioritizing completion over milestone over normal drop. Verify the Settings switch and actual vibration on hardware.
+
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.

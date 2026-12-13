@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { Data } from '../../data/model'
 import { achievements, newDeposits, progress } from '../../lib/goals'
+import { feedback } from '../../haptics'
 import { playCoin, unlockSound } from './coinSound'
 import { burstSize, pile } from '../../lib/coins'
 
@@ -64,6 +65,7 @@ export function DepositEffects({
       })
     }
     setDrops(events)
+    feedback(completed.length > 0, reached.length > 0)
     if (added.size) playCoin()
   }, [data, drops])
   useLayoutEffect(() => {
