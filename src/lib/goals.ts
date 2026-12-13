@@ -53,6 +53,48 @@ export function newDeposits(before: Data, after: Data) {
   }
   return added
 }
+const currencies = new Set(
+  Intl.supportedValuesOf?.('currency') ?? ['INR', 'USD', 'EUR', 'GBP'],
+)
+const amount = new Intl.NumberFormat(undefined, { maximumFractionDigits: 20 })
+
+export function goalAmount(value: number, unit: string | null) {
+  const label = unit?.trim() ?? ''
+  const number = amount.format(value)
+  if (/^[A-Za-z]{0,3}\p{Sc}$/u.test(label)) return label + number
+  if (currencies.has(label)) {
+    const symbol = new Intl.NumberFormat('en', {
+      style: 'currency',
+      currency: label,
+      currencyDisplay: 'narrowSymbol',
+    })
+      .formatToParts(value)
+      .find((p) => p.type === 'currency')?.value
+    return (symbol ?? label) + number
+  }
+  return label ? number + ' ' + label : number
+}
+
+export function achievements(old: Data, data: Data) {
+  const active = new Set(
+    old.goals
+      .filter((g) => !g.deleted_at && g.status === 'active')
+      .map((g) => g.id),
+  )
+  const pending = new Set(
+    old.milestones
+      .filter((m) => !m.deleted_at && !m.reached_at)
+      .map((m) => m.id),
+  )
+  const completed = data.goals.filter(
+    (g) => !g.deleted_at && g.status === 'completed' && active.has(g.id),
+  )
+  const reached = data.milestones.filter(
+    (m) => !m.deleted_at && m.reached_at && pending.has(m.id),
+  )
+  return { completed, reached }
+}
+
 export function streak(rows: Checkin[], now = new Date()) {
   const days = new Set(
     rows

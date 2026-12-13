@@ -24,6 +24,7 @@ export function Jar({
   const url = (name: string) => 'url(#' + id + name + ')'
   const ratio = Math.min(1, progress(goal, rows).ratio)
   const coins = pile(ratio)
+  const full = goal.status === 'completed'
   const drop = useDrop(goal.id)
   const marks = compact
     ? []
@@ -41,6 +42,11 @@ export function Jar({
         <clipPath id={id + 'glass'}>
           <path d={glass} />
         </clipPath>
+        <linearGradient id={id + 'shine'}>
+          <stop stopColor="white" stopOpacity="0" />
+          <stop offset=".52" stopColor="#fffbd3" stopOpacity=".92" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id={id + 'tint'}>
           <stop stopColor="currentColor" stopOpacity=".28" />
           <stop offset=".32" stopColor="currentColor" stopOpacity=".04" />
@@ -78,7 +84,7 @@ export function Jar({
         fill="currentColor"
         opacity=".13"
       />
-      <g key={drop?.id} className={drop ? 'jar-wobble' : ''}>
+      <g key={drop?.id} className={drop?.count ? 'jar-wobble' : ''}>
         <path d={glass} fill={url('tint')} />
         <g clipPath={url('glass')}>
           {coins.map(({ x, y }, i) => (
@@ -92,6 +98,16 @@ export function Jar({
               y={y - 8}
             />
           ))}
+          {drop?.shine && (
+            <rect
+              className="jar-glint"
+              x="-50"
+              y={surfaceY(ratio)}
+              width="50"
+              height={162 - surfaceY(ratio)}
+              fill={url('shine')}
+            />
+          )}
         </g>
         <path d={glass} fill="none" stroke="currentColor" strokeWidth="2.6" />
         <path
@@ -128,6 +144,24 @@ export function Jar({
           opacity=".65"
         />
         <rect x="55" y="26" width="38" height="5" rx="2.5" fill="#202723" />
+        {full && (
+          <g className={'jar-overflow' + (drop?.count ? ' jar-settle' : '')}>
+            {[54, 66, 78].map((x, i) => (
+              <use
+                key={x}
+                href={coin}
+                width="16"
+                height="16"
+                x={x}
+                y={i === 1 ? 5 : 12}
+              />
+            ))}
+            <path
+              d="M102 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M47 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"
+              fill="#ffc538"
+            />
+          </g>
+        )}
         {drop &&
           coins.length > 0 &&
           Array.from({ length: drop.count }, (_, i) => {

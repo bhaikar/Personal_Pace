@@ -10,6 +10,8 @@ import {
   type Milestone,
 } from '../src/data/model'
 import {
+  achievements,
+  goalAmount,
   progress,
   newDeposits,
   streak,
@@ -58,6 +60,13 @@ const milestone: Milestone = {
 }
 const initial = { ...empty(), goals: [goal], milestones: [milestone] }
 describe('jar goals', () => {
+  it('prefixes currency symbols and keeps ordinary units after the amount', () => {
+    expect(goalAmount(500, ' ₹ ')).toBe('₹500')
+    expect(goalAmount(500, 'USD')).toBe('$500')
+    expect(goalAmount(500, '$')).toBe('$500')
+    expect(goalAmount(3, 'pages')).toBe('3 pages')
+    expect(goalAmount(4, null)).toBe('4')
+  })
   it('matches decimal thresholds offline including scientific notation', () => {
     const rows = Array.from({ length: 40 }, () => checkin(0.1))
     expect(progress(goal, rows)).toEqual({ value: 4, ratio: 1 })
@@ -138,6 +147,14 @@ describe('jar goals', () => {
       goals: [completed],
       milestones: [{ ...milestone, reached_at: at }],
     }
+    expect(achievements(initial, saved)).toEqual({
+      completed: saved.goals,
+      reached: saved.milestones,
+    })
+    expect(achievements(saved, structuredClone(saved))).toEqual({
+      completed: [],
+      reached: [],
+    })
     expect(thresholds(saved, saved, completed, at)).toEqual([])
     const changes = thresholds(
       saved,

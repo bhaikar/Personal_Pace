@@ -5,7 +5,8 @@ Last updated 2026-12-13. Read this file before continuing. Use README.md for Sup
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.
-2. Shelf and detail use the same gold coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 56 plus four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
+2. Shelf and detail use the same gold coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 52 plus three overflow coins and four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
+3. Check-ins and milestones share achievement detection across glint, toast and confetti. Currency symbols and ISO codes work in the detail view. Check a ₹1,000 goal with a halfway preset by adding ₹500 twice, undoing and deleting. Replayed timestamps alone should never trigger another celebration.
 
 ## Product and architecture
 

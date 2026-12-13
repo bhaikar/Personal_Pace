@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { Data } from '../../data/model'
-import { newDeposits, progress } from '../../lib/goals'
+import { achievements, newDeposits, progress } from '../../lib/goals'
 import { burstSize, pile } from '../../lib/coins'
 
 type Drop = { id: string; count: number; previousCount: number; shine: boolean }
@@ -31,19 +31,15 @@ export function DepositEffects({
     const old = previous.current
     previous.current = data
     const added = newDeposits(old, data)
-    if (!added.size) return
+    const { completed, reached } = achievements(old, data)
+    const shine = new Set([
+      ...completed.map((g) => g.id),
+      ...reached.map((m) => m.goal_id),
+    ])
+    if (!added.size && !shine.size) return
     const events = new Map<string, Drop>()
-    for (const [id, rows] of added) {
-      const completed =
-        data.goals.some((g) => g.id === id && g.status === 'completed') &&
-        old.goals.some((g) => g.id === id && g.status === 'active')
-      const reached = data.milestones.some(
-        (m) =>
-          m.goal_id === id &&
-          !m.deleted_at &&
-          m.reached_at &&
-          old.milestones.some((p) => p.id === m.id && !p.reached_at),
-      )
+    for (const id of new Set([...added.keys(), ...shine])) {
+      const rows = added.get(id) ?? []
       const goal = old.goals.find((g) => g.id === id)
       if (!goal) continue
       const previousCount = pile(progress(goal, old.goal_checkins).ratio).length
@@ -51,7 +47,7 @@ export function DepositEffects({
         previousCount,
         id: crypto.randomUUID(),
         count: burstSize(rows.map((r) => r.value)),
-        shine: completed || reached,
+        shine: shine.has(id),
       })
     }
     setDrops(events)

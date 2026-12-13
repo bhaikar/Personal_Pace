@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { achievements } from '../../lib/goals'
 import type { Data } from '../../data/model'
 export function Celebration({ data }: { data: Data }) {
   const previous = useRef(data),
@@ -10,24 +11,13 @@ export function Celebration({ data }: { data: Data }) {
   useEffect(() => {
     const old = previous.current
     previous.current = data
-    const completed = data.goals.find(
-      (g) =>
-        !g.deleted_at &&
-        g.status === 'completed' &&
-        old.goals.some((p) => p.id === g.id && p.status === 'active'),
-    )
-    const reached = data.milestones.filter(
-      (m) =>
-        !m.deleted_at &&
-        m.reached_at &&
-        old.milestones.some((p) => p.id === m.id && !p.reached_at),
-    )
-    if (!completed && !reached.length) return
+    const { completed, reached } = achievements(old, data)
+    if (!completed.length && !reached.length) return
     setEvent({
       id: crypto.randomUUID(),
-      big: Boolean(completed),
+      big: completed.length > 0,
       message: [
-        completed ? 'Goal complete · ' + completed.title : '',
+        ...completed.map((g) => 'Goal complete · ' + g.title),
         ...reached.map((m) => 'Milestone reached · ' + m.title),
       ]
         .filter(Boolean)
@@ -41,7 +31,11 @@ export function Celebration({ data }: { data: Data }) {
     }
   }, [event])
   return event ? (
-    <div key={event.id} className="goal-celebration" role="status">
+    <div
+      key={event.id}
+      className={'goal-celebration' + (event.big ? ' goal-complete' : '')}
+      role="status"
+    >
       {event.message}
       <div className="goal-confetti" aria-hidden="true">
         {Array.from({ length: event.big ? 36 : 14 }, (_, i) => (

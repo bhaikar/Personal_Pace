@@ -12,6 +12,25 @@
   border-radius: 14px;
   box-shadow: 0 6px 24px #2222;
 }
+.goal-complete {
+  border-color: #eeb548;
+  font-weight: 650;
+  box-shadow: 0 6px 28px #e6a92e40;
+}
+.jar-overflow {
+  filter: drop-shadow(0 0 5px #ffc83d99);
+}
+.jar-glint {
+  animation: jar-sweep 0.72s ease-in-out 0.55s both;
+}
+@keyframes jar-sweep {
+  from {
+    transform: translateX(0) skewX(-12deg);
+  }
+  to {
+    transform: translateX(230px) skewX(-12deg);
+  }
+}
 .goal-confetti {
   position: absolute;
   pointer-events: none;
@@ -195,6 +214,7 @@
   .jar-settle {
     animation: none;
   }
+  .jar-glint,
   .coin-flight,
   .goal-confetti {
     display: none !important;

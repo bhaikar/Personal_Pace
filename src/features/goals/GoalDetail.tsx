@@ -7,7 +7,8 @@ import {
   type Goal,
   type Milestone,
 } from '../../data/model'
-import { entriesFor, pace, progress, streak } from '../../lib/goals'
+import { Coins, Plus } from 'lucide-react'
+import { entriesFor, goalAmount, pace, progress, streak } from '../../lib/goals'
 import { dayKey, timeLabel } from '../../lib/tasks'
 import { Jar } from './Jar'
 export function CheckIn({
@@ -61,7 +62,7 @@ export function CheckIn({
         aria-label={'Check in to ' + goal.title}
         onClick={() => void add(1, '')}
       >
-        Check in
+        <Coins size={18} aria-hidden="true" /> Check in
       </button>
       {custom && (
         <button
@@ -69,7 +70,7 @@ export function CheckIn({
           aria-label="Custom check-in"
           onClick={() => setOpen(true)}
         >
-          +
+          <Plus size={20} aria-hidden="true" />
         </button>
       )}
       {open && (
@@ -86,6 +87,7 @@ export function CheckIn({
                 required
                 autoFocus
                 type="number"
+                inputMode="decimal"
                 step="any"
                 min="0.000000001"
                 value={value}
@@ -157,7 +159,8 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
         <Jar goal={goal} rows={entries} milestones={milestones} />
         <div>
           <h2>
-            {value} / {goal.target_value} {goal.unit}
+            {goalAmount(value, goal.unit)} /{' '}
+            {goalAmount(goal.target_value, goal.unit)}
           </h2>
           <p>
             {Math.round(ratio * 100)}% · {goal.status}
@@ -179,7 +182,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
           <div className="goal-line" key={m.id}>
             <span>
               {m.reached_at ? '✓ ' : ''}
-              {m.title} · {m.target_value}
+              {m.title} · {goalAmount(m.target_value, goal.unit)}
             </span>
             <button
               onClick={() => {
@@ -219,10 +222,8 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
             {rows.map((row) => (
               <div key={row.id} className="goal-line">
                 <span>
-                  <strong>
-                    +{row.value} {goal.unit}
-                  </strong>{' '}
-                  · {timeLabel(row.checked_at)}
+                  <strong>+{goalAmount(row.value, goal.unit)}</strong> ·{' '}
+                  {timeLabel(row.checked_at)}
                   {row.task_id ? ' · Task' : ''}
                   {row.note && <p>{row.note}</p>}
                 </span>

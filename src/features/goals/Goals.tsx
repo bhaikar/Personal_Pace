@@ -69,7 +69,7 @@ function GoalForm({ goal, close }: { goal: Goal; close: () => void }) {
           <label>
             Unit
             <input
-              placeholder="e.g. pages"
+              placeholder="e.g. pages, ₹, $"
               value={draft.unit ?? ''}
               onChange={(e) => set({ ...draft, unit: e.target.value })}
             />
