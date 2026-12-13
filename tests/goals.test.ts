@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { restoreChanges, exportBackup } from '../src/lib/backup'
-import { enqueue, visible } from '../src/data/queue'
+import { enqueue, replay, visible } from '../src/data/queue'
 import { describe, it, expect } from 'vitest'
 import {
   empty,
@@ -11,6 +11,7 @@ import {
 } from '../src/data/model'
 import {
   progress,
+  newDeposits,
   streak,
   thresholds,
   taskCheckin,
@@ -57,6 +58,60 @@ const milestone: Milestone = {
 }
 const initial = { ...empty(), goals: [goal], milestones: [milestone] }
 describe('jar goals', () => {
+  it('matches decimal thresholds offline including scientific notation', () => {
+    const rows = Array.from({ length: 40 }, () => checkin(0.1))
+    expect(progress(goal, rows)).toEqual({ value: 4, ratio: 1 })
+    expect(progress(goal, [...rows, checkin(1e-7)]).value).toBe(4.0000001)
+    expect(
+      thresholds(initial, { ...initial, goal_checkins: rows }, goal, at),
+    ).toHaveLength(2)
+  })
+  it('ignores initial history, edits and tombstones but detects a restored deposit', () => {
+    const row = checkin(500)
+    const saved = { ...initial, goal_checkins: [row] }
+    const removed = { ...initial, goal_checkins: [{ ...row, deleted_at: at }] }
+    expect(newDeposits(empty(), saved).size).toBe(0)
+    expect(
+      newDeposits(saved, {
+        ...saved,
+        goal_checkins: [{ ...row, note: 'edit' }],
+      }).size,
+    ).toBe(0)
+    expect(newDeposits(saved, removed).size).toBe(0)
+    expect(newDeposits(removed, saved).get(goal.id)).toEqual([row])
+  })
+  it('drops once across offline replay, remote additions and repeated pulls', async () => {
+    const user_id = crypto.randomUUID()
+    const g = { ...goal, user_id }
+    const first = visible(await enqueue(user_id, [{ table: 'goals', row: g }]))
+    const local = visible(
+      await enqueue(user_id, [
+        { table: 'goal_checkins', row: { ...checkin(1), user_id } },
+      ]),
+    )
+    const remote = { ...checkin(2), user_id }
+    expect(newDeposits(first, local).get(g.id)).toHaveLength(1)
+    const pull = () =>
+      replay(user_id, {
+        push: async () => {},
+        page: async (table, cursor) => ({
+          cursor: cursor + 1,
+          changes: cursor
+            ? []
+            : table === 'goals'
+              ? [{ table, row: g }]
+              : table === 'goal_checkins'
+                ? [...local.goal_checkins, remote].map((row) => ({
+                    table,
+                    row,
+                  }))
+                : [],
+        }),
+      })
+    const synced = visible(await pull())
+    expect(newDeposits(local, synced).get(g.id)).toEqual([remote])
+    expect(newDeposits(synced, visible(await pull())).size).toBe(0)
+  })
   it('derives progress from live check-ins belonging to one goal', () => {
     expect(
       progress(goal, [

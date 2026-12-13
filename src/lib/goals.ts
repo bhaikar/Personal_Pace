@@ -4,12 +4,54 @@ import type { Goal, Checkin, Data, Change, Task } from '../data/model'
 export function entriesFor(goalId: string, rows: Checkin[]) {
   return rows.filter((row) => row.goal_id === goalId && !row.deleted_at)
 }
+// Add the decimal values sent to Postgres numeric before rounding to a JS
+// number. Ten deposits of 0.1 must reach a target of 1 even while offline.
+function sumValues(rows: Checkin[]) {
+  if (rows.every((row) => Number.isSafeInteger(row.value)))
+    return rows.reduce((sum, row) => sum + row.value, 0)
+  let sum = 0n,
+    scale = 0
+  for (const { value } of rows) {
+    const [digits, exponent = '0'] = String(value).split('e')
+    const [whole, fraction = ''] = digits.split('.')
+    const places = fraction.length - Number(exponent)
+    if (places > scale) {
+      sum *= 10n ** BigInt(places - scale)
+      scale = places
+    }
+    sum += BigInt(whole + fraction) * 10n ** BigInt(scale - places)
+  }
+  return Number(sum + 'e-' + scale)
+}
 export function progress(goal: Goal, rows: Checkin[]) {
-  const value = entriesFor(goal.id, rows).reduce(
-    (sum, row) => sum + row.value,
-    0,
-  )
+  const value = sumValues(entriesFor(goal.id, rows))
   return { value, ratio: value / goal.target_value }
+}
+
+// Compare visible snapshots, including optimistic changes. UUIDs survive RPC
+// replay, while a restored or reassigned task deposit is new to its jar.
+export function newDeposits(before: Data, after: Data) {
+  const known = new Set(
+    before.goals.filter((g) => !g.deleted_at).map((g) => g.id),
+  )
+  const live = new Map(
+    before.goal_checkins
+      .filter((r) => !r.deleted_at)
+      .map((r) => [r.id, r.goal_id]),
+  )
+  const added = new Map<string, Checkin[]>()
+  for (const row of after.goal_checkins) {
+    if (
+      row.deleted_at ||
+      !known.has(row.goal_id) ||
+      live.get(row.id) === row.goal_id
+    )
+      continue
+    const group = added.get(row.goal_id) ?? []
+    group.push(row)
+    added.set(row.goal_id, group)
+  }
+  return added
 }
 export function streak(rows: Checkin[], now = new Date()) {
   const days = new Set(
