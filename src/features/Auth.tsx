@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Layers2 } from 'lucide-react'
 import { z } from 'zod'
+import { isNative } from '../platform'
+import { online, sessionStorageAdapter } from '../data/mobile'
 import { client } from '../data/client'
 export function Brand() {
   return (
@@ -13,39 +15,38 @@ export function Brand() {
   )
 }
 export function useIdentity() {
-  const cachedOwner = () => {
-    try {
-      return z
-        .object({ user: z.object({ id: z.uuid() }) })
-        .parse(JSON.parse(localStorage.getItem('pace-auth') ?? 'null')).user.id
-    } catch {
-      return null
-    }
-  }
-  const [user, setUser] = useState<string | null | undefined>(() =>
-    client && !navigator.onLine ? cachedOwner() : undefined,
-  )
+  const [user, setUser] = useState<string | null>()
   useEffect(() => {
     if (!client) {
       setUser(null)
       return
     }
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    let version = 0
+    const cachedOwner = async () => {
+      const current = ++version
+      try {
+        const raw = isNative()
+          ? await sessionStorageAdapter.getItem('pace-auth')
+          : localStorage.getItem('pace-auth')
+        const owner = z
+          .object({ user: z.object({ id: z.uuid() }) })
+          .parse(JSON.parse(raw ?? 'null')).user.id
+        if (current === version) setUser(owner)
+      } catch {
+        if (current === version) setUser(null)
+      }
+    }
+    if (!online()) void cachedOwner()
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      version++
       if (session) setUser(session.user.id)
-      else if (!navigator.onLine) {
-        try {
-          setUser(
-            z
-              .object({ user: z.object({ id: z.uuid() }) })
-              .parse(JSON.parse(localStorage.getItem('pace-auth') ?? 'null'))
-              .user.id,
-          )
-        } catch {
-          setUser(null)
-        }
-      } else setUser(null)
+      else if (event !== 'SIGNED_OUT' && !online()) void cachedOwner()
+      else setUser(null)
     })
-    return () => data.subscription.unsubscribe()
+    return () => {
+      version++
+      data.subscription.unsubscribe()
+    }
   }, [])
   return user
 }

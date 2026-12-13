@@ -8,6 +8,8 @@ A. Capacitor 8 uses the same dist and backend. npm run cap:sync rebuilds and syn
 
 B. The web service worker is registered only outside the native bridge. The Android Back listener dismisses a dialog, returns from a jar to Goals, then to Today, and exits at Today. Test gesture navigation, cutouts and system light/dark launch colors.
 
+C. Native sessions and cached offline identity read Preferences. Network and foreground events wake the existing queue. The browser retains localStorage. Test login, force-stop, reopen offline, add a coin, reconnect and confirm one entry on both devices.
+
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.

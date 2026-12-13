@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { online } from './mobile'
 import { backend } from './client'
 import { changeSchema, empty, type Change } from './model'
 import {
@@ -68,7 +69,7 @@ export function useStore(owner: string) {
   const qc = useQueryClient(),
     request = useRef(() => {}),
     bus = useRef<BroadcastChannel | null>(null)
-  const [state, setState] = useState(navigator.onLine ? 'Syncing' : 'Offline'),
+  const [state, setState] = useState(online() ? 'Syncing' : 'Offline'),
     [error, setError] = useState('')
   const [live, setLive] = useState(false)
   const publish = useCallback(
@@ -94,7 +95,7 @@ export function useStore(owner: string) {
     const transport = remote(owner)
     async function sync() {
       if (closed) return
-      if (!navigator.onLine) {
+      if (!online()) {
         setState('Offline')
         return
       }
@@ -118,7 +119,7 @@ export function useStore(owner: string) {
           await navigator.locks.request('pace-sync-' + owner, run)
         else await run()
         if (!closed) {
-          setState(navigator.onLine ? 'Synced' : 'Offline')
+          setState(online() ? 'Synced' : 'Offline')
           setError('')
         }
       } catch (e) {
