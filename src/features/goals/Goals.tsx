@@ -142,7 +142,7 @@ export function Goals() {
     <>
       {goal ? (
         <>
-          <button className="quiet" onClick={() => select('')}>
+          <button data-native-back className="quiet" onClick={() => select('')}>
             <ArrowLeft size={16} />
             All goals
           </button>

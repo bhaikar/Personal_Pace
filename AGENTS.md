@@ -6,6 +6,8 @@ Last updated 2026-12-14. Read this file before continuing. Use README.md for Sup
 
 A. Capacitor 8 uses the same dist and backend. npm run cap:sync rebuilds and syncs Android. JDK 21 and SDK 36 are required. The owner approved com.personal.pace, SDK installation, an emulator and SDK license acceptance. Local tools reside under ignored .android-tools.
 
+B. The web service worker is registered only outside the native bridge. The Android Back listener dismisses a dialog, returns from a jar to Goals, then to Today, and exits at Today. Test gesture navigation, cutouts and system light/dark launch colors.
+
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.

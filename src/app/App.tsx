@@ -1,3 +1,4 @@
+import { useNativeBack, exitRoot } from './nativeBack'
 import { useCallback, useEffect, useState } from 'react'
 import {
   BarChart3,
@@ -38,6 +39,11 @@ function Workspace({
     const timer = window.setInterval(() => setNow(new Date()), 30000)
     return () => clearInterval(timer)
   }, [])
+  const goBack = useCallback(() => {
+    if (page === 'Today') exitRoot()
+    else setPage('Today')
+  }, [page])
+  useNativeBack(goBack)
   const [editor, setEditor] = useState<Task | null>(null),
     [search, setSearch] = useState('')
   const [toast, setToast] = useState<{

@@ -8,6 +8,7 @@ export default defineConfig({
     tailwind(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null,
       manifest: {
         id: '/',
         name: 'Pace · Personal planner',
