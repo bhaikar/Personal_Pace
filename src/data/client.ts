@@ -1,3 +1,4 @@
+import { nextRecoveryOwner } from '../lib/recovery'
 import { isNative } from '../platform'
 import { sessionStorageAdapter } from './mobile'
 import { createClient } from '@supabase/supabase-js'
@@ -17,6 +18,16 @@ export const client =
         },
       })
     : null
+// Supabase can finish processing a reset link before React mounts.
+export let recoveryOwner: string | null = null
+if (client && !isNative())
+  client.auth.onAuthStateChange((event, session) => {
+    recoveryOwner = nextRecoveryOwner(recoveryOwner, event, session?.user.id)
+  })
+export function finishRecovery() {
+  recoveryOwner = null
+}
+
 export function backend() {
   if (!client) throw new Error('Configure the Supabase project in .env.local.')
   return client

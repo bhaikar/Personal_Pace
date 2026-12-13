@@ -2,6 +2,12 @@
 
 Last updated 2026-12-14. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
+## Account recovery
+
+Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.
+
+On 2026-12-14, project and public key checks passed on both builds. Supabase showed a confirmed, unblocked owner with a matching email identity and invalid credential errors. The web recovery changes passed 35 tests and a production PWA build. An isolated Edge test simulated Auth to check the request, recovery callback and update. This did not reset the hosted password. Android uses the same account and does not require a reinstall to sign in with a changed password.
+
 ## Android checkpoints
 
 A. Capacitor 8 uses the same dist and backend. npm run cap:sync rebuilds and syncs Android. JDK 21 and SDK 36 are required. The owner approved com.personal.pace, SDK installation, an emulator and SDK license acceptance. Local tools reside under ignored .android-tools.

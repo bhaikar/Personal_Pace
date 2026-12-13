@@ -11,7 +11,7 @@ import {
   ListChecks,
   Plus,
 } from 'lucide-react'
-import { Auth, Brand, useIdentity } from '../features/Auth'
+import { Auth, Brand, ResetPassword, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
 import { DepositEffects } from '../features/goals/Deposits'
@@ -225,7 +225,8 @@ function Workspace({
 }
 export default function App() {
   const appearance = useTheme()
-  const user = useIdentity()
+  const { user, resetting, finish } = useIdentity()
+  if (resetting) return <ResetPassword finish={finish} />
   return user === undefined ? (
     <main className="auth">
       <Brand />

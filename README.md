@@ -31,6 +31,12 @@ For the local workstation with a provisioned `.android-tools` directory, run `. 
 3. Choose the destination folder, select **release**, and click **Create**. Use **Locate** to find the signed `.aab`. For direct distribution repeat with **APK**. A different signing key cannot update a debug installation. Sync and export a backup before replacing it.
 4. In [Play Console](https://play.google.com/console), create the app, complete its listing and required policy declarations, including app access for sign-in, privacy and Data safety. Under **Testing → Internal testing** create a release, enroll in [Play App Signing](https://developer.android.com/studio/publish/app-signing), upload the signed bundle, add release notes, review and roll out to selected testers. Use the opt-in link to verify a Play installation before requesting production access. Complete any required closed testing shown for your account. Keep public Supabase signups disabled.
 
+### Recover a Pace password
+
+On the PC, open the web app and choose **Forgot password?** Enter the existing owner email, select **Email reset link**, and open the latest link on the same computer. Choose **Set a new password**, enter it twice, select **Update password**, then **Continue to Pace**. Sign in again on Android with the new password. This uses Supabase Auth's [password reset flow](https://supabase.com/docs/guides/auth/passwords#resetting-a-password). The Android app uses email and password, so open recovery links on the PC.
+
+If the link opens the wrong site, check **Authentication → URL Configuration** in the project. The exact PC origin including the trailing slash must be allowed. For local testing, run the app at `http://localhost:5173/` and use that URL for local redirects. Request a fresh link after correcting the configuration. Opening a recovery link alone does not update your password. Keep signup disabled and retain your original user account so your owner-scoped records remain available.
+
 ## 1. Set up Supabase
 
 1. Sign in to [Supabase](https://supabase.com/dashboard), click **New project**, choose your free organization, enter **Pace**, generate and save a database password, pick a nearby region, then click **Create new project**. Wait for provisioning.
