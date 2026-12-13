@@ -5,6 +5,7 @@ Last updated 2026-12-13. Read this file before continuing. Use README.md for Sup
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.
+2. Shelf and detail use the same gold coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 56 plus four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
 
 ## Product and architecture
 
@@ -107,7 +108,7 @@ Local verification at the Version-1 handoff
 
 Report hosted verification separately from local results. Update this file when completing Supabase setup or deployment so later chats can resume accurately.
 
-Goal shelf checkpoint: Goals is present in desktop and mobile navigation. Goals.tsx manages creation and editing, and Jar.tsx draws capped marbles and labeled targets. Smoke test by creating a goal with a unit, color and deadline and reopening the jar after refresh.
+Goal shelf checkpoint: Goals is present in desktop and mobile navigation. Goals.tsx manages creation and editing, and Jar.tsx draws capped coins and labeled targets. Smoke test by creating a goal with a unit, color and deadline and reopening the jar after refresh.
 
 Check-in checkpoint: GoalDetail supports manual entries, Undo, grouped history, milestone presets, archive and reopen. queue.visible projects threshold changes offline. Only the initiating records enter the mutation queue; the RPC computes final threshold states under its owner lock.
 

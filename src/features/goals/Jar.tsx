@@ -1,120 +1,179 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, type CSSProperties } from 'react'
 import type { Goal, Checkin, Milestone } from '../../data/model'
-import { entriesFor, progress } from '../../lib/goals'
+import { progress } from '../../lib/goals'
+import { pile, surfaceY } from '../../lib/coins'
+import { useDrop } from './Deposits'
+
+const glass =
+  'M34 35H114C114 47 128 43 128 61V146Q128 164 110 164H38Q20 164 20 146V61C20 43 34 47 34 35Z'
+
 export function Jar({
   goal,
   rows,
   milestones,
   small = false,
+  compact = false,
 }: {
   goal: Goal
   rows: Checkin[]
   milestones: Milestone[]
   small?: boolean
+  compact?: boolean
 }) {
-  const clip = useId(),
-    entries = entriesFor(goal.id, rows),
-    ratio = Math.min(1, progress(goal, rows).ratio)
-  const previous = useRef(new Set(entries.map((e) => e.id))),
-    [drop, setDrop] = useState(0)
-  useEffect(() => {
-    const ids = new Set(entries.map((e) => e.id))
-    const added = entries.find((e) => !previous.current.has(e.id))
-    if (added) setDrop((sequence) => sequence + 1)
-    previous.current = ids
-  }, [entries])
-  const count = Math.min(60, entries.length)
+  const id = useId()
+  const url = (name: string) => 'url(#' + id + name + ')'
+  const ratio = Math.min(1, progress(goal, rows).ratio)
+  const coins = pile(ratio)
+  const drop = useDrop(goal.id)
+  const marks = compact
+    ? []
+    : milestones.filter((m) => m.goal_id === goal.id && !m.deleted_at)
+  const coin = '#' + id + 'coin'
   return (
     <svg
       className={'goal-jar ' + (small ? 'small' : '')}
-      viewBox="0 0 170 150"
+      viewBox={marks.length ? '0 0 182 178' : '-17 0 182 178'}
       role="img"
       aria-label={goal.title + ' jar, ' + Math.round(ratio * 100) + '% full'}
       style={{ color: goal.color }}
     >
       <defs>
-        <clipPath id={clip}>
-          <path d="M34 28H102Q102 35 110 41V119Q110 135 95 135H41Q26 135 26 119V41Q34 35 34 28Z" />
+        <clipPath id={id + 'glass'}>
+          <path d={glass} />
         </clipPath>
+        <linearGradient id={id + 'tint'}>
+          <stop stopColor="currentColor" stopOpacity=".28" />
+          <stop offset=".32" stopColor="currentColor" stopOpacity=".04" />
+          <stop offset=".76" stopColor="currentColor" stopOpacity=".11" />
+          <stop offset="1" stopColor="currentColor" stopOpacity=".32" />
+        </linearGradient>
+        <linearGradient id={id + 'gold'} x2=".55" y2="1">
+          <stop stopColor="#fff6b6" />
+          <stop offset=".47" stopColor="#ffcf49" />
+          <stop offset="1" stopColor="#e79617" />
+        </linearGradient>
+        <symbol id={id + 'coin'} viewBox="-8 -8 16 16" overflow="visible">
+          <circle
+            r="7.65"
+            fill={url('gold')}
+            stroke="#b96b13"
+            strokeWidth=".7"
+          />
+          <circle r="5.7" fill="none" stroke="#cf8415" strokeWidth=".8" />
+          <path
+            d="M-6 0Q-5 -6 1 -6"
+            stroke="#fff6bd"
+            fill="none"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+          <path d="M0 -3 2.2 0 0 3 -2.2 0Z" fill="#fff2a6" />
+        </symbol>
       </defs>
-      <g clipPath={'url(#' + clip + ')'}>
-        <rect
-          x="25"
-          y="26"
-          width="86"
-          height="110"
-          fill="currentColor"
-          opacity=".09"
+      <ellipse
+        cx="74"
+        cy="165"
+        rx="54"
+        ry="5"
+        fill="currentColor"
+        opacity=".13"
+      />
+      <g key={drop?.id} className={drop ? 'jar-wobble' : ''}>
+        <path d={glass} fill={url('tint')} />
+        <g clipPath={url('glass')}>
+          {coins.map(({ x, y }, i) => (
+            <use
+              key={i}
+              className={drop && i >= drop.previousCount ? 'jar-settle' : ''}
+              href={coin}
+              width="16"
+              height="16"
+              x={x - 8}
+              y={y - 8}
+            />
+          ))}
+        </g>
+        <path d={glass} fill="none" stroke="currentColor" strokeWidth="2.6" />
+        <path
+          d="M29 67V112M29 120V128M43 156H104"
+          fill="none"
+          stroke="white"
+          opacity=".56"
+          strokeWidth="3.5"
+          strokeLinecap="round"
         />
         <rect
-          className="jar-level"
-          x="25"
-          y="26"
-          width="86"
-          height="110"
-          fill="currentColor"
-          opacity=".38"
-          style={{ transform: 'translateY(' + (1 - ratio) * 110 + 'px)' }}
+          x="29"
+          y="23"
+          width="90"
+          height="15"
+          rx="5"
+          fill="var(--surface)"
+          stroke="currentColor"
+          strokeWidth="2.6"
         />
-        {Array.from({ length: count }, (_, i) => (
-          <circle
-            key={i}
-            cx={33 + (i % 8) * 10 + (Math.floor(i / 8) % 2) * 2}
-            cy={129 - Math.floor(i / 8) * 10}
-            r="4.7"
-            fill="currentColor"
-          />
-        ))}
-        {drop > 0 && (
-          <circle
-            key={drop}
-            className="falling-marble"
-            cx="69"
-            cy="24"
-            r="5"
-            fill="currentColor"
-          />
-        )}
+        <rect
+          x="29"
+          y="23"
+          width="90"
+          height="15"
+          rx="5"
+          fill="currentColor"
+          opacity=".4"
+        />
+        <path
+          d="M35 34H113"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          opacity=".65"
+        />
+        <rect x="55" y="26" width="38" height="5" rx="2.5" fill="#202723" />
+        {drop &&
+          coins.length > 0 &&
+          Array.from({ length: drop.count }, (_, i) => {
+            const landing = coins[coins.length - 1 - (i % coins.length)]
+            return (
+              <g
+                key={i}
+                className="coin-flight"
+                style={
+                  {
+                    '--x': landing.x - 74 + 'px',
+                    '--y': landing.y - 28 + 'px',
+                    animationDelay: i * 68 + 'ms',
+                  } as CSSProperties
+                }
+              >
+                <use href={coin} x="66" y="20" width="16" height="16" />
+              </g>
+            )
+          })}
       </g>
-      <path
-        d="M34 28H102Q102 35 110 41V119Q110 135 95 135H41Q26 135 26 119V41Q34 35 34 28Z"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      />
-      <rect
-        x="30"
-        y="18"
-        width="76"
-        height="11"
-        rx="4"
-        fill="var(--surface)"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      />
-      <path
-        d="M32 53V93"
-        stroke="white"
-        opacity=".65"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      {milestones
-        .filter((m) => m.goal_id === goal.id && !m.deleted_at)
-        .map((m) => {
-          const y = 133 - Math.min(1, m.target_value / goal.target_value) * 101
-          return (
-            <g key={m.id}>
-              <title>
-                {m.title} · {m.target_value}
-              </title>
-              <path d={'M104 ' + y + 'h10'} stroke="currentColor" />
-              <text x="117" y={y + 3} fontSize="9" fill="var(--muted)">
-                {m.target_value}
-              </text>
-            </g>
-          )
-        })}
+      {marks.map((m) => {
+        const y = surfaceY(m.target_value / goal.target_value)
+        return (
+          <g key={m.id}>
+            <title>
+              {m.title} · {m.target_value}
+            </title>
+            <path
+              d={'M119 ' + y + 'h15'}
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            {m.reached_at && (
+              <circle cx="131" cy={y} r="3" fill="#f7bf38" stroke="#a5680e" />
+            )}
+            <text x="137" y={y + 3.5} fontSize="10" fill="var(--ink)">
+              {new Intl.NumberFormat(undefined, {
+                notation: 'compact',
+                maximumFractionDigits: 2,
+              }).format(m.target_value)}
+            </text>
+          </g>
+        )
+      })}
     </svg>
   )
 }

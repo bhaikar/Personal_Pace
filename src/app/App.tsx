@@ -13,6 +13,7 @@ import {
 import { Auth, Brand, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
 import { useTheme } from './theme'
+import { DepositEffects } from '../features/goals/Deposits'
 import { Celebration } from '../features/goals/Celebration'
 import { TodayGoals } from '../features/goals/TodayGoals'
 import { Goals } from '../features/goals/Goals'
@@ -100,122 +101,124 @@ function Workspace({
     return () => window.removeEventListener('keydown', handler)
   }, [add])
   return (
-    <WorkspaceContext.Provider
-      value={{ owner, data, save, edit: setEditor, add, finish, report }}
-    >
-      <div className="shell">
-        <aside>
-          <Brand />
-          <nav aria-label="Workspace">
-            <button
-              aria-current={page === 'Today' ? 'page' : undefined}
-              onClick={() => setPage('Today')}
-            >
-              <CalendarDays />
-              Today
-            </button>
-            <button
-              aria-current={page === 'Tasks' ? 'page' : undefined}
-              onClick={() => setPage('Tasks')}
-            >
-              <ListChecks />
-              Tasks
-            </button>
-            <button className="mobile-add" onClick={() => add()}>
-              <Plus />
-              Add
-            </button>
-            <button
-              aria-current={page === 'Stats' ? 'page' : undefined}
-              onClick={() => setPage('Stats')}
-            >
-              <BarChart3 />
-              Stats
-            </button>
-            <button
-              aria-current={page === 'Goals' ? 'page' : undefined}
-              onClick={() => setPage('Goals')}
-            >
-              <Target />
-              Goals
-            </button>
-          </nav>
-          <div className="side-bottom">
-            <button
-              className="settings-link"
-              aria-label="Settings"
-              aria-current={page === 'Settings' ? 'page' : undefined}
-              onClick={() => setPage('Settings')}
-            >
-              <Settings2 size={19} />
-              <span>Settings</span>
-            </button>
-            <small
-              className="sync"
-              title={
-                live
-                  ? 'Realtime connected'
-                  : 'Checking for changes on reconnect and every 30 seconds'
-              }
-            >
-              {status === 'Offline' ? (
-                <CloudOff size={16} />
-              ) : status === 'Syncing' ? (
-                <RefreshCw size={16} />
-              ) : (
-                <CloudCheck size={16} />
-              )}{' '}
-              {status}
-            </small>
-          </div>
-        </aside>
-        <main className="content">
-          {error && <p role="alert">{error}</p>}
-          {page === 'Today' ? (
-            <>
-              <Today now={now} />
-              <TodayGoals />
-            </>
-          ) : page === 'Goals' ? (
-            <Goals />
-          ) : page === 'Settings' ? (
-            <Settings theme={theme} onTheme={setTheme} />
-          ) : page === 'Stats' ? (
-            <Stats now={now} />
-          ) : (
-            <Tasks search={search} setSearch={setSearch} />
-          )}
-          <Focus visible={page === 'Today'} />
-        </main>
-        {editor && (
-          <TaskEditor
-            key={editor.id}
-            initial={editor}
-            close={() => setEditor(null)}
-          />
-        )}
-        <Celebration data={data} />
-        {toast && (
-          <div className="toast" role="status">
-            {toast.message}
-            {toast.undo && (
+    <DepositEffects data={data}>
+      <WorkspaceContext.Provider
+        value={{ owner, data, save, edit: setEditor, add, finish, report }}
+      >
+        <div className="shell">
+          <aside>
+            <Brand />
+            <nav aria-label="Workspace">
               <button
-                onClick={() =>
-                  void save(toast.undo!, 'Change undone').catch((e) =>
-                    report(String(e)),
-                  )
+                aria-current={page === 'Today' ? 'page' : undefined}
+                onClick={() => setPage('Today')}
+              >
+                <CalendarDays />
+                Today
+              </button>
+              <button
+                aria-current={page === 'Tasks' ? 'page' : undefined}
+                onClick={() => setPage('Tasks')}
+              >
+                <ListChecks />
+                Tasks
+              </button>
+              <button className="mobile-add" onClick={() => add()}>
+                <Plus />
+                Add
+              </button>
+              <button
+                aria-current={page === 'Stats' ? 'page' : undefined}
+                onClick={() => setPage('Stats')}
+              >
+                <BarChart3 />
+                Stats
+              </button>
+              <button
+                aria-current={page === 'Goals' ? 'page' : undefined}
+                onClick={() => setPage('Goals')}
+              >
+                <Target />
+                Goals
+              </button>
+            </nav>
+            <div className="side-bottom">
+              <button
+                className="settings-link"
+                aria-label="Settings"
+                aria-current={page === 'Settings' ? 'page' : undefined}
+                onClick={() => setPage('Settings')}
+              >
+                <Settings2 size={19} />
+                <span>Settings</span>
+              </button>
+              <small
+                className="sync"
+                title={
+                  live
+                    ? 'Realtime connected'
+                    : 'Checking for changes on reconnect and every 30 seconds'
                 }
               >
-                Undo
-              </button>
+                {status === 'Offline' ? (
+                  <CloudOff size={16} />
+                ) : status === 'Syncing' ? (
+                  <RefreshCw size={16} />
+                ) : (
+                  <CloudCheck size={16} />
+                )}{' '}
+                {status}
+              </small>
+            </div>
+          </aside>
+          <main className="content">
+            {error && <p role="alert">{error}</p>}
+            {page === 'Today' ? (
+              <>
+                <Today now={now} />
+                <TodayGoals />
+              </>
+            ) : page === 'Goals' ? (
+              <Goals />
+            ) : page === 'Settings' ? (
+              <Settings theme={theme} onTheme={setTheme} />
+            ) : page === 'Stats' ? (
+              <Stats now={now} />
+            ) : (
+              <Tasks search={search} setSearch={setSearch} />
             )}
-            <button aria-label="Dismiss" onClick={() => setToast(null)}>
-              ×
-            </button>
-          </div>
-        )}
-      </div>
-    </WorkspaceContext.Provider>
+            <Focus visible={page === 'Today'} />
+          </main>
+          {editor && (
+            <TaskEditor
+              key={editor.id}
+              initial={editor}
+              close={() => setEditor(null)}
+            />
+          )}
+          <Celebration data={data} />
+          {toast && (
+            <div className="toast" role="status">
+              {toast.message}
+              {toast.undo && (
+                <button
+                  onClick={() =>
+                    void save(toast.undo!, 'Change undone').catch((e) =>
+                      report(String(e)),
+                    )
+                  }
+                >
+                  Undo
+                </button>
+              )}
+              <button aria-label="Dismiss" onClick={() => setToast(null)}>
+                ×
+              </button>
+            </div>
+          )}
+        </div>
+      </WorkspaceContext.Provider>
+    </DepositEffects>
   )
 }
 export default function App() {

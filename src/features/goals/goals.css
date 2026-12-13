@@ -47,7 +47,8 @@
   overflow-wrap: anywhere;
 }
 .goal-jar {
-  width: min(220px, 100%);
+  width: min(280px, 100%);
+  overflow: visible;
   height: auto;
 }
 .goal-jar.small {
@@ -92,11 +93,83 @@
 .today-goals .goal-jar {
   width: 65px;
 }
-.jar-level {
-  transition: transform 0.45s ease-out;
+.jar-card {
+  gap: 4px;
+  border-radius: 20px;
+  transition: box-shadow 0.2s;
 }
-.falling-marble {
-  animation: jar-drop 0.48s ease-in forwards;
+.jar-card:hover {
+  box-shadow: 0 6px 18px #24463212;
+}
+.jar-card small {
+  color: var(--muted);
+}
+.jar-card span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.jar-card strong {
+  font-size: 1.05rem;
+}
+.goal-summary > div {
+  flex: 1 1 170px;
+  overflow-wrap: anywhere;
+}
+.jar-wobble {
+  transform-origin: 74px 164px;
+  animation: jar-rock 0.45s 0.28s ease-out;
+}
+.coin-flight {
+  animation: coin-drop 0.57s both;
+}
+.jar-settle {
+  animation: jar-settle 0.15s ease-out 0.36s both;
+}
+@keyframes jar-settle {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes jar-rock {
+  25% {
+    transform: rotate(-2.6deg);
+  }
+  60% {
+    transform: rotate(1.6deg);
+  }
+  80% {
+    transform: rotate(-0.7deg);
+  }
+}
+@keyframes coin-drop {
+  0% {
+    transform: translateY(-25px);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  22% {
+    transform: translateY(0);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: translate(var(--x), var(--y));
+    animation-timing-function: ease-out;
+  }
+  83% {
+    transform: translate(var(--x), calc(var(--y) - 8px));
+    animation-timing-function: ease-in;
+  }
+  98% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y));
+    opacity: 0;
+  }
 }
 .check-actions {
   margin-top: 10px;
@@ -104,18 +177,13 @@
 .goal-detail h3 {
   margin-top: 14px;
 }
-@keyframes jar-drop {
-  to {
-    transform: translateY(100px);
-    opacity: 0;
-  }
-}
 @media (max-width: 480px) {
   .jar-shelf {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .goal-summary .goal-jar {
-    width: 140px;
+    width: min(220px, 100%);
+    margin-inline: auto;
   }
   aside nav button {
     min-width: 0;
@@ -123,10 +191,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .jar-level {
-    transition: none;
+  .jar-wobble,
+  .jar-settle {
+    animation: none;
   }
-  .falling-marble,
+  .coin-flight,
   .goal-confetti {
     display: none !important;
   }
