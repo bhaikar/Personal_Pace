@@ -6,3 +6,9 @@ dist/
 coverage/
 playwright-report/
 pace-private.txt
+.android-tools/
+*.jks
+*.keystore
+*.apk
+*.aab
+keystore.properties

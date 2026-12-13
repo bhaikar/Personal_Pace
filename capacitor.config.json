@@ -1,0 +1,9 @@
+{
+  "appId": "com.personal.pace",
+  "appName": "Pace",
+  "webDir": "dist",
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 2500, "showSpinner": false },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
