@@ -12,6 +12,10 @@ C. Native sessions and cached offline identity read Preferences. Network and for
 
 D. assets/logo.svg is the coin-jar source for npm run android:assets. Native haptics default on, with one impact per deposit batch, prioritizing completion over milestone over normal drop. Verify the Settings switch and actual vibration on hardware.
 
+E. Android build and release instructions are in README.md under Mobile app. In this workspace, dot-source `. .\.android-tools\activate.ps1` in PowerShell for the local JDK and SDK. Use `npm run android:debug` to build, then install android/app/build/outputs/apk/debug/app-debug.apk. The AVD is PaceTest35. The debug APK, local tools and signing material must stay ignored.
+
+2026-12-14 verification included the strict web/PWA build, production Edge test with two isolated profiles, local PGlite and simulated Realtime, cleanly repeated Android debug packaging, apksigner verification and launch on an Android 15 Pixel emulator. The native WebView reported Android, zero service workers, no horizontal overflow, and a successful independent Supabase Realtime channel subscription. Physical vibration and Play release signing need separate verification.
+
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.

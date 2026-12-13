@@ -2,6 +2,35 @@
 
 A personal task manager and daily planner built for a static Vercel site and a hosted Supabase project.
 
+## Mobile app
+
+Pace for Android uses Capacitor 8, package `com.personal.pace`, and the same Vite output, database, Auth and Realtime as the Vercel site. Keep Vercel on `npm run build` and output directory `dist`. The browser registers the PWA service worker. The Android WebView serves packaged files locally and skips registration. Redeploying Vercel does not update installed APKs.
+
+### Build and run on Windows
+
+For the local workstation with a provisioned `.android-tools` directory, run `. .\.android-tools\activate.ps1` from PowerShell in the repository root to use its SDK and JDK. The tools are ignored by Git. For a fresh checkout, use the steps below.
+
+1. Install Node 22.12+ and [Android Studio](https://developer.android.com/studio). In the setup wizard select Standard and finish the SDK downloads. In **More Actions → SDK Manager** (or **Tools → SDK Manager**) install Android SDK Platform 36, Platform Tools, Build Tools 35.0.0 and 36.0.0 and Android SDK Command-line Tools. Enable **Show Package Details** to select versions. For a virtual device install Android Emulator too.
+2. Set `ANDROID_HOME` to the SDK location displayed there, typically `%LOCALAPPDATA%\Android\Sdk`. Use JDK 21 for Gradle. Set `JAVA_HOME` to its directory and choose that same JDK under **Settings → Build, Execution, Deployment → Build Tools → Gradle**. Add `%ANDROID_HOME%\platform-tools` and `%JAVA_HOME%\bin` to Path. Reopen PowerShell and check `java -version` and `adb version`.
+3. From the repository root run `npm ci`. Configure `.env.local` as described in the Supabase section with the same two public Supabase variables used on Vercel. Never put a service-role key in this app. Run `npm run cap:sync` after every web or plugin change. It builds the web app and copies it to Android. Use `npm run android:open` to open the project in Studio and let Gradle sync.
+4. On your phone go to **Settings → About phone** (on Samsung, **Software information**). Tap **Build number** seven times and enter the PIN. In **Developer options** enable **USB debugging**. Connect with a data cable, unlock the phone and approve this computer. Run `adb devices -l` and confirm the state is `device`. For an emulator, open **Tools → Device Manager → Create Virtual Device**, select a Pixel and API 35 or 36 image, finish and click Play.
+5. Run `npm run android:run` and select the target, or select the app and device in Studio and press **Run**. To build a standalone debug APK, run `npm run android:debug` from Windows. Install it with `adb install -r android\app\build\outputs\apk\debug\app-debug.apk`. On other operating systems use `npm run cap:sync` then `cd android` and `./gradlew assembleDebug`.
+6. For manual installation, copy that APK to Downloads and open it in Files. If blocked, open **Settings → Apps → Special app access → Install unknown apps**, select the file manager and turn on **Allow from this source**. Tap the APK, install, then turn the permission off. USB installation through adb does not need that file-manager permission. Avoid uninstalling while there are unsynced edits.
+
+### Phone checks
+
+- Sign in online with email and password. Force-stop Pace and reopen it. Android uses Preferences for session storage. The PC keeps its browser session. Preferences uses app-private storage without additional encryption. Android backup is disabled.
+- Open Goals, a jar and the custom deposit dialog. Back closes the dialog, returns to the shelf, goes to Today, then exits. Check both themes and the navigation in landscape. Cold launch uses the system theme before the saved app appearance loads.
+- Use the same account on your PC. Confirm Realtime connected, then rename a task and add a coin in each direction without refreshing. Switch the phone to airplane mode, add another coin, reopen offline, reconnect and check the other device receives exactly one entry. Background the phone, edit from the PC and resume. The queue replays while the app is open.
+- In Settings toggle **Coin haptics**. Check one deposit, a milestone and completion for increasing feedback on supported phones. Regenerate the launcher and light/dark splash assets from `assets/logo.svg` with `npm run android:assets` before syncing.
+
+### Signed release and Google Play
+
+1. Verify the production Supabase settings and run `npm test` and `npm run cap:sync`. In `android/app/build.gradle` increase `versionCode` for each Play upload and set the displayed `versionName`. Verify the current [Play target API requirement](https://developer.android.com/google/play/requirements/target-sdk).
+2. Open Studio with `npm run android:open`. Select **Build → Generate Signed Bundle / APK → Android App Bundle → Next**. Select module **app**. Choose **Create new** for the first upload or use your existing upload keystore. Save it outside Git, set strong passwords, choose an alias and validity of at least 25 years, fill in certificate details and back up the key and passwords securely.
+3. Choose the destination folder, select **release**, and click **Create**. Use **Locate** to find the signed `.aab`. For direct distribution repeat with **APK**. A different signing key cannot update a debug installation. Sync and export a backup before replacing it.
+4. In [Play Console](https://play.google.com/console), create the app, complete its listing and required policy declarations, including app access for sign-in, privacy and Data safety. Under **Testing → Internal testing** create a release, enroll in [Play App Signing](https://developer.android.com/studio/publish/app-signing), upload the signed bundle, add release notes, review and roll out to selected testers. Use the opt-in link to verify a Play installation before requesting production access. Complete any required closed testing shown for your account. Keep public Supabase signups disabled.
+
 ## 1. Set up Supabase
 
 1. Sign in to [Supabase](https://supabase.com/dashboard), click **New project**, choose your free organization, enter **Pace**, generate and save a database password, pick a nearby region, then click **Create new project**. Wait for provisioning.
