@@ -8,6 +8,10 @@ Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open th
 
 On 2026-12-14, project and public key checks passed on both builds. Supabase showed a confirmed, unblocked owner with a matching email identity and invalid credential errors. The web recovery changes passed 35 tests and a production PWA build. An isolated Edge test simulated Auth to check the request, recovery callback and update. This did not reset the hosted password. Android uses the same account and does not require a reinstall to sign in with a changed password.
 
+## Hosted Android and PC verification
+
+2026-12-14 after 9d6d1fa. The owner corrected a mistyped password and signed into both the isolated Edge desktop test window and the Android 15 PaceTest35 emulator. Both reported Synced and Realtime connected against the hosted project. A unique PC task appeared on Android in about 4.2 seconds including navigation. Android renamed it and Edge received WebSocket events and displayed the change. PC soft deletion propagated to Android without a manual refresh. A read-only database check found one renamed tombstone and no active test row. Both clients retained login after a reload. The temporary PC test profile closed afterward. No hosted password or access policy was changed by the agent. Physical phone testing on separate networks is still pending.
+
 ## Android checkpoints
 
 A. Capacitor 8 uses the same dist and backend. npm run cap:sync rebuilds and syncs Android. JDK 21 and SDK 36 are required. The owner approved com.personal.pace, SDK installation, an emulator and SDK license acceptance. Local tools reside under ignored .android-tools.
