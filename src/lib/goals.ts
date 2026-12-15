@@ -158,7 +158,7 @@ export function thresholds(
     })
   return changes
 }
-export function taskCheckin(task: Task, data: Data, at: string): Change[] {
+export function taskCheckin(task: Task, data: Data, at: string): Extract<Change,{table:'goal_checkins'}>[] {
   const id = task.id
   const prior = data.goal_checkins.find((r) => r.id === id)
   // Match pace_apply's task_id guard even for imported histories.

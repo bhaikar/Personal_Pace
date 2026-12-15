@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
+import { pushChanges } from './push'
 import { online } from './mobile'
 import { backend } from './client'
 import { changeSchema, empty, type Change } from './model'
@@ -9,7 +10,7 @@ import {
   read,
   replay,
   tables,
-  goalTables,
+  fullTables,
   visible,
   type Snapshot,
   type Transport,
@@ -25,17 +26,14 @@ function revision(value: unknown) {
 }
 function remote(owner: string): Transport {
   return {
-    async push(changes) {
-      const { error } = await backend().rpc('pace_apply', { changes })
-      if (error) throw new Error(error.message)
-    },
+    push: pushChanges,
     async page(table, cursor) {
-      if (goalTables.some((t) => t === table)) {
+      if (fullTables.some((t) => t === table)) {
         const { data, error } = await backend()
           .from(table)
           .select('*')
           .eq('user_id', owner)
-          .order('id')
+          .order(table === 'user_settings' ? 'user_id' : 'id')
           .range(cursor, cursor + 249)
         if (error) throw new Error(error.message)
         return {

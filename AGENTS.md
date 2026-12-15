@@ -6,6 +6,8 @@ Last updated 2026-12-16. Read this file before continuing. Use README.md for Sup
 
 2026-12-16 pre-implementation rollback point. The owner approved Home, Tasks, Goals, Notes and More on phones, direct desktop links, and quick Add on Home and Tasks. The supplied SQL was installed on the hosted project via MCP. All six new tables have owner RLS, a timestamp trigger and Realtime membership verified in the catalog. The project lacks set_updated_at so the supplied triggers use the existing pace_goal_stamp to preserve explicit offline timestamps. Only select, insert and update are granted to authenticated clients. No new migration or changes to pace_apply. Returning the client to this commit leaves the additive tables intact.
 
+A. V3 collections use full paginated reads and idempotent conditional PostgREST writes via supabase-js. Settings use user_id as the key, per-field JSON timestamps and conditional retries. Original data stays on pace_apply. Check npm test and Settings JSON backups for all twelve collections.
+
 ## Account recovery
 
 Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.

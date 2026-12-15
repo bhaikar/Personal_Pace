@@ -11,7 +11,16 @@ export function exportBackup(data: Data) {
     app: 'Pace',
     version: 1,
     exported_at: new Date().toISOString(),
-    data,
+    data: {
+      ...data,
+      user_settings: data.user_settings.map(
+        ({ user_id, settings, updated_at }) => ({
+          user_id,
+          settings,
+          updated_at,
+        }),
+      ),
+    },
   }
 }
 export function restoreChanges(input: unknown, owner: string): Change[] {
@@ -47,7 +56,34 @@ export function restoreChanges(input: unknown, owner: string): Change[] {
   }
   if (data.focus_sessions.some((s) => !tasks.has(s.task_id)))
     throw new Error('A focus session references a missing task.')
+  const lists = new Set(data.checklists.map((r) => r.id)),
+    subjects = new Set(data.study_subjects.map((r) => r.id))
+  if (data.checklist_items.some((r) => !lists.has(r.checklist_id)))
+    throw new Error('Missing checklist in backup.')
+  if (
+    data.study_sessions.some((r) => r.subject_id && !subjects.has(r.subject_id))
+  )
+    throw new Error('Missing study subject in backup.')
   return [
+    ...data.notes.map((row) => ({ table: 'notes' as const, row })),
+    ...data.checklists.map((row) => ({ table: 'checklists' as const, row })),
+    ...data.checklist_items.map((row) => ({
+      table: 'checklist_items' as const,
+      row,
+    })),
+    ...data.study_subjects.map((row) => ({
+      table: 'study_subjects' as const,
+      row,
+    })),
+    ...data.study_sessions.map((row) => ({
+      table: 'study_sessions' as const,
+      row,
+    })),
+    ...data.user_settings.map((row) => ({
+      table: 'user_settings' as const,
+      row,
+    })),
+
     ...data.goals.map((row) => ({ table: 'goals' as const, row })),
     ...data.categories.map((row) => ({ table: 'categories' as const, row })),
     ...data.tasks.map((row) => ({ table: 'tasks' as const, row })),

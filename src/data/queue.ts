@@ -1,3 +1,4 @@
+import { combine } from './preferences'
 import { taskCheckin, thresholds } from '../lib/goals'
 import { openDB, type DBSchema } from 'idb'
 import {
@@ -8,12 +9,22 @@ import {
   type Table,
 } from './model'
 
-export const goalTables = ['goals', 'goal_checkins', 'milestones'] as const
+export const fullTables = [
+  'notes',
+  'checklists',
+  'checklist_items',
+  'study_subjects',
+  'study_sessions',
+  'user_settings',
+  'goals',
+  'goal_checkins',
+  'milestones',
+] as const
 export const tables: Table[] = [
   'categories',
   'tasks',
   'focus_sessions',
-  ...goalTables,
+  ...fullTables,
 ]
 export type Cursors = Record<Table, number>
 export interface Entry {
@@ -39,6 +50,12 @@ const blank = (): Snapshot => ({
   confirmed: empty(),
   pending: [],
   cursors: {
+    notes: 0,
+    checklists: 0,
+    checklist_items: 0,
+    study_subjects: 0,
+    study_sessions: 0,
+    user_settings: 0,
     goals: 0,
     goal_checkins: 0,
     milestones: 0,
@@ -93,6 +110,31 @@ function merged<T extends { id: string; updated_at: string }>(
 }
 export function merge(data: Data, changes: Change[]): Data {
   return {
+    notes: merged(
+      data.notes,
+      changes.flatMap((c) => (c.table === 'notes' ? [c.row] : [])),
+    ),
+    checklists: merged(
+      data.checklists,
+      changes.flatMap((c) => (c.table === 'checklists' ? [c.row] : [])),
+    ),
+    checklist_items: merged(
+      data.checklist_items,
+      changes.flatMap((c) => (c.table === 'checklist_items' ? [c.row] : [])),
+    ),
+    study_subjects: merged(
+      data.study_subjects,
+      changes.flatMap((c) => (c.table === 'study_subjects' ? [c.row] : [])),
+    ),
+    study_sessions: merged(
+      data.study_sessions,
+      changes.flatMap((c) => (c.table === 'study_sessions' ? [c.row] : [])),
+    ),
+    user_settings: changes.reduce(
+      (rows, c) =>
+        c.table === 'user_settings' ? [combine(rows[0], c.row)] : rows,
+      data.user_settings,
+    ),
     goals: merged(
       data.goals,
       changes.flatMap((c) => (c.table === 'goals' ? [c.row] : [])),
@@ -183,6 +225,7 @@ export async function enqueue(
         generatedAt === undefined ? 0 : generatedAt + 1,
       )
       if (c.table === 'tasks') taskStamps.set(c.row.id, stamp)
+      if (c.table === 'user_settings') delete c.row.settings._stamps
       return changeSchema.parse({
         ...c,
         row: { ...c.row, updated_at: new Date(stamp).toISOString() },
@@ -206,7 +249,7 @@ export async function replay(owner: string, transport: Transport) {
   const updates: Change[] = [],
     cursors = { ...before.cursors }
   for (const table of tables) {
-    if (goalTables.some((t) => t === table)) cursors[table] = 0
+    if (fullTables.some((t) => t === table)) cursors[table] = 0
     for (;;) {
       const delta = await transport.page(table, cursors[table])
       if (!delta.changes.length) break
