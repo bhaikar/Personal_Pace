@@ -1,3 +1,7 @@
+import { useDrops } from './Deposits'
+import { CheckIn } from './GoalDetail'
+import { goalAmount, streak, entriesFor } from '../../lib/goals'
+import { SegmentedControl, ProgressBar } from '../../app/ui'
 import { Tile, Button } from '../../app/ui'
 import { itemColors } from '../../app/itemColors'
 import { useState } from 'react'
@@ -121,6 +125,21 @@ export function Goals() {
     [draft, setDraft] = useState<Goal | null>(null)
   const goals = w.data.goals.filter((g) => !g.deleted_at),
     goal = goals.find((g) => g.id === selected)
+  const [status, setStatus] = useState<'Active' | 'Completed' | 'Archived'>(
+      'Active'
+    ),
+    [highlighted, highlight] = useState('')
+  const drops = useDrops()
+  const group = goals.filter(
+    (g) =>
+      g.status === status.toLowerCase() ||
+      (status === 'Active' && g.status === 'completed' && drops.has(g.id))
+  )
+  const featured = group.find((g) => g.id === highlighted) ?? group[0],
+    amount = featured && progress(featured, w.data.goal_checkins)
+  const marks = w.data.milestones
+    .filter((m) => !m.deleted_at && m.goal_id === featured?.id)
+    .sort((a, b) => a.target_value - b.target_value)
   function create() {
     const now = new Date().toISOString()
     setDraft({
@@ -175,54 +194,82 @@ export function Goals() {
         <>
           <header className="page-head">
             <h1>Goals</h1>
-            <button className="primary" onClick={create}>
-              <Plus size={17} />
-              New goal
-            </button>
+            <Button className="round" aria-label="New goal" onClick={create}>
+              <Plus />
+            </Button>
           </header>
-          {(['active', 'completed', 'archived'] as const).map((status) => (
-            <section key={status} className="goal-section">
-              <h2>{status[0].toUpperCase() + status.slice(1)}</h2>
-              <div className="jar-shelf">
-                {goals
-                  .filter((g) => g.status === status)
-                  .map((g) => (
-                    <Tile
-                      className="jar-card"
-                      heading={
-                        <>
-                          <i
-                            className="color-dot"
-                            style={{ background: g.color }}
-                          />{' '}
-                          {g.title}
-                        </>
-                      }
-                      left={
-                        g.target_date ? 'Due ' + g.target_date : 'No deadline'
-                      }
-                      right={
-                        Math.round(
-                          progress(g, w.data.goal_checkins).ratio * 100
-                        ) + '%'
-                      }
-                      key={g.id}
-                      onClick={() => select(g.id)}
-                    >
-                      <Jar
-                        small
-                        goal={g}
-                        rows={w.data.goal_checkins}
-                        milestones={w.data.milestones}
-                      />
-                    </Tile>
+          <SegmentedControl
+            label="Goal status"
+            options={['Active', 'Completed', 'Archived'] as const}
+            value={status}
+            onChange={setStatus}
+          />
+          {featured && amount ? (
+            <div className="split shelf">
+              <section className="card showcase">
+                <Jar
+                  goal={featured}
+                  rows={w.data.goal_checkins}
+                  milestones={[]}
+                />
+                <button className="quiet" onClick={() => select(featured.id)}>
+                  <b>{featured.title}</b> ›
+                </button>
+                <div className="balance">
+                  {goalAmount(amount.value, featured.unit)}{' '}
+                  <small>
+                    of {goalAmount(featured.target_value, featured.unit)}
+                  </small>
+                </div>
+                <ProgressBar
+                  ratio={amount.ratio}
+                  ticks={marks.map(
+                    (m) => m.target_value / featured.target_value
+                  )}
+                />
+                <div className="milestones">
+                  {marks.map((m) => (
+                    <small key={m.id}>
+                      {Math.round(
+                        (m.target_value / featured.target_value) * 100
+                      )}
+                      %{m.reached_at ? ' ✓' : ''}
+                    </small>
                   ))}
+                  <small>
+                    {streak(entriesFor(featured.id, w.data.goal_checkins))}-day
+                    streak
+                  </small>
+                </div>
+                {featured.status !== 'archived' ? (
+                  <CheckIn goal={featured} drop />
+                ) : (
+                  <Button onClick={() => select(featured.id)}>Details</Button>
+                )}
+              </section>
+              <div className="goal-grid">
+                {group.map((g) => {
+                  const p = progress(g, w.data.goal_checkins)
+                  return (
+                    <Tile
+                      heading={g.title}
+                      left={goalAmount(p.value, g.unit)}
+                      right={Math.round(100 * p.ratio) + '%'}
+                      key={g.id}
+                      aria-pressed={g === featured}
+                      onClick={() =>
+                        g === featured ? select(g.id) : highlight(g.id)
+                      }
+                    >
+                      <ProgressBar ratio={p.ratio} />
+                    </Tile>
+                  )
+                })}
               </div>
-              {!goals.some((g) => g.status === status) && (
-                <p className="goal-empty">No {status} goals</p>
-              )}
-            </section>
-          ))}
+            </div>
+          ) : (
+            <p className="empty">No {status.toLowerCase()} goals</p>
+          )}
         </>
       )}
       {draft && <GoalForm goal={draft} close={() => setDraft(null)} />}

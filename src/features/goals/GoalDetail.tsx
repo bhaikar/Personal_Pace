@@ -14,9 +14,11 @@ import { dayKey, timeLabel } from '../../lib/tasks'
 import { Jar } from './Jar'
 export function CheckIn({
   goal,
+  drop = false,
   custom = false,
 }: {
   goal: Goal
+  drop?: boolean
   custom?: boolean
 }) {
   const w = useWorkspace(),
@@ -60,10 +62,16 @@ export function CheckIn({
       <button
         disabled={busy}
         className="primary"
-        aria-label={'Check in to ' + goal.title}
+        aria-label={drop ? 'Drop a coin' : 'Check in to ' + goal.title}
         onClick={() => void add(1, '')}
       >
-        <Coins size={18} aria-hidden="true" /> Check in
+        {drop ? (
+          'Drop a coin'
+        ) : (
+          <>
+            <Coins size={18} aria-hidden="true" /> Check in
+          </>
+        )}
       </button>
       {custom && (
         <button

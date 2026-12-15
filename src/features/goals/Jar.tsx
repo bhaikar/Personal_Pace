@@ -49,19 +49,19 @@ export function Jar({
         <symbol id={id + 'coin'} viewBox="-8 -8 16 16" overflow="visible">
           <circle
             r="7.5"
-            fill="var(--accent)"
-            stroke="var(--bg)"
+            fill="var(--coin)"
+            stroke="var(--coin-edge)"
             strokeWidth="1.1"
           />
           <circle
             r="5.4"
             fill="none"
-            stroke="var(--on-accent)"
+            stroke="var(--coin-edge)"
             strokeWidth=".8"
           />
           <path
             d="M-2 -2L1 0L-2 2M1 2H3"
-            stroke="var(--on-accent)"
+            stroke="var(--coin-edge)"
             strokeWidth="1.1"
             fill="none"
           />
@@ -69,7 +69,7 @@ export function Jar({
       </defs>
 
       <g key={drop?.id} className={drop?.count ? 'jar-wobble' : ''}>
-        <path d={glass} fill="var(--bg)" />
+        <path d={glass} fill="var(--accent)" fillOpacity=".08" />
         <g clipPath={url('glass')}>
           {coins.map(({ x, y }, i) => (
             <use
@@ -93,7 +93,7 @@ export function Jar({
             />
           )}
         </g>
-        <path d={glass} fill="none" stroke="currentColor" strokeWidth="2.6" />
+        <path d={glass} fill="none" stroke="currentColor" strokeWidth="3" />
         <path
           d="M20 70h7M20 94h10M20 118h7M20 142h10"
           stroke="currentColor"
@@ -107,7 +107,7 @@ export function Jar({
           rx="2"
           fill="var(--surface)"
           stroke="currentColor"
-          strokeWidth="2.6"
+          strokeWidth="3"
         />
         <rect
           x="29"
@@ -139,7 +139,7 @@ export function Jar({
             ))}
             <path
               d="M102 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M47 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"
-              fill="var(--accent)"
+              fill="var(--coin)"
             />
           </g>
         )}
@@ -159,6 +159,11 @@ export function Jar({
                   } as CSSProperties
                 }
               >
+                <path
+                  d="M74 -6V19"
+                  stroke="var(--coin)"
+                  strokeDasharray="3 3"
+                />
                 <use href={coin} x="66" y="20" width="16" height="16" />
               </g>
             )
@@ -182,7 +187,7 @@ export function Jar({
                 cx="131"
                 cy={y}
                 r="3"
-                fill="var(--accent)"
+                fill="var(--coin)"
                 stroke="currentColor"
               />
             )}

@@ -71,7 +71,7 @@ export function Celebration({ data }: { data: Data }) {
                 background: [
                   'var(--accent)',
                   'var(--accent-text)',
-                  'var(--text)',
+                  'var(--coin)',
                 ][i % 3],
               } as CSSProperties
             }
