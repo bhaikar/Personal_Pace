@@ -9,7 +9,9 @@ import {
   RefreshCw,
   Settings2,
   ListChecks,
-  Plus,
+  NotebookPen,
+  Ellipsis,
+  ClipboardList,
 } from 'lucide-react'
 import { Auth, Brand, ResetPassword, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
@@ -25,15 +27,29 @@ import { useStore } from '../data/store'
 import { newTask, type Task, type Change } from '../data/model'
 import { completion } from '../lib/tasks'
 import { WorkspaceContext } from './workspace'
+import '../features/tools.css'
+import { Notes } from '../features/Notes'
+import { Checklists } from '../features/Checklists'
+const links = {
+  Today: CalendarDays,
+  Tasks: ListChecks,
+  Goals: Target,
+  Notes: NotebookPen,
+  Checklists: ClipboardList,
+  Stats: BarChart3,
+  More: Ellipsis,
+  Settings: Settings2,
+}
+type Page = keyof typeof links
+const tabs: Page[] = ['Today', 'Tasks', 'Goals', 'Notes', 'More']
+const pages = Object.keys(links) as Page[]
 function Workspace({
   owner,
   theme,
   setTheme,
 }: { owner: string } & ReturnType<typeof useTheme>) {
   const { data, save: write, status, error, live } = useStore(owner)
-  const [page, setPage] = useState<
-      'Today' | 'Tasks' | 'Stats' | 'Goals' | 'Settings'
-    >('Today'),
+  const [page, setPage] = useState<Page>('Today'),
     [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000)
@@ -114,38 +130,32 @@ function Workspace({
           <aside>
             <Brand />
             <nav aria-label="Workspace">
-              <button
-                aria-current={page === 'Today' ? 'page' : undefined}
-                onClick={() => setPage('Today')}
-              >
-                <CalendarDays />
-                Today
-              </button>
-              <button
-                aria-current={page === 'Tasks' ? 'page' : undefined}
-                onClick={() => setPage('Tasks')}
-              >
-                <ListChecks />
-                Tasks
-              </button>
-              <button className="mobile-add" onClick={() => add()}>
-                <Plus />
-                Add
-              </button>
-              <button
-                aria-current={page === 'Stats' ? 'page' : undefined}
-                onClick={() => setPage('Stats')}
-              >
-                <BarChart3 />
-                Stats
-              </button>
-              <button
-                aria-current={page === 'Goals' ? 'page' : undefined}
-                onClick={() => setPage('Goals')}
-              >
-                <Target />
-                Goals
-              </button>
+              {pages
+                .filter((p) => p !== 'Settings')
+                .map((p) => {
+                  const Icon = links[p]
+                  return (
+                    <button
+                      key={p}
+                      className={
+                        p === 'More'
+                          ? 'phone-only'
+                          : tabs.includes(p)
+                            ? ''
+                            : 'desktop-only'
+                      }
+                      aria-current={
+                        p === page || (p === 'More' && !tabs.includes(page))
+                          ? 'page'
+                          : undefined
+                      }
+                      onClick={() => setPage(p)}
+                    >
+                      <Icon />
+                      {p}
+                    </button>
+                  )
+                })}
             </nav>
             <div className="side-bottom">
               <button
@@ -178,7 +188,32 @@ function Workspace({
           </aside>
           <main className="content">
             {error && <p role="alert">{error}</p>}
-            {page === 'Today' ? (
+            {page === 'More' ? (
+              <div className="tool-stack">
+                <h1>More</h1>
+                <div className="tools-grid">
+                  {pages
+                    .filter((p) => !tabs.includes(p))
+                    .map((p) => {
+                      const Icon = links[p]
+                      return (
+                        <button
+                          className="card"
+                          key={p}
+                          onClick={() => setPage(p)}
+                        >
+                          <Icon />
+                          {p}
+                        </button>
+                      )
+                    })}
+                </div>
+              </div>
+            ) : page === 'Notes' ? (
+              <Notes />
+            ) : page === 'Checklists' ? (
+              <Checklists />
+            ) : page === 'Today' ? (
               <Today now={now} />
             ) : page === 'Goals' ? (
               <Goals />

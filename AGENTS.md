@@ -8,6 +8,8 @@ Last updated 2026-12-16. Read this file before continuing. Use README.md for Sup
 
 A. V3 collections use full paginated reads and idempotent conditional PostgREST writes via supabase-js. Settings use user_id as the key, per-field JSON timestamps and conditional retries. Original data stays on pace_apply. Check npm test and Settings JSON backups for all twelve collections.
 
+B. Notes use an escaped Markdown subset with a 500 ms autosave, device drafts and conflict controls. Checklists use fractional positions with tie rebalancing. Notes is a phone tab and Checklists is under More. Test two editors and reorder with touch or arrows.
+
 ## Account recovery
 
 Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.
