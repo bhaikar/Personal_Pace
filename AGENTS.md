@@ -14,6 +14,8 @@ C. Runs stay local per owner. Use Timers to test presets, auto-start, task focus
 
 D. Study sessions reuse device timers and the durable queue. Each study run has one stable UUID per work phase. Subject metrics use the local start date and Monday weeks. Check resumed timers, manual sessions, archive, Stats and undo.
 
+E. Clocks, city and units sync through preferences. Weather defaults to a city search. GPS is optional and rounded to two decimals. Open-Meteo is credited in the UI. Test temperature conversion, time zones and cached weather in airplane mode.
+
 ## Account recovery
 
 Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.

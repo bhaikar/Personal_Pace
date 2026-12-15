@@ -34,6 +34,9 @@ import { Notes } from '../features/Notes'
 import { Checklists } from '../features/Checklists'
 import { GraduationCap } from 'lucide-react'
 import { Study } from '../features/Study'
+import { Clock, CloudSun } from 'lucide-react'
+import { Clocks } from '../features/Clocks'
+import { Weather } from '../features/Weather'
 const links = {
   Today: CalendarDays,
   Tasks: ListChecks,
@@ -42,6 +45,8 @@ const links = {
   Checklists: ClipboardList,
   Timers: Timer,
   Study: GraduationCap,
+  Clocks: Clock,
+  Weather: CloudSun,
   Stats: BarChart3,
   More: Ellipsis,
   Settings: Settings2,
@@ -216,6 +221,10 @@ function Workspace({
                       })}
                   </div>
                 </div>
+              ) : page === 'Clocks' ? (
+                <Clocks />
+              ) : page === 'Weather' ? (
+                <Weather />
               ) : page === 'Study' ? (
                 <Study now={now} />
               ) : page === 'Timers' ? (
