@@ -257,7 +257,7 @@ export function Today({ now }: { now: Date }) {
                       className="now-line"
                       style={{ top: (now.getMinutes() / 60) * 100 + '%' }}
                     >
-                      ▶ now
+                      <b>now</b>
                     </span>
                   )}
                   {blocks

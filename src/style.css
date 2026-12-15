@@ -21,13 +21,13 @@ input,
 select,
 textarea {
   border: 1px solid var(--raised);
-  border-radius: 2px;
+  border-radius: var(--tile);
   padding: 0.6rem;
   background: var(--surface);
 }
 button {
   padding: 0.55rem 0.8rem;
-  border-radius: 2px;
+  border-radius: var(--tile);
 }
 h1 {
   font-size: var(--title);
@@ -42,7 +42,7 @@ h1 {
   width: min(90vw, 420px);
   padding: 36px;
   background: var(--surface);
-  border-radius: 2px;
+  border-radius: var(--tile);
 }
 .auth form {
   display: grid;
@@ -168,7 +168,7 @@ aside > small {
   background: var(--surface);
   border: 1px solid var(--line);
   padding-left: 12px;
-  border-radius: 2px;
+  border-radius: var(--tile);
 }
 .search input {
   border: 0;
@@ -185,7 +185,7 @@ aside > small {
 .empty {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 2px;
+  border-radius: var(--tile);
   padding: 22px;
 }
 .list-card {
@@ -209,7 +209,7 @@ aside > small {
 }
 .check-target span {
   border: 1px solid var(--label);
-  border-radius: 2px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   width: 20px;
@@ -261,7 +261,7 @@ aside > small {
   width: 8px;
   height: 8px;
   display: inline-block;
-  border-radius: 2px;
+  border-radius: var(--tile);
 }
 .late,
 .danger {
@@ -269,7 +269,7 @@ aside > small {
 }
 .priority {
   font-size: 0.72rem;
-  border-radius: 2px;
+  border-radius: var(--tile);
   padding: 3px 7px;
   background: var(--pale);
 }
@@ -292,7 +292,7 @@ dialog {
   max-height: 90svh;
   background: var(--surface);
   color: var(--ink);
-  border-radius: 2px;
+  border-radius: var(--tile);
   border: 1px solid var(--line);
   padding: 0;
 }
@@ -353,7 +353,7 @@ textarea {
   transform: translateX(-50%);
   background: var(--accent);
   color: var(--on-accent);
-  border-radius: 2px;
+  border-radius: var(--tile);
   padding: 4px 14px;
   display: flex;
   align-items: center;
@@ -368,7 +368,7 @@ textarea {
   place-items: center;
   background: var(--accent);
   color: var(--on-accent);
-  border-radius: 2px;
+  border-radius: var(--tile);
   width: 39px;
   height: 39px;
 }
@@ -442,7 +442,7 @@ textarea {
   background: var(--pale);
   color: var(--green);
   padding: 3px 9px;
-  border-radius: 2px;
+  border-radius: var(--tile);
   font-size: 0.77rem;
 }
 .add-pin {
@@ -462,7 +462,7 @@ textarea {
 .pin > span {
   background: var(--pale);
   padding: 3px 8px;
-  border-radius: 2px;
+  border-radius: var(--tile);
   font-size: 0.75rem;
 }
 .pin button:nth-child(2) {
@@ -657,7 +657,7 @@ nav svg {
 .bars i {
   width: 65%;
   max-width: 54px;
-  border-radius: 2px;
+  border-radius: var(--tile);
   background: var(--raised);
 }
 .bars .current i {
@@ -738,7 +738,7 @@ nav svg {
   position: relative;
   min-height: 44px;
   padding: 8px 12px;
-  border-radius: 2px;
+  border-radius: var(--tile);
   overflow: hidden;
   cursor: pointer;
 }

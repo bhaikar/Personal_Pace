@@ -616,3 +616,127 @@ input.circle:checked:before {
     justify-content: start;
   }
 }
+
+.hour {
+  position: relative;
+}
+.hour-label {
+  border: none;
+  width: 60px;
+  min-height: 44px;
+}
+.time-slot {
+  margin: 0;
+  border-left: 1px solid var(--line);
+  min-height: 54px;
+  padding-left: 6px;
+}
+.time-slot .block {
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--surface) 0 6px,
+    var(--line-soft) 6px 8px
+  );
+  padding: 8px;
+  border-radius: var(--tile);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.now-line {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  font-size: 12px;
+}
+.now-line b {
+  padding: 2px 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: var(--pill);
+}
+.now-line:after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--accent);
+}
+.summary-stats {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 12px;
+}
+.check-target span {
+  border-radius: 50%;
+}
+.tool-stack button[aria-pressed='true']:not(.segments button, .tabs button) {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.readout strong {
+  font-weight: 400;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.clock-digits {
+  font-weight: 300;
+}
+.tool-stack .tabs button {
+  background: transparent;
+}
+.tool-stack .tabs button[aria-pressed='true'] {
+  color: var(--text);
+}
+.tool-stack .segments button[aria-pressed='false'] {
+  background: none;
+}
+.settings .segments {
+  margin-top: 8px;
+}
+.settings button.sound-setting {
+  padding-inline: 16px;
+}
+.settings button.sound-setting span {
+  color: inherit;
+  background: none;
+}
+.tool-stack .tile {
+  min-height: 124px;
+}
+.tool-stack .master .tile[aria-pressed='false'] {
+  background: var(--surface);
+}
+.task-row .task-text {
+  background: none;
+}
+dialog input[type='checkbox'],
+input[type='checkbox'] {
+  min-height: 0;
+}
+.stat-grid,
+.tools-grid,
+.stack,
+.planner-grid {
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .filters select {
+    max-width: 100%;
+    flex-basis: 120px;
+  }
+  .filters .prompt-input {
+    flex-basis: 100%;
+  }
+  .page-head {
+    flex-wrap: wrap;
+  }
+  .content .page-head {
+    gap: 8px;
+  }
+  .dialog-body {
+    padding: 16px;
+  }
+}

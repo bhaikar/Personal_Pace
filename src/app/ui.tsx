@@ -222,13 +222,12 @@ export function MasterDetail<T extends { id: string }>({
     <div className="split">
       <div className="master">
         {items.map((item) => (
-          <Button
+          <Tile
+            heading={label(item)}
             key={item.id}
             aria-pressed={item === current}
             onClick={() => select(item.id)}
-          >
-            {label(item)}
-          </Button>
+          />
         ))}
       </div>
       <div className="tools-grid panes">

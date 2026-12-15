@@ -1,3 +1,4 @@
+import { CircleCheckbox } from '../app/ui'
 import { MasterDetail, Tabs, Bar } from '../app/ui'
 import { useRef, useState } from 'react'
 import { GripVertical, Trash2 } from 'lucide-react'
@@ -15,8 +16,7 @@ export function MiniList({ list }: { list: Checklist }) {
       <Progress items={rows} />
       {rows.slice(0, 4).map((r) => (
         <label key={r.id} className="tool-row">
-          <input
-            type="checkbox"
+          <CircleCheckbox
             checked={r.done}
             onChange={() =>
               void save([
@@ -147,8 +147,7 @@ function ListCard({ list }: { list: Checklist }) {
                 <GripVertical size={18} />
               </button>
               <label style={{ padding: '10px 4px' }}>
-                <input
-                  type="checkbox"
+                <CircleCheckbox
                   aria-label={'Check ' + item.text}
                   checked={item.done}
                   onChange={() => void change([{ ...item, done: !item.done }])}
