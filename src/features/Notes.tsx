@@ -69,14 +69,18 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
     conflicted(remote, base, own.current) ||
     !!(
       localStorage.getItem(key) &&
-      draft.updated_at !== base.updated_at &&
+      Date.parse(draft.updated_at) !== Date.parse(base.updated_at) &&
       !own.current.length &&
       noteChanged(draft, remote)
     )
   const dirty = noteChanged(draft, remote)
   function edit(p: Partial<Note>) {
     const n = { ...draft, ...p, updated_at: base.updated_at }
-    localStorage.setItem(key, JSON.stringify(n))
+    try {
+      localStorage.setItem(key, JSON.stringify(n))
+    } catch {
+      /* IndexedDB can still persist the edit. */
+    }
     set(n)
     warn('')
   }
@@ -85,7 +89,7 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
     busy(true)
     own.current.push(draft)
     try {
-      await w.save([{ table: 'notes', row: draft }])
+      await w.save([{ table: 'notes', row: draft, base_at: remote.updated_at }])
       if (localStorage.getItem(key) === JSON.stringify(draft))
         localStorage.removeItem(key)
     } catch (e) {
@@ -279,6 +283,9 @@ export function Notes() {
                 }}
                 onClick={() => open(n)}
               >
+                {localStorage.getItem('pace-draft-' + owner + '-' + n.id) && (
+                  <small>Review local draft</small>
+                )}
                 <h2>{n.title || 'Untitled'}</h2>
                 <span className="excerpt">{n.content || 'Empty note'}</span>
               </button>

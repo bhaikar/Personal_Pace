@@ -6,7 +6,7 @@ import {
 import { KeepAwake } from '@capacitor-community/keep-awake'
 import { isNative } from '../platform'
 import { hapticsEnabled } from '../haptics'
-import { countingUp, following, type Run } from '../lib/timers'
+import { cancelPending, countingUp, following, type Run } from '../lib/timers'
 
 export const timerSound = () =>
   localStorage.getItem('pace-timer-sound') !== 'off'
@@ -68,7 +68,7 @@ export function schedule(runs: Run[]) {
               channelId,
               isExactNotification: exact,
               foreground: true,
-              extra: { paceTimer: true },
+              extra: { paceTimer: true, deadline: at },
             })
           r = following(r, at)
         }
@@ -76,8 +76,12 @@ export function schedule(runs: Run[]) {
       const pending = (await alerts.getPending()).notifications.filter(
         (n) => n.extra?.paceTimer,
       )
-      const obsolete = pending.filter(
-        (n) => !notifications.some((a) => a.id === n.id),
+      const obsolete = pending.filter((n) =>
+        cancelPending(
+          n.extra?.deadline,
+          notifications.some((a) => a.id === n.id),
+          Date.now(),
+        ),
       )
       if (obsolete.length)
         await alerts.cancel({

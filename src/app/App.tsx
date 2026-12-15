@@ -37,7 +37,10 @@ import { Study } from '../features/Study'
 import { Clock, CloudSun } from 'lucide-react'
 import { Clocks } from '../features/Clocks'
 import { Weather } from '../features/Weather'
+import { Home as House } from 'lucide-react'
+import { Home } from '../features/Home'
 const links = {
+  Home: House,
   Today: CalendarDays,
   Tasks: ListChecks,
   Goals: Target,
@@ -52,7 +55,7 @@ const links = {
   Settings: Settings2,
 }
 type Page = keyof typeof links
-const tabs: Page[] = ['Today', 'Tasks', 'Goals', 'Notes', 'More']
+const tabs: Page[] = ['Home', 'Tasks', 'Goals', 'Notes', 'More']
 const pages = Object.keys(links) as Page[]
 function Workspace({
   owner,
@@ -60,17 +63,25 @@ function Workspace({
   setTheme,
 }: { owner: string } & ReturnType<typeof useTheme>) {
   const { data, save: write, status, error, live } = useStore(owner)
-  const [page, setPage] = useState<Page>('Today'),
+  const [page, setPage] = useState<Page>('Home'),
     [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30000)
     return () => clearInterval(timer)
   }, [])
   const goBack = useCallback(() => {
-    if (page === 'Today') exitRoot()
-    else setPage('Today')
+    if (page === 'Home') exitRoot()
+    else if (
+      !tabs.includes(page) &&
+      window.matchMedia('(max-width:760px)').matches
+    )
+      setPage('More')
+    else setPage('Home')
   }, [page])
   useNativeBack(goBack)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [page])
   const [editor, setEditor] = useState<Task | null>(null),
     [search, setSearch] = useState('')
   const [toast, setToast] = useState<{
@@ -200,7 +211,9 @@ function Workspace({
             </aside>
             <main className="content">
               {error && <p role="alert">{error}</p>}
-              {page === 'More' ? (
+              {page === 'Home' ? (
+                <Home now={now} go={setPage} />
+              ) : page === 'More' ? (
                 <div className="tool-stack">
                   <h1>More</h1>
                   <div className="tools-grid">

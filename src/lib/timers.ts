@@ -114,6 +114,15 @@ export function advance(run: Run, owner: string, now: number) {
   }
   return { next, changes }
 }
+// Android may deliver an inexact alarm after the WebView reaches zero.
+// Only supersede future alarms. Never revoke a due alert during catch-up.
+export function cancelPending(
+  deadline: unknown,
+  retained: boolean,
+  now: number,
+) {
+  return !retained && (typeof deadline !== 'number' || deadline > now)
+}
 export function timeText(seconds: number) {
   const units = [Math.floor(seconds / 60) % 60, seconds % 60]
   if (seconds >= 3600) units.unshift(Math.floor(seconds / 3600))

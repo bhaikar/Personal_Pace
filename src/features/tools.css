@@ -1,3 +1,39 @@
+.dashboard > .card {
+  min-width: 0;
+}
+.dashboard .widget-link {
+  width: 100%;
+  justify-content: flex-start;
+  color: var(--green);
+  background: transparent !important;
+  padding: 0;
+}
+.dashboard .widget-link svg:last-child {
+  margin-left: auto;
+}
+.dashboard .today-goals {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.dashboard .today-goals > header {
+  display: none;
+}
+.dashboard .task-row {
+  min-width: 0;
+}
+.tool-stack input,
+.tool-stack select,
+.tool-stack textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .tools-grid.dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));

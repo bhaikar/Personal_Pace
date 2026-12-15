@@ -16,6 +16,12 @@ D. Study sessions reuse device timers and the durable queue. Each study run has 
 
 E. Clocks, city and units sync through preferences. Weather defaults to a city search. GPS is optional and rounded to two decimals. Open-Meteo is credited in the UI. Test temperature conversion, time zones and cached weather in airplane mode.
 
+F. Home is the root screen. Phone navigation uses Home, Tasks, Goals, Notes and More. Home widget order and visibility sync as one layout field. Notes autosaves compare the editor's base timestamp with the hosted row before updating. A rejected stale edit is retained locally for Reload or Keep mine.
+
+V3 verification on 2026-12-16 passed 48 automated tests, strict TypeScript, production PWA build, Android sync, debug APK compilation and apksigner verification. Isolated Edge contexts with simulated Auth, PostgREST, Realtime and weather covered mobile navigation and width, note conflicts including divergent offline edits, checklist progress, timer alerts, study persistence after reload, world clocks, unit and layout preferences, cached weather and offline replay. A live London geocoding and forecast check returned 24 hourly and seven daily entries. Hosted catalog checks confirmed all six new tables have owner policies, grants, timestamp triggers and Realtime. End-to-end hosted V3 data edits between a physical phone and PC remain untested.
+
+PaceTest35 Android 15 retained the existing signed-in session and reported Realtime connected. The emulator System UI stalled on the first launch during the web build and recovered after Wait. Verified Home, the five tabs, More, timer controls and permission explanations. Enabled notifications on the test emulator only. Without exact alarm access the first test scheduled an alarm but delivery was not observed. Corrected the expiry race so a due alarm is not cancelled while Android defers it. Rebuilt and reinstalled. One Pace notification was visible at the 30-second check for a 20-second background countdown. Exact delivery, locked-screen sound, physical vibration and GPS permission still need a hardware check. Run cap:sync before Gradle, never concurrently, because sync rewrites generated Android directories.
+
 ## Account recovery
 
 Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.
@@ -30,7 +36,7 @@ On 2026-12-14, project and public key checks passed on both builds. Supabase sho
 
 A. Capacitor 8 uses the same dist and backend. npm run cap:sync rebuilds and syncs Android. JDK 21 and SDK 36 are required. The owner approved com.personal.pace, SDK installation, an emulator and SDK license acceptance. Local tools reside under ignored .android-tools.
 
-B. The web service worker is registered only outside the native bridge. The Android Back listener dismisses a dialog, returns from a jar to Goals, then to Today, and exits at Today. Test gesture navigation, cutouts and system light/dark launch colors.
+B. The web service worker is registered only outside the native bridge. The Android Back listener dismisses a dialog, returns from a jar to Goals, then to Home, and exits at Home. Test gesture navigation, cutouts and system light/dark launch colors.
 
 C. Native sessions and cached offline identity read Preferences. Network and foreground events wake the existing queue. The browser retains localStorage. Test login, force-stop, reopen offline, add a coin, reconnect and confirm one entry on both devices.
 
@@ -73,7 +79,7 @@ The live catalog on 2026-12-10 showed the three goal tables and tasks.goal_id we
 
 ## Resume here
 
-The hosted database has migrations 001 through 004. The goal schema and atomic goal RPC have passed the authenticated rollback test. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
+The hosted database has migrations 001 through 004 plus the supplied V3 SQL described above. The goal schema and atomic goal RPC have passed the authenticated rollback test. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
 
 Vercel deployment is pending authorization. Follow the [deployment instructions](README.md#deploy-to-vercel), set both Vite environment variables, and use the assigned production origin for the Supabase Site URL and redirect allowlist. Verify the development redirect settings in the dashboard as well. After deployment, test the production URL on a laptop and phone with separate browser storage, including a reconnect while the app stays open.
 
@@ -134,7 +140,7 @@ pace_apply is a security-invoker RPC. Each queued batch is transactional, retain
 
 Incremental pulls use per-table change_seq cursors so accepted offline writes with older wall-clock timestamps remain discoverable. Preserve this distinction when maintaining sync. Owner advisory locks serialize server writes. Replay sends queued batches, fetches paginated deltas and acknowledges batches only after successful catch-up. Failure leaves persisted edits available for retry.
 
-Realtime events on all six tables wake the pull loop. Catch-up also runs on foreground, subscription recovery, reconnect and a 30-second interval. BroadcastChannel and Web Locks coordinate tabs where supported. Replay requires an open app. Device clock accuracy affects conflict ordering.
+Realtime events on all twelve tables wake the pull loop. Catch-up also runs on foreground, subscription recovery, reconnect and a 30-second interval. BroadcastChannel and Web Locks coordinate tabs where supported. Replay requires an open app. Device clock accuracy affects conflict ordering.
 
 Offline use requires opening and signing into each installation online once. Test service-worker behavior with a production build under preview or HTTPS hosting. Clearing browser storage removes pending edits.
 

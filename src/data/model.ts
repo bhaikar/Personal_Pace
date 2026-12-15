@@ -196,7 +196,11 @@ export type Task = z.infer<typeof taskSchema>
 export type Category = z.infer<typeof categorySchema>
 export type FocusSession = z.infer<typeof sessionSchema>
 export const changeSchema = z.discriminatedUnion('table', [
-  z.object({ table: z.literal('notes'), row: noteSchema }),
+  z.object({
+    table: z.literal('notes'),
+    row: noteSchema,
+    base_at: instant.optional(),
+  }),
   z.object({ table: z.literal('checklists'), row: checklistSchema }),
   z.object({ table: z.literal('checklist_items'), row: itemSchema }),
   z.object({ table: z.literal('study_subjects'), row: subjectSchema }),

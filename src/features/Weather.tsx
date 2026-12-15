@@ -36,12 +36,12 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
   const key =
     'pace-weather-' + owner + '-' + place.latitude + ',' + place.longitude
   const fahrenheit = data.user_settings[0]?.settings.fahrenheit ?? false
-  const first = useRef(cached(key)),
+  const [first] = useState(() => cached(key)),
     pull = useRef<number | null>(null)
   const query = useQuery({
     queryKey: ['forecast', key],
-    initialData: first.current,
-    initialDataUpdatedAt: first.current?.at,
+    initialData: first,
+    initialDataUpdatedAt: first?.at,
     staleTime: ttl,
     retry: false,
     refetchInterval: (q) =>

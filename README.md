@@ -2,6 +2,35 @@
 
 A personal task manager and daily planner built for a static Vercel site and a hosted Supabase project.
 
+## Everyday Tools
+
+Pace opens on **Home**. Use the sliders to show, hide and reorder widgets. Tap a widget heading to open the full tool. The phone tabs are Home, Tasks, Goals, Notes and More. More opens Today, Checklists, Timers, Study, Clocks, Weather, Stats and Settings. Desktop has direct sidebar links. Use **Add** on Home, **New task** on Tasks or N on desktop.
+
+### Data and setup
+
+The configured Supabase project already has the six V3 tables. For a different project, also run the supplied Everyday Tools SQL in SQL Editor after migrations 001–004. On a Pace project without `public.set_updated_at()`, use `public.pace_goal_stamp()` in those six triggers. It preserves explicit client timestamps. Enable the supplied owner policies and Realtime publication entries, revoke anonymous access and limit authenticated grants to SELECT, INSERT and UPDATE. No additional migration or service key is used.
+
+All twelve collections are included in Settings backups. The six original collections use the transactional `pace_apply` function. Notes, checklists, checklist items, study subjects and study sessions replay in order through Supabase's table API with client UUIDs, timestamp conditions and soft deletes. A retry can resume after partial delivery. Settings use one row per user with independent field timestamps and conditional retries to preserve unrelated edits. Collections without a sequence use paginated reads including tombstones. Offline work requires one online sign-in on each installation. Reopen Pace to replay queued changes.
+
+Timers, active study runs, sound and vibration preferences and cached forecasts stay on the device. World clocks, clock format, city, temperature units, timer presets, Pomodoro configuration and Home layout sync. Keep device clocks accurate. Settings backups cover synced records, excluding running timers, unsaved drafts and device-only preferences.
+
+### Checkpoint tests
+
+Run `npm test` and `npm run build`. Use `npm run preview` for browser offline tests. On Android with USB debugging, run `npm run cap:sync` followed by `npm run android:run` and select your device. Allow each build to finish before the next sync.
+
+1. **Data.** Export Settings JSON and check that notes, checklists, checklist_items, study_subjects, study_sessions and user_settings accompany the planner and goal collections. Restore only a trusted backup for the same account. Older backups remain readable.
+2. **Notes and lists.** Type a note and preview headings, bold, list items, checkboxes and HTTP(S) links. Raw HTML stays text. Wait half a second for autosave. Edit the same note from another device and try Reload or Keep mine. Enter three list items, drag the handle or use the item arrows, check one and try Uncheck all, Duplicate and Archive. Pin a note and a list for Home.
+3. **Timers.** Save a preset. Start two countdowns and pause one. Test the stopwatch and configure one-minute Pomodoro intervals. Start task Focus on Today and check Stats. New intervals apply to the next run. When both auto-start options are on, elapsed phases continue until you stop the run. Stop before leaving for a long period.
+4. **Study.** Add a subject, weekly target and exam date. Start a stopwatch, reopen Pace and save once. Complete a subject Pomodoro and verify one entry per work phase. Add, edit and delete a manual session. Check Monday-based totals and the local-day streak in Stats.
+5. **Clocks and weather.** Add two IANA zones, switch clock format and reorder. Search for a city, switch units, go offline and reopen. The last forecast stays visible with its fetch time. Automatic refresh uses a 15-minute cache. Refresh or pull down on the forecast to request an update. Optional location access saves rounded coordinates. City queries and forecast coordinates go to [Open-Meteo](https://open-meteo.com/en/docs), which provides forecast data. City results use its [geocoding API](https://open-meteo.com/en/docs/geocoding-api).
+6. **Home.** Hide and move widgets on the phone, change another setting on PC, reconnect and check both. Test Android Back from a dialog, a tool under More and Home. Verify both themes and that navigation clears the gesture bar.
+
+### Timer alerts
+
+On Android, open Timers and grant notification permission on Android 13+ and **Alarms & reminders** access on Android 12+ for timely alarms. If declined, delivery can be late or unavailable. Check system notification channels, battery restrictions and Do Not Disturb if alerts are silent. Test with a locked screen, then pause a timer and confirm the original alert was cancelled. Android pre-schedules the next 32 automatic phases and replenishes them when Pace runs. Force-stop can prevent alarms. See [Capacitor Local Notifications](https://capacitorjs.com/docs/apis/local-notifications).
+
+Browser alerts need an open app. Sound and notifications depend on browser permissions and user interaction. A suspended tab catches up on return. Screen wake locks are best effort. Settings controls timer sound and Android haptics separately.
+
 ## Mobile app
 
 Pace for Android uses Capacitor 8, package `com.personal.pace`, and the same Vite output, database, Auth and Realtime as the Vercel site. Keep Vercel on `npm run build` and output directory `dist`. The browser registers the PWA service worker. The Android WebView serves packaged files locally and skips registration. Redeploying Vercel does not update installed APKs.
@@ -20,7 +49,7 @@ For the local workstation with a provisioned `.android-tools` directory, run `. 
 ### Phone checks
 
 - Sign in online with email and password. Force-stop Pace and reopen it. Android uses Preferences for session storage. The PC keeps its browser session. Preferences uses app-private storage without additional encryption. Android backup is disabled.
-- Open Goals, a jar and the custom deposit dialog. Back closes the dialog, returns to the shelf, goes to Today, then exits. Check both themes and the navigation in landscape. Cold launch uses the system theme before the saved app appearance loads.
+- Open Goals, a jar and the custom deposit dialog. Back closes the dialog, returns to the shelf, goes to Home, then exits. Check both themes and the navigation in landscape. Cold launch uses the system theme before the saved app appearance loads.
 - Use the same account on your PC. Confirm Realtime connected, then rename a task and add a coin in each direction without refreshing. Switch the phone to airplane mode, add another coin, reopen offline, reconnect and check the other device receives exactly one entry. Background the phone, edit from the PC and resume. The queue replays while the app is open.
 - In Settings toggle **Coin haptics**. Check one deposit, a milestone and completion for increasing feedback on supported phones. Regenerate the launcher and light/dark splash assets from `assets/logo.svg` with `npm run android:assets` before syncing.
 
@@ -97,7 +126,7 @@ Run `npm run dev`. Select a task under **Today → Focus session**, start the ti
 
 Run `npm test`, then `npm run build` and `npm run preview -- --port 4173`. Sign in online at `http://localhost:4173` once and allow the service worker to finish installing. In Chromium DevTools, **Application → Service Workers** shows the active worker. Under **Network**, select **Offline**, reload, add or edit a task, reload again, and verify it is still there. Switch to **No throttling**, wait for **Synced**, then check the same account in a second browser. Test soft deletion and a conflict by editing the same task offline on A and later on B before reconnecting A.
 
-Pace stores each account's pending batches and records in IndexedDB. A batch is committed locally before it appears in the UI. Each reconnect replays batches with their original edit times, then pulls paginated changes. Postgres assigns a per-write sequence under an owner lock. This sequence is the incremental sync watermark, so an offline edit with an old wall-clock timestamp can still reach every device. `updated_at` chooses the winning row. Keep device clocks set automatically. Realtime wakes the pull loop on all three tables, with catch-up on foregrounding, resubscription and a 30-second retry. Supabase outages leave the queue intact. The app must be open to replay it.
+Pace stores each account's pending batches and records in IndexedDB. A batch is committed locally before it appears in the UI. Each reconnect replays batches with their original edit times, then pulls paginated changes. Postgres assigns a per-write sequence under an owner lock. This sequence is the incremental sync watermark, so an offline edit with an old wall-clock timestamp can still reach every device. `updated_at` chooses the winning row. Keep device clocks set automatically. Realtime wakes the pull loop on all twelve tables, with catch-up on foregrounding, resubscription and a 30-second retry. Supabase outages leave the queue intact. The app must be open to replay it.
 
 Use the deployed HTTPS URL for installation on phones. On iPhone open Safari, tap **Share → Add to Home Screen → Add**. In Chrome or Edge use the address-bar install icon or the browser menu's **Install** option. Open Pace and sign in online once per installation before going offline. Browser storage clearing removes local data including unsent edits.
 
@@ -130,7 +159,7 @@ Provider references: [Vite on Vercel](https://vercel.com/docs/frameworks/fronten
 supabase/migrations/   Schema, RLS, triggers, Realtime and transactional writes
 src/app/               Navigation, workspace provider, theme and dialogs
 src/data/              Validation, Supabase client, sync engine and IndexedDB
-src/features/          Sign-in, Tasks, Today, focus timer, stats and Settings
+src/features/          Planner, Goals, Everyday Tools, Home, Stats and Settings
 src/lib/               Local dates, recurrence, smart groups and backups
 tests/                 Domain and durable sync tests
 public/                PWA icons

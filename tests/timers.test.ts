@@ -1,3 +1,4 @@
+import { cancelPending } from '../src/lib/timers'
 import { expect, it } from 'vitest'
 import {
   start,
@@ -7,6 +8,12 @@ import {
   defaults,
   session,
 } from '../src/lib/timers'
+it('keeps due inexact notifications and cancels only superseded future alarms', () => {
+  expect(cancelPending(1000, false, 1001)).toBe(false)
+  expect(cancelPending(1000, false, 1000)).toBe(false)
+  expect(cancelPending(1100, false, 1000)).toBe(true)
+  expect(cancelPending(1100, true, 1000)).toBe(false)
+})
 const owner = crypto.randomUUID(),
   subject = crypto.randomUUID()
 it('uses absolute deadlines and excludes pauses from a stopwatch', () => {
