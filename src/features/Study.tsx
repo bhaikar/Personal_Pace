@@ -1,3 +1,5 @@
+import { MasterDetail, Stat, Bar, Sparkline } from '../app/ui'
+import { itemColors } from '../app/itemColors'
 import { useState } from 'react'
 import { Dialog } from '../app/Dialog'
 import { useWorkspace } from '../app/workspace'
@@ -36,7 +38,7 @@ function SubjectForm({ row, close }: { row: Subject; close: () => void }) {
           })
           if (!parsed.success)
             return warn(
-              'Enter a subject and a positive whole number for the optional target.',
+              'Enter a subject and a positive whole number for the optional target.'
             )
           void save([{ table: 'study_subjects', row: parsed.data }])
             .then(close)
@@ -52,7 +54,7 @@ function SubjectForm({ row, close }: { row: Subject; close: () => void }) {
           <input
             type="color"
             name="color"
-            defaultValue={row.color ?? '#6366f1'}
+            defaultValue={row.color ?? itemColors.subject}
           />
         </label>
         <label>
@@ -99,7 +101,7 @@ function SessionForm({ row, close }: { row: StudySession; close: () => void }) {
             return warn('Enter a duration of at least one second.')
           void save(
             [{ table: 'study_sessions', row: parsed.data }],
-            'Session saved',
+            'Session saved'
           )
             .then(close)
             .catch((e) => warn(String(e)))
@@ -111,8 +113,7 @@ function SessionForm({ row, close }: { row: StudySession; close: () => void }) {
             <option value="">General</option>
             {data.study_subjects
               .filter(
-                (s) =>
-                  !s.deleted_at && (!s.archived || s.id === row.subject_id),
+                (s) => !s.deleted_at && (!s.archived || s.id === row.subject_id)
               )
               .map((s) => (
                 <option key={s.id} value={s.id}>
@@ -170,7 +171,7 @@ function Progress({ subject, seconds }: { subject: Subject; seconds: number }) {
       <div className="section-head">
         <h3
           style={{
-            borderLeft: '5px solid ' + (subject.color ?? '#6366f1'),
+            borderLeft: '1px solid ' + (subject.color ?? itemColors.subject),
             paddingLeft: 8,
           }}
         >
@@ -181,13 +182,7 @@ function Progress({ subject, seconds }: { subject: Subject; seconds: number }) {
           {fraction !== null ? ' / ' + subject.weekly_target_minutes : ''} min
         </small>
       </div>
-      {fraction !== null && (
-        <progress
-          aria-label={subject.name + ' weekly target'}
-          max={1}
-          value={fraction}
-        />
-      )}
+      {fraction !== null && <Bar ratio={fraction} />}
     </div>
   )
 }
@@ -204,7 +199,8 @@ export function StudySummary({
   return (
     <div className="tool-stack">
       <div className="tool-row">
-        <strong className="text-2xl">{minutes(totals.today)} min</strong> today
+        <Stat label="minutes today" value={minutes(totals.today)} />
+        <Sparkline values={totals.chart.map((d) => d.seconds)} />
       </div>
       <p>
         {minutes(totals.week)} min this week · {totals.streak} day streak
@@ -212,7 +208,7 @@ export function StudySummary({
       {!detail &&
         data.study_subjects
           .filter(
-            (s) => !s.deleted_at && (!s.archived || totals.bySubject.has(s.id)),
+            (s) => !s.deleted_at && (!s.archived || totals.bySubject.has(s.id))
           )
           .map((s) => (
             <Progress
@@ -263,7 +259,7 @@ export function Study({ now }: { now: Date }) {
             edit({
               ...fresh(owner),
               name: '',
-              color: '#6366f1',
+              color: itemColors.subject,
               weekly_target_minutes: null,
               exam_date: null,
               archived: false,
@@ -301,10 +297,11 @@ export function Study({ now }: { now: Date }) {
           {archive ? 'Show active' : 'Show archived'}
         </button>
       </header>
-      <div className="tools-grid">
-        {subjects
-          .filter((s) => s.archived === archive)
-          .map((s) => {
+      <div>
+        <MasterDetail
+          items={subjects.filter((s) => s.archived === archive)}
+          label={(s) => s.name}
+          render={(s) => {
             const days = s.exam_date ? examDays(s.exam_date, now) : null
             return (
               <section key={s.id} className="card tool-stack">
@@ -317,8 +314,8 @@ export function Study({ now }: { now: Date }) {
                     {days === 0
                       ? 'Exam today'
                       : days > 0
-                        ? days + ' days to exam'
-                        : 'Exam passed'}{' '}
+                      ? days + ' days to exam'
+                      : 'Exam passed'}{' '}
                     · {s.exam_date}
                   </small>
                 )}
@@ -346,7 +343,7 @@ export function Study({ now }: { now: Date }) {
                               config:
                                 data.user_settings[0]?.settings.pomodoro ??
                                 defaults,
-                            }),
+                            })
                           )
                         }
                       >
@@ -370,7 +367,8 @@ export function Study({ now }: { now: Date }) {
                 </div>
               </section>
             )
-          })}
+          }}
+        />
         {!subjects.some((s) => s.archived === archive) && (
           <p className="empty">
             {archive
@@ -407,7 +405,7 @@ export function Study({ now }: { now: Date }) {
                     },
                   ],
                   'Session deleted',
-                  [{ table: 'study_sessions', row: r }],
+                  [{ table: 'study_sessions', row: r }]
                 )
               }
             >

@@ -1,3 +1,4 @@
+import { Panel, Stat, Sparkline } from '../app/ui'
 import { BarChart3, Check, Flame, Timer } from 'lucide-react'
 import { useWorkspace } from '../app/workspace'
 import { dayKey, dayOffset } from '../lib/tasks'
@@ -22,10 +23,10 @@ export function Stats({ now }: { now: Date }) {
     cursor = dayOffset(-1, cursor)
   }
   const sessions = data.focus_sessions.filter(
-    (s) => !s.deleted_at && dayKey(new Date(s.started_at)) === today,
+    (s) => !s.deleted_at && dayKey(new Date(s.started_at)) === today
   )
   const mins = Math.round(
-    sessions.reduce((total, s) => total + s.duration_seconds, 0) / 60,
+    sessions.reduce((total, s) => total + s.duration_seconds, 0) / 60
   )
   return (
     <>
@@ -47,11 +48,9 @@ export function Stats({ now }: { now: Date }) {
             [Timer, 'Focus minutes today', mins],
           ] as const
         ).map(([Icon, label, value]) => (
-          <section className="card stat" key={label}>
-            <Icon size={20} />
-            <p>{label}</p>
-            <strong>{value}</strong>
-          </section>
+          <Panel key={label}>
+            <Stat label={label} value={value} />
+          </Panel>
         ))}
       </div>
       <section className="card">
@@ -62,6 +61,7 @@ export function Stats({ now }: { now: Date }) {
             {start.toLocaleDateString([], { month: 'short', day: 'numeric' })}
           </small>
         </div>
+        <Sparkline values={counts} />
         <div className="bars">
           {week.map((day, i) => (
             <div key={i} className={dayKey(day) === today ? 'current' : ''}>

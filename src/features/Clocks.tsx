@@ -1,3 +1,4 @@
+import { Input } from '../app/ui'
 import { useEffect, useState } from 'react'
 import { useWorkspace } from '../app/workspace'
 import { preference } from '../data/preferences'
@@ -5,7 +6,7 @@ import { difference, reorder } from '../lib/clocks'
 import { Move } from './ToolControls'
 
 const zones = Array.from(
-  new Set(['UTC', ...Intl.supportedValuesOf('timeZone'), 'Asia/Kolkata']),
+  new Set(['UTC', ...Intl.supportedValuesOf('timeZone'), 'Asia/Kolkata'])
 )
 export function Clocks({ compact = false }: { compact?: boolean }) {
   const { owner, data, save } = useWorkspace()
@@ -25,7 +26,7 @@ export function Clocks({ compact = false }: { compact?: boolean }) {
         z
           .replaceAll('_', ' ')
           .toLowerCase()
-          .includes(query.trim().replaceAll('_', ' ').toLowerCase()),
+          .includes(query.trim().replaceAll('_', ' ').toLowerCase())
     )
     .slice(0, 8)
   const change = (clocks: string[]) =>
@@ -59,15 +60,7 @@ export function Clocks({ compact = false }: { compact?: boolean }) {
       )}
       <section className={compact ? '' : 'card'}>
         <small>Local · {date()}</small>
-        <div
-          style={{
-            fontSize: compact ? '1.8rem' : 'clamp(1.8rem,8vw,5.5rem)',
-            letterSpacing: '-.04em',
-          }}
-          className="font-semibold tabular-nums"
-        >
-          {time()}
-        </div>
+        <div className="clock-digits">{time()}</div>
       </section>
       {clocks.map((zone, i) => (
         <div className="tool-row tool-item" key={zone}>
@@ -98,7 +91,8 @@ export function Clocks({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <section className="card tool-stack">
           <h2>Pin a world clock</h2>
-          <input
+          <Input
+            aria-label="Search city or time zone"
             type="search"
             placeholder="Search city or time zone"
             value={query}

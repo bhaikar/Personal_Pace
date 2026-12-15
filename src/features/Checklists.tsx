@@ -1,3 +1,4 @@
+import { MasterDetail, Tabs, Bar } from '../app/ui'
 import { useRef, useState } from 'react'
 import { GripVertical, Trash2 } from 'lucide-react'
 import { useWorkspace } from '../app/workspace'
@@ -36,11 +37,9 @@ function Progress({ items }: { items: Item[] }) {
       <small>
         {done} of {items.length} done
       </small>
-      <progress
-        aria-label="List progress"
-        value={done}
-        max={items.length || 1}
-      />
+      <div>
+        <Bar ratio={done / (items.length || 1)} />
+      </div>
     </div>
   )
 }
@@ -59,7 +58,7 @@ function ListCard({ list }: { list: Checklist }) {
       message,
       message
         ? changes(items.filter((i) => rows.some((r) => r.id === i.id)))
-        : undefined,
+        : undefined
     ).catch((e) => report(String(e)))
   }
   function duplicate() {
@@ -79,13 +78,13 @@ function ListCard({ list }: { list: Checklist }) {
           row: { ...i, id: crypto.randomUUID(), checklist_id: copy.id },
         })),
       ],
-      'List duplicated',
+      'List duplicated'
     )
   }
   return (
     <article
       className="card tool-stack"
-      style={{ borderTopColor: list.color ?? undefined, borderTopWidth: 4 }}
+      style={{ borderTopColor: list.color ?? undefined, borderTopWidth: 1 }}
     >
       <input
         className="font-semibold"
@@ -114,7 +113,7 @@ function ListCard({ list }: { list: Checklist }) {
               e.preventDefault()
               move(
                 items.findIndex((r) => r.id === drag.current),
-                i,
+                i
               )
               drag.current = ''
             }}
@@ -140,7 +139,7 @@ function ListCard({ list }: { list: Checklist }) {
                       ?.closest<HTMLElement>('[data-item]')
                     move(
                       i,
-                      items.findIndex((r) => r.id === target?.dataset.item),
+                      items.findIndex((r) => r.id === target?.dataset.item)
                     )
                   }
                 }}
@@ -187,7 +186,7 @@ function ListCard({ list }: { list: Checklist }) {
                   onClick={() =>
                     void change(
                       [{ ...item, deleted_at: new Date().toISOString() }],
-                      'Item removed',
+                      'Item removed'
                     )
                   }
                 >
@@ -237,7 +236,7 @@ function ListCard({ list }: { list: Checklist }) {
                 },
               ],
               'List deleted',
-              [{ table: 'checklists', row: list }],
+              [{ table: 'checklists', row: list }]
             )
           }
         />
@@ -255,7 +254,7 @@ function ListCard({ list }: { list: Checklist }) {
                   items
                     .filter((i) => i.done)
                     .map((i) => ({ ...i, done: false })),
-                  'Items unchecked',
+                  'Items unchecked'
                 )
               }
             >
@@ -271,7 +270,7 @@ function ListCard({ list }: { list: Checklist }) {
                       ...i,
                       deleted_at: new Date().toISOString(),
                     })),
-                  'Completed items cleared',
+                  'Completed items cleared'
                 )
               }
             >
@@ -296,7 +295,7 @@ export function Checklists() {
     .sort(
       (a, b) =>
         Number(b.pinned) - Number(a.pinned) ||
-        b.created_at.localeCompare(a.created_at),
+        b.created_at.localeCompare(a.created_at)
     )
   return (
     <div className="tool-stack">
@@ -331,18 +330,20 @@ export function Checklists() {
         />
         <button className="primary">Create list</button>
       </form>
-      <div className="pills">
+      <Tabs label="Lists">
         <button aria-pressed={!archived} onClick={() => toggle(false)}>
           Active
         </button>
         <button aria-pressed={archived} onClick={() => toggle(true)}>
           Archived
         </button>
-      </div>
-      <div className="tools-grid">
-        {lists.map((list) => (
-          <ListCard key={list.id} list={list} />
-        ))}
+      </Tabs>
+      <div>
+        <MasterDetail
+          items={lists}
+          label={(list) => list.title}
+          render={(list) => <ListCard key={list.id} list={list} />}
+        />
         {!lists.length && (
           <p className="empty">
             {archived

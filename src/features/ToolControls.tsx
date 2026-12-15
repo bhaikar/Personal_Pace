@@ -1,3 +1,4 @@
+import { itemColors } from '../app/itemColors'
 import { ArrowDown, ArrowUp, Pin, Trash2 } from 'lucide-react'
 export function Move({
   index,
@@ -42,7 +43,7 @@ export function Colors({
         Color
         <input
           type="color"
-          value={value ?? '#528466'}
+          value={value ?? itemColors.note}
           onChange={(e) => change(e.target.value)}
         />
       </label>

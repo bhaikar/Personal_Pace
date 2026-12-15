@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 export function Panel({
   caption,
@@ -162,6 +163,54 @@ export function Menu({ children }: { children: ReactNode }) {
       }}
     >
       {children}
+    </div>
+  )
+}
+
+// Keep local form drafts mounted while changing panes or resizing.
+export function MasterDetail<T extends { id: string }>({
+  items,
+  label,
+  render,
+}: {
+  items: T[]
+  label: (item: T) => string
+  render: (item: T) => ReactNode
+}) {
+  const [selected, select] = useState('')
+  const current = items.find((item) => item.id === selected) ?? items[0]
+  if (!current) return null
+  return (
+    <div className="split">
+      <div className="master">
+        {items.map((item) => (
+          <Button
+            key={item.id}
+            aria-pressed={item === current}
+            onClick={() => select(item.id)}
+          >
+            {label(item)}
+          </Button>
+        ))}
+      </div>
+      <div className="tools-grid panes">
+        {items.map((item) => (
+          <div
+            key={item.id}
+            className={item === current ? 'selected' : 'inactive'}
+          >
+            {render(item)}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+export function Sparkline({ values }: { values: number[] }) {
+  const max = Math.max(...values, 1)
+  return (
+    <div className="spark" aria-hidden="true">
+      {values.map((v) => '▁▂▃▄▅▆▇█'[Math.round((7 * v) / max)]).join('')}
     </div>
   )
 }

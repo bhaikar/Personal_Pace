@@ -1,3 +1,4 @@
+import { Panel } from '../app/ui'
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -48,7 +49,7 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
       Math.max(
         1000,
         (q.state.data?.at ?? Date.now()) + ttl - Date.now(),
-        q.state.errorUpdatedAt + ttl - Date.now(),
+        q.state.errorUpdatedAt + ttl - Date.now()
       ),
     queryFn: async () => {
       const forecast = forecastSchema.parse(await get(forecastUrl(place)))
@@ -139,24 +140,9 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
           {!compact && (
             <>
               <h2>Next 24 hours</h2>
-              <div
-                style={{
-                  display: 'flex',
-                  overflowX: 'auto',
-                  gap: 8,
-                  paddingBottom: 8,
-                }}
-              >
+              <div className="hourly">
                 {values.hours.map((h) => (
-                  <div
-                    key={h.at}
-                    style={{
-                      minWidth: 135,
-                      background: 'var(--pale)',
-                      borderRadius: 12,
-                      padding: 12,
-                    }}
-                  >
+                  <div key={h.at}>
                     <small>{time(h.at)}</small>
                     <h3>{temperature(h.temp)}</h3>
                     <p>{condition(h.code)}</p>
@@ -166,7 +152,7 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
               </div>
               <h2>7-day forecast</h2>
               {values.days.map((d) => (
-                <div key={d.at} className="tool-row tool-item">
+                <div key={d.at} className="weather-row tool-item">
                   <strong className="grow">{time(d.at, true)}</strong>
                   <span>
                     {condition(d.code)} · {d.rain ?? '—'}%
@@ -221,7 +207,7 @@ export function Weather({ compact = false }: { compact?: boolean }) {
           : await new Promise<GeolocationPosition>((resolve, reject) =>
               navigator.geolocation.getCurrentPosition(resolve, reject, {
                 timeout: 12000,
-              }),
+              })
             )
         const round = (n: number) => Math.round(n * 100) / 100
         await choose(
@@ -229,22 +215,22 @@ export function Weather({ compact = false }: { compact?: boolean }) {
             name: 'Current location',
             latitude: round(position.coords.latitude),
             longitude: round(position.coords.longitude),
-          }),
+          })
         )
       } else {
         const { results } = cities.parse(
           await get(
             'https://geocoding-api.open-meteo.com/v1/search?count=6&name=' +
-              encodeURIComponent(name.trim()),
-          ),
+              encodeURIComponent(name.trim())
+          )
         )
         show(
           results.map((r) =>
             locationSchema.parse({
               ...r,
               name: [r.name, r.admin1, r.country].filter(Boolean).join(', '),
-            }),
-          ),
+            })
+          )
         )
         if (!results.length) warn('No cities found. Try another spelling.')
       }
@@ -252,7 +238,7 @@ export function Weather({ compact = false }: { compact?: boolean }) {
       warn(
         gps
           ? 'Location unavailable. Allow location in device settings or search by city.'
-          : 'City search needs a connection. Please try again.',
+          : 'City search needs a connection. Please try again.'
       )
     } finally {
       working(false)
@@ -276,7 +262,7 @@ export function Weather({ compact = false }: { compact?: boolean }) {
           />
         </section>
       )}
-      <section className="card tool-stack">
+      <Panel className="tool-stack">
         <h2>{place ? 'Change city' : 'Choose a city'}</h2>
         <form
           className="tool-row"
@@ -315,7 +301,7 @@ export function Weather({ compact = false }: { compact?: boolean }) {
         {place && (
           <button onClick={() => void choose(null)}>Remove location</button>
         )}
-      </section>
+      </Panel>
     </div>
   )
 }

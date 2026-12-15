@@ -1,3 +1,4 @@
+import { MasterDetail, Input } from '../app/ui'
 import { useRef, useState, useEffect } from 'react'
 import { Plus } from 'lucide-react'
 import { Dialog } from '../app/Dialog'
@@ -196,13 +197,32 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
         {preview ? (
           <Preview text={draft.content} />
         ) : (
-          <textarea
-            placeholder="Start writing…"
-            aria-label="Note content"
-            ref={area}
-            value={draft.content}
-            onChange={(e) => edit({ content: e.target.value })}
-          />
+          <div className="markdown">
+            <textarea
+              onScroll={(e) => {
+                const pre = e.currentTarget.nextElementSibling
+                if (pre) pre.scrollTop = e.currentTarget.scrollTop
+              }}
+              onSelect={(e) => {
+                const field = e.currentTarget
+                field.parentElement?.classList.toggle(
+                  'selecting',
+                  field.selectionStart !== field.selectionEnd
+                )
+              }}
+              placeholder="Start writing…"
+              aria-label="Note content"
+              ref={area}
+              value={draft.content}
+              onChange={(e) => edit({ content: e.target.value })}
+            />
+            <pre aria-hidden="true">
+              {draft.content
+                .split(/(^##? |^- \[.\] |^- |\*\*|\[|\]\(|\))/gm)
+                .map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}
+              {'\n'}
+            </pre>
+          </div>
         )}
         <small role="status">
           {error ||
@@ -259,64 +279,68 @@ export function Notes() {
         </button>
       </header>
       <div className="tool-stack">
-        <input
+        <Input
           type="search"
           placeholder="Search notes"
           aria-label="Search notes"
           value={query}
           onChange={(e) => search(e.target.value)}
         />
-        <div className="tools-grid">
-          {rows.map((n) => (
-            <article
-              key={n.id}
-              className="card tool-stack"
-              style={{
-                borderTopColor: n.color ?? undefined,
-                borderTopWidth: 4,
-              }}
-            >
-              <button
+        <div>
+          <MasterDetail
+            items={rows}
+            label={(n) => n.title || 'Untitled'}
+            render={(n) => (
+              <article
+                key={n.id}
+                className="card tool-stack"
                 style={{
-                  display: 'block',
-                  textAlign: 'left',
-                  background: 'transparent',
+                  borderTopColor: n.color ?? undefined,
+                  borderTopWidth: 1,
                 }}
-                onClick={() => open(n)}
               >
-                {localStorage.getItem('pace-draft-' + owner + '-' + n.id) && (
-                  <small>Review local draft</small>
-                )}
-                <h2>{n.title || 'Untitled'}</h2>
-                <span className="excerpt">{n.content || 'Empty note'}</span>
-              </button>
-              <div className="tool-row">
-                <small className="grow">
-                  {new Date(n.updated_at).toLocaleDateString()}
-                </small>
-                <PinDelete
-                  pinned={n.pinned}
-                  toggle={() =>
-                    void save([
-                      { table: 'notes', row: { ...n, pinned: !n.pinned } },
-                    ])
-                  }
-                  remove={() =>
-                    void save(
-                      [
-                        {
-                          table: 'notes',
-                          row: { ...n, deleted_at: new Date().toISOString() },
-                        },
-                      ],
-                      'Note deleted',
-                      [{ table: 'notes', row: n }]
-                    )
-                  }
-                />
-              </div>
-            </article>
-          ))}
+                <button
+                  style={{
+                    display: 'block',
+                    textAlign: 'left',
+                    background: 'transparent',
+                  }}
+                  onClick={() => open(n)}
+                >
+                  {localStorage.getItem('pace-draft-' + owner + '-' + n.id) && (
+                    <small>Review local draft</small>
+                  )}
+                  <h2>{n.title || 'Untitled'}</h2>
+                  <span className="excerpt">{n.content || 'Empty note'}</span>
+                </button>
+                <div className="tool-row">
+                  <small className="grow">
+                    {new Date(n.updated_at).toLocaleDateString()}
+                  </small>
+                  <PinDelete
+                    pinned={n.pinned}
+                    toggle={() =>
+                      void save([
+                        { table: 'notes', row: { ...n, pinned: !n.pinned } },
+                      ])
+                    }
+                    remove={() =>
+                      void save(
+                        [
+                          {
+                            table: 'notes',
+                            row: { ...n, deleted_at: new Date().toISOString() },
+                          },
+                        ],
+                        'Note deleted',
+                        [{ table: 'notes', row: n }]
+                      )
+                    }
+                  />
+                </div>
+              </article>
+            )}
+          />
           {!rows.length && (
             <p className="empty">
               {query ? 'No matching notes.' : 'Capture an idea with New note.'}

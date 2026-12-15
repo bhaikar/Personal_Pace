@@ -1,3 +1,4 @@
+import { Panel, Input, Bar } from '../app/ui'
 import { useState, useEffect } from 'react'
 import { useWorkspace } from '../app/workspace'
 import { useTimers } from '../app/TimerProvider'
@@ -21,14 +22,17 @@ export function Readout({ run }: { run: Run }) {
     display(run, now) / 1000
   )
   return (
-    <div className="tool-row">
-      <span className="grow">
+    <div className="readout">
+      <small>
         {run.label}
         {run.kind === 'pomodoro' &&
           ' · ' + run.phase + ' · ' + run.completed + ' completed'}
         {run.end === null ? ' · paused' : ''}
-      </span>
-      <strong className="text-2xl tabular-nums">{timeText(seconds)}</strong>
+      </small>
+      <strong>{timeText(seconds)}</strong>
+      {!countingUp(run) && run.duration > 0 && (
+        <Bar ratio={1 - display(run, now) / run.duration} />
+      )}
     </div>
   )
 }
@@ -177,8 +181,13 @@ function Pomodoro() {
   const config = data.user_settings[0]?.settings.pomodoro ?? defaults
   const active = runs.find((r) => r.kind === 'pomodoro')
   return (
-    <section className="card tool-stack">
-      <h2>Pomodoro</h2>
+    <Panel className="tool-stack" caption="Pomodoro">
+      {!active && (
+        <div className="readout">
+          <strong>{timeText(config.focus * 60)}</strong>
+          <Bar ratio={0} />
+        </div>
+      )}
       {active ? (
         <Running run={active} />
       ) : (
@@ -251,7 +260,7 @@ function Pomodoro() {
           <button>Save intervals</button>
         </form>
       </details>
-    </section>
+    </Panel>
   )
 }
 export function Timers() {
@@ -287,9 +296,9 @@ export function Timers() {
       <h1>Timers</h1>
       <PermissionCard />
       <div className="tools-grid">
-        <section className="card tool-stack">
-          <h2>Countdown</h2>
-          <input
+        <Panel className="tool-stack" caption="Countdown">
+          <Input
+            aria-label="Timer name"
             placeholder="Timer name"
             maxLength={100}
             value={name}
@@ -353,10 +362,9 @@ export function Timers() {
             .map((r) => (
               <Running key={r.id} run={r} />
             ))}
-        </section>
+        </Panel>
         <div className="tool-stack">
-          <section className="card tool-stack">
-            <h2>Stopwatch</h2>
+          <Panel className="tool-stack" caption="Stopwatch">
             {watch ? (
               <Running run={watch} />
             ) : (
@@ -364,7 +372,7 @@ export function Timers() {
                 Start stopwatch
               </button>
             )}
-          </section>
+          </Panel>
           <Pomodoro />
         </div>
       </div>
