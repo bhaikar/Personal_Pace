@@ -1,3 +1,4 @@
+import { Button } from './ui'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 export function Dialog({
@@ -30,9 +31,9 @@ export function Dialog({
       <div className="dialog-body">
         <header className="section-head">
           <h2>{title}</h2>
-          <button className="icon" onClick={close} aria-label="Close">
+          <Button className="icon" onClick={close} aria-label="Close">
             <X size={20} />
-          </button>
+          </Button>
         </header>
         {children}
       </div>

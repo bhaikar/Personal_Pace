@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './app/App'
 import './style.css'
+import './terminal.css'
 import { watchDevice } from './data/mobile'
 import { isNative } from './platform'
 
@@ -15,7 +16,7 @@ function start() {
   createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <App />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   )
 }
 if (isNative()) void watchDevice().catch(console.warn).finally(start)

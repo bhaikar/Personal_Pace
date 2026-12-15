@@ -12,16 +12,13 @@
   color: var(--ink);
   padding: 14px 20px;
   border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 6px 24px #2222;
+  border-radius: 2px;
 }
 .goal-complete {
-  border-color: #eeb548;
+  border-color: var(--accent-text);
   font-weight: 650;
-  box-shadow: 0 6px 28px #e6a92e40;
 }
 .jar-overflow {
-  filter: drop-shadow(0 0 5px #ffc83d99);
 }
 .jar-glint {
   animation: jar-sweep 0.72s ease-in-out 0.55s both;
@@ -86,7 +83,7 @@
 }
 .goal-empty,
 .goal-summary p {
-  color: var(--muted);
+  color: var(--label);
 }
 .goal-detail {
   display: grid;
@@ -119,7 +116,7 @@
 }
 .today-goals small {
   display: block;
-  color: var(--muted);
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 .today-goals .goal-line:last-child {
@@ -133,7 +130,7 @@
   padding-inline: 0;
 }
 .sound-setting span {
-  border-radius: 24px;
+  border-radius: 2px;
   padding: 4px 14px;
   background: var(--pale);
   font-weight: 600;
@@ -154,14 +151,12 @@
 }
 .jar-card {
   gap: 4px;
-  border-radius: 20px;
-  transition: box-shadow 0.2s;
+  border-radius: 2px;
 }
 .jar-card:hover {
-  box-shadow: 0 6px 18px #24463212;
 }
 .jar-card small {
-  color: var(--muted);
+  color: var(--label);
 }
 .jar-card span {
   font-variant-numeric: tabular-nums;

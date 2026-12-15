@@ -1,5 +1,6 @@
+import { Button } from '../app/ui'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Layers2 } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { z } from 'zod'
 import { isNative } from '../platform'
 import { online, sessionStorageAdapter } from '../data/mobile'
@@ -8,9 +9,7 @@ import { resetSchema } from '../lib/recovery'
 export function Brand() {
   return (
     <div className="brand">
-      <span className="brand-mark">
-        <Layers2 size={24} />
-      </span>
+      <span className="brand-mark">&gt;_</span>
       Pace
     </div>
   )
@@ -72,9 +71,9 @@ export function ResetPassword({ finish }: { finish: () => void }) {
           <>
             <h1>Password updated</h1>
             <p>Use the new password to sign in on your other devices.</p>
-            <button className="primary" onClick={finish}>
+            <Button className="primary" onClick={finish}>
               Continue to Pace
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -84,7 +83,7 @@ export function ResetPassword({ finish }: { finish: () => void }) {
                 e.preventDefault()
                 const form = e.currentTarget
                 const parsed = resetSchema.safeParse(
-                  Object.fromEntries(new FormData(form)),
+                  Object.fromEntries(new FormData(form))
                 )
                 if (!parsed.success) {
                   setError(parsed.error.issues[0].message)
@@ -104,7 +103,7 @@ export function ResetPassword({ finish }: { finish: () => void }) {
                   setSaved(true)
                 } catch {
                   setError(
-                    'Unable to update your password. Check your connection.',
+                    'Unable to update your password. Check your connection.'
                   )
                 } finally {
                   setBusy(false)
@@ -131,12 +130,12 @@ export function ResetPassword({ finish }: { finish: () => void }) {
                 />
               </label>
               {error && <p role="alert">{error}</p>}
-              <button disabled={busy} className="primary">
+              <Button disabled={busy} className="primary">
                 Update password
-              </button>
-              <button disabled={busy} type="button" onClick={finish}>
+              </Button>
+              <Button disabled={busy} type="button" onClick={finish}>
                 Cancel
-              </button>
+              </Button>
             </form>
           </>
         )}
@@ -175,7 +174,7 @@ export function Auth() {
                 setError(
                   forgot
                     ? 'Enter your email address.'
-                    : 'Enter your email and password.',
+                    : 'Enter your email and password.'
                 )
                 return
               }
@@ -184,7 +183,7 @@ export function Auth() {
                 if (forgot) {
                   const { error } = await backend().auth.resetPasswordForEmail(
                     email.trim(),
-                    { redirectTo: window.location.origin + '/' },
+                    { redirectTo: window.location.origin + '/' }
                   )
                   if (error) setError(error.message)
                   else setSent(true)
@@ -232,13 +231,13 @@ export function Auth() {
                 computer and choose a new password.
               </p>
             ) : (
-              <button className="primary" disabled={busy}>
+              <Button className="primary" disabled={busy}>
                 {forgot ? 'Email reset link' : 'Sign in'}{' '}
                 <ArrowRight size={16} />
-              </button>
+              </Button>
             )}
             {!isNative() && (
-              <button
+              <Button
                 type="button"
                 disabled={busy}
                 className="quiet"
@@ -250,7 +249,7 @@ export function Auth() {
                 }}
               >
                 {forgot ? 'Back to sign in' : 'Forgot password?'}
-              </button>
+              </Button>
             )}
           </form>
         ) : (
