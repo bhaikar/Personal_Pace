@@ -92,6 +92,9 @@ export function TaskRow({ task }: { task: Task }) {
         </span>
       </button>
       <Chip className={'priority ' + task.priority}>
+        <span className="sr-only">
+          {task.priority === 'med' ? 'medium' : task.priority} priority
+        </span>
         [{task.priority[0].toUpperCase()}]
       </Chip>
       <button
@@ -162,7 +165,6 @@ export function TaskEditor({
       for (const r of w.data.tasks)
         if (r.parent_id && ids.has(r.parent_id)) ids.add(r.id)
     }
-    const [selected, select] = useState('')
     const rows = w.data.tasks.filter((r) => !r.deleted_at && ids.has(r.id))
     const undo: Change[] = rows.map((row) => ({ table: 'tasks', row }))
     await w.save(
@@ -482,6 +484,7 @@ export function Tasks({
                   {matches.map((t) => (
                     <div
                       key={t.id}
+                      className={t === current ? 'selected-row' : undefined}
                       onFocus={() => select(t.id)}
                       onMouseEnter={() => select(t.id)}
                     >

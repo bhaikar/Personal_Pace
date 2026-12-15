@@ -1,3 +1,8 @@
+import { themes, accents } from '../data/model'
+import { preference } from '../data/preferences'
+import type { Appearance } from '../app/theme'
+import { Button, SegmentedControl, Panel } from '../app/ui'
+import { itemColors } from '../app/itemColors'
 import { timerSound, refreshAlerts } from '../app/alerts'
 import { useState } from 'react'
 import { Download, LogOut, Palette, Plus, Trash2, Upload } from 'lucide-react'
@@ -10,19 +15,13 @@ import { isNative } from '../platform'
 import { hapticsEnabled, hapticKey } from '../haptics'
 import { soundEnabled, setCoinSound } from './goals/coinSound'
 import { dayKey } from '../lib/tasks'
-export function Settings({
-  theme,
-  onTheme,
-}: {
-  theme: string
-  onTheme: (value: string) => void
-}) {
+export function Settings({ appearance }: { appearance: Appearance }) {
   const [vibrate, setVibrate] = useState(() => isNative() && hapticsEnabled())
   const [ring, setRing] = useState(timerSound)
   const [sound, setSound] = useState(soundEnabled)
   const w = useWorkspace(),
     [name, setName] = useState(''),
-    [color, setColor] = useState('#547e62')
+    [color, setColor] = useState<string>(itemColors.category)
   const [error, setError] = useState(''),
     [restore, setRestore] = useState<Change[] | null>(null),
     [busy, setBusy] = useState(false)
@@ -36,8 +35,8 @@ export function Settings({
         e instanceof z.ZodError
           ? e.issues[0].message
           : e instanceof Error
-            ? e.message
-            : String(e),
+          ? e.message
+          : String(e)
       )
     } finally {
       setBusy(false)
@@ -60,8 +59,48 @@ export function Settings({
         <h1>Settings</h1>
       </header>
       <div className="stack settings">
+        <Panel caption="Appearance" className="tool-stack">
+          <div>
+            <small>theme · synced</small>
+            <SegmentedControl
+              options={themes}
+              label="Theme"
+              value={appearance.theme}
+              onChange={(theme) =>
+                void act(() => w.save([preference(w.owner, { theme })]))
+              }
+            />
+          </div>
+          <div>
+            <small>accent · synced</small>
+            <SegmentedControl
+              options={accents}
+              label="Accent"
+              value={appearance.accent}
+              onChange={(accent) =>
+                void act(() => w.save([preference(w.owner, { accent })]))
+              }
+            />
+          </div>
+          <div>
+            <small>monospace font · this device</small>
+            <SegmentedControl
+              options={['jetbrains', 'system'] as const}
+              label="Font"
+              value={appearance.font}
+              onChange={appearance.setFont}
+            />
+          </div>
+          <Button
+            role="switch"
+            aria-checked={appearance.crt}
+            onClick={() => appearance.setCrt(!appearance.crt)}
+          >
+            CRT · this device [{appearance.crt ? 'on' : 'off'}]
+          </Button>
+        </Panel>
         <section className="card">
-          <h2>Appearance and sound</h2>
+          <h2>Sound and haptics</h2>
           <button
             role="switch"
             className="sound-setting"
@@ -74,14 +113,7 @@ export function Settings({
           >
             Timer sound <span>{ring ? 'On' : 'Off'}</span>
           </button>
-          <label>
-            Color mode
-            <select value={theme} onChange={(e) => onTheme(e.target.value)}>
-              <option value="system">Use device setting</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </label>
+
           <button
             type="button"
             role="switch"
@@ -137,8 +169,8 @@ export function Settings({
                           },
                         ],
                         'Category removed',
-                        [{ table: 'categories', row: c }],
-                      ),
+                        [{ table: 'categories', row: c }]
+                      )
                     )
                   }
                 >
@@ -212,7 +244,7 @@ export function Settings({
                   if (file)
                     void act(async () => {
                       setRestore(
-                        restoreChanges(JSON.parse(await file.text()), w.owner),
+                        restoreChanges(JSON.parse(await file.text()), w.owner)
                       )
                     })
                 }}

@@ -4,7 +4,20 @@ Last updated 2026-12-16. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
-The latest application commit at this handoff is `0d68f7eb0104404d96499deb6f0c30eeab6bf154` (`0d68f7e`), verified on GitHub `main`. It completes Everyday Tools V3 with the Home dashboard, five phone tabs, offline note conflict recovery, and the fix that lets pending Android timer alerts fire after the countdown ends. All six V3 checkpoints are on `main`. The pre-V3 rollback point is `ef9acac`.
+The terminal theme follows Everyday Tools V3. The last pre-restyle handoff was `ba4b493`. The application baseline was `0d68f7e`. Changes are confined to presentation, requested navigation and appearance controls, local assets and the validated theme and accent preferences. No database migration, RPC, or replay changes. See [Appearance](README.md#appearance) and the [screenshots](docs/terminal/README.md).
+
+### Terminal UI rules
+
+- Define palette values and the Tailwind v4 inline theme in `src/tokens.css`. Use `bg-surface`, `border-line`, `text-muted` and `text-accent`. Use --accent with --on-accent for selections and primary fills. Use --accent-text and --label for legible foregrounds. Raw preset and muted values are unsuitable for small text on some surfaces. Keep all eight contrast cases in tests/theme.test.ts passing. Preserve existing item colors as data and keep their defaults in src/app/itemColors.ts.
+- Reuse src/app/ui.tsx and Dialog.tsx. Keep the shared structural rules in src/terminal.css. Use the monospace scale, 1px borders, at most 2px corners, no drop shadows and a visible focus outline. Preserve native buttons, labels, focus handling and keyboard access. Respect reduced motion and safe insets. Keep CRT limited to large numerals and the brand mark.
+- Theme and accent are optional Zod fields in user_settings.settings. Write one preference patch per change. Font and CRT stay in localStorage. SystemBars handles icon contrast. PaceBarColors handles older Android window colors. Regenerate Android assets from assets/logo.svg and keep the PWA icons consistent.
+- Verify both widths with synthetic data, including palette shortcuts, task deletion and Undo, collapsed groups and the dashboard. Run npm test and npm run build, then cap:sync before Gradle. Physical Android testing, live V3 phone/PC sync and deployment authorization remain open.
+
+Terminal verification on 2026-12-16 passed 57 tests, strict TypeScript, production PWA build, Capacitor sync, Android debug assembly and APK signature verification. The APK contains both local font weights, launcher and splash graphics. Isolated Edge runs at 390px and 1280px checked screen widths, palette commands, task delete and Undo, note entry and appearance controls with mock data. Token tests cover foreground contrast on all three surfaces for each mode and accent. Hardware and hosted appearance sync were not tested.
+
+### V3 baseline
+
+The last V3 application commit was `0d68f7eb0104404d96499deb6f0c30eeab6bf154` (`0d68f7e`), verified on GitHub `main`. It completes Everyday Tools V3 with the Home dashboard, five phone tabs, offline note conflict recovery, and the fix that lets pending Android timer alerts fire after the countdown ends. All six V3 checkpoints are on `main`. The pre-V3 rollback point is `ef9acac`.
 
 The V3 baseline passed 48 automated tests, the production PWA build, Android debug APK signing verification, and an Android 15 emulator test that delivered a background timer notification. Physical Android hardware checks, live V3 data sync between phone and PC, and Vercel deployment remain open. See **Resume here** before starting any of those checks.
 
@@ -46,7 +59,7 @@ B. The web service worker is registered only outside the native bridge. The Andr
 
 C. Native sessions and cached offline identity read Preferences. Network and foreground events wake the existing queue. The browser retains localStorage. Test login, force-stop, reopen offline, add a coin, reconnect and confirm one entry on both devices.
 
-D. assets/logo.svg is the coin-jar source for npm run android:assets. Native haptics default on, with one impact per deposit batch, prioritizing completion over milestone over normal drop. Verify the Settings switch and actual vibration on hardware.
+D. assets/logo.svg is the terminal mark source for npm run android:assets. Native haptics default on, with one impact per deposit batch, prioritizing completion over milestone over normal drop. Verify the Settings switch and actual vibration on hardware.
 
 E. Android build and release instructions are in README.md under Mobile app. In this workspace, dot-source `. .\.android-tools\activate.ps1` in PowerShell for the local JDK and SDK. Use `npm run android:debug` to build, then install android/app/build/outputs/apk/debug/app-debug.apk. The AVD is PaceTest35. The debug APK, local tools and signing material must stay ignored.
 
@@ -55,7 +68,7 @@ E. Android build and release instructions are in README.md under Mobile app. In 
 ## Coin jar checkpoints
 
 1. Data and sync reuse the existing six-table store and atomic pace_apply. No new migrations. Progress sums decimal amounts before converting back to a number. newDeposits compares visible snapshots by live UUID and goal so replay does not repeat a drop. Run npm test for decimal thresholds, tombstones, remote deposits and IndexedDB replay.
-2. Shelf and detail use the same gold coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 52 plus three overflow coins and four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
+2. Shelf and detail use the same accent coin symbol in Jar.tsx. src/lib/coins.ts bounds the stack at 52 plus three overflow coins and four in flight. DepositEffects tracks live changes across shelf sections. Run npm test -- tests/coins.test.ts and compare 1 and 500 deposits with and without reduced motion.
 3. Check-ins and milestones share achievement detection across glint, toast and confetti. Currency symbols and ISO codes work in the detail view. Check a ₹1,000 goal with a halfway preset by adding ₹500 twice, undoing and deleting. Replayed timestamps alone should never trigger another celebration.
 4. Task rows show the linked goal and history names the source task. The projected tombstone uses the same task edit time and task_id guard as pace_apply. Test by switching a done task between two goals, undoing and redoing. Only one automatic row should exist.
 5. Today.tsx includes TodayGoals below the task list and before wrap-up. The card shows a balance and percentage beside each active jar. It keeps a just-completed jar visible briefly for its final coin. The opt-in coin sound uses Web Audio and a local device preference in coinSound.ts. README covers smoke tests, motion preferences and currency. No schema or Supabase config changes for this upgrade.

@@ -51,10 +51,10 @@ export const taskSchema = base
       (!t.planned_start && !t.planned_end) ||
       Boolean(
         t.planned_start &&
-        t.planned_end &&
-        Date.parse(t.planned_end) > Date.parse(t.planned_start),
+          t.planned_end &&
+          Date.parse(t.planned_end) > Date.parse(t.planned_start)
       ),
-    'End time must follow start time.',
+    'End time must follow start time.'
   )
 export const categorySchema = base.extend({
   name: z.string().trim().min(1).max(80),
@@ -125,8 +125,12 @@ const zone = z.string().refine((timeZone) => {
     return false
   }
 })
+export const themes = ['system', 'dark', 'light'] as const
+export const accents = ['green', 'amber', 'cyan', 'blue'] as const
 export const settingsSchema = z
   .object({
+    theme: z.enum(themes),
+    accent: z.enum(accents),
     clocks: z.array(zone).refine((a) => new Set(a).size === a.length),
     hour12: z.boolean(),
     location: locationSchema.nullable(),
@@ -138,7 +142,7 @@ export const settingsSchema = z
       .refine(
         (a) =>
           a.length === widgets.length &&
-          new Set(a.map((i) => i.name)).size === widgets.length,
+          new Set(a.map((i) => i.name)).size === widgets.length
       ),
   })
   .partial()

@@ -17,7 +17,13 @@ export function Palette({
   close: () => void
 }) {
   const [query, set] = useState('')
-  const options = Object.keys(actions).filter((name) => matches(name, query))
+  const options = Object.keys(actions)
+    .filter((name) => matches(name, query))
+    .sort((a, b) => {
+      const prefix = (s: string) =>
+        Number(s.toLowerCase().startsWith(query.trim().toLowerCase()))
+      return prefix(b) - prefix(a)
+    })
   function run(name: string) {
     close()
     actions[name]()
@@ -26,7 +32,7 @@ export function Palette({
     <Dialog title="Commands" close={close}>
       <Menu>
         <Input
-          autoFocus
+          data-initial-focus
           aria-label="Command"
           placeholder="Jump or run…"
           value={query}

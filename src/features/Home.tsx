@@ -101,7 +101,7 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
           <div
             key={n.id}
             style={{
-              borderLeft: '4px solid ' + (n.color ?? 'var(--line)'),
+              borderLeft: '1px solid ' + (n.color ?? 'var(--line)'),
               paddingLeft: 12,
             }}
           >
@@ -129,7 +129,11 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
   const { data, owner, save, add } = useWorkspace()
   const [editing, set] = useState(false)
   const priority = data.tasks.find(
-    (t) => inPlanner(t, now) && t.top_priority_date === dayKey(now)
+    (t) =>
+      !t.deleted_at &&
+      t.status !== 'done' &&
+      inPlanner(t, now) &&
+      t.top_priority_date === dayKey(now)
   )
   const layout =
     data.user_settings[0]?.settings.layout ??

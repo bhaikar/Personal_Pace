@@ -131,14 +131,11 @@ export function Today({ now }: { now: Date }) {
       </Panel>
       <div className="planner-grid">
         <div className="stack">
-          <section className="card">
-            <header className="section-head">
-              <h2>
-                <Flag size={19} />
-                Top priorities
-              </h2>
-              <span className="count">{pins.length} / 3</span>
-            </header>
+          <details open className="card list-card">
+            <summary>
+              <Flag className="inline" size={19} /> Top priorities{' '}
+              <small>{pins.length} / 3</small>
+            </summary>
             {pins.map((t, i) => (
               <div className="pin" key={t.id}>
                 <span>{i + 1}</span>
@@ -167,10 +164,10 @@ export function Today({ now }: { now: Date }) {
                 Choose a priority
               </button>
             )}
-          </section>
+          </details>
           <details open className="card list-card">
             <summary>
-              <ListTodo size={19} />
+              <ListTodo className="inline" size={19} />
               Today's tasks <small>{planned.length}</small>
             </summary>
             {planned.map((t) => (

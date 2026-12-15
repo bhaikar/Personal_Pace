@@ -2,6 +2,16 @@
 
 A personal task manager and daily planner built for a static Vercel site and a hosted Supabase project.
 
+## Appearance
+
+Under **Settings → Appearance**, choose **system** (default), **dark** or **light** paper. Green is the default accent. Amber, cyan and blue are available in both themes. Theme and accent use separate fields in the existing synced preferences. The last applied colors are cached for startup. The font and CRT switch stay on this device. JetBrains Mono is bundled for offline use. Choose **system** under font for your device's monospace face. CRT is off initially and adds scanlines and glow only to the mark and large readouts. System reduced motion disables the cursor blink and animated effects.
+
+Tap **: cmd** or press `:` outside a text field or `Ctrl+K`. Type part of a name, move with the arrow keys, then use Enter. Escape closes the palette. **New task** and **New note** open their editors. **Start timer** starts the current countdown (four minutes on first open). **Drop a coin** opens active jars for a check-in. `N` and `/` still open task creation and search.
+
+On a laptop, focus a task row for its details, open a goal to switch between jars, or select a note, checklist or subject from the left pane. On a phone, use the numbered windows above the sync and clock line. Check the [before and after gallery](docs/terminal/README.md) for both sizes.
+
+To test sync, change the accent on one signed-in device and the theme on another, reconnect both and verify both choices persist. Confirm the font and CRT remain independent. On Android, cold-start in each system theme, then change the theme inside Pace and check the system bars and gesture area.
+
 ## Everyday Tools
 
 Pace opens on **Home**. Use the sliders to show, hide and reorder widgets. Tap a widget heading to open the full tool. The phone tabs are Home, Tasks, Goals, Notes and More. More opens Today, Checklists, Timers, Study, Clocks, Weather, Stats and Settings. Desktop has direct sidebar links. Use **Add** on Home, **New task** on Tasks or N on desktop.

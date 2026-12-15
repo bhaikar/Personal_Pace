@@ -1,30 +1,74 @@
 import { useEffect, useState } from 'react'
-import { isNative } from '../platform'
-import { StatusBar, Style } from '@capacitor/status-bar'
+import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
-
+import { isNative } from '../platform'
+import { themes, accents, type Preferences } from '../data/model'
+const barColors = registerPlugin<{
+  apply: (colors: { background: string; surface: string }) => Promise<void>
+}>('PaceBarColors')
+function cached<T extends string>(key: string, values: readonly T[]) {
+  return (
+    values.find((value) => value === localStorage.getItem(key)) ?? values[0]
+  )
+}
 export function useTheme() {
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem('pace-theme') ?? 'system',
+  const [theme, setTheme] = useState(() => cached('pace-theme', themes))
+  const [accent, setAccent] = useState(() => cached('pace-accent', accents))
+  const [font, setFont] = useState(() =>
+    cached('pace-font', ['jetbrains', 'system'] as const)
+  )
+  const [crt, setCrt] = useState(
+    () => localStorage.getItem('pace-crt') === 'on'
   )
   useEffect(() => {
+    const root = document.documentElement
+    root.dataset.font = font
+    root.dataset.crt = crt ? 'on' : 'off'
+    root.dataset.accent = accent
+    localStorage.setItem('pace-font', font)
+    localStorage.setItem('pace-crt', root.dataset.crt)
+    localStorage.setItem('pace-accent', accent)
+  }, [font, crt, accent])
+  useEffect(() => {
     localStorage.setItem('pace-theme', theme)
-    const preference = matchMedia('(prefers-color-scheme: dark)')
+    const media = matchMedia('(prefers-color-scheme: dark)')
     const apply = () => {
-      document.documentElement.dataset.theme =
-        theme === 'system' ? (preference.matches ? 'dark' : 'light') : theme
+      const dark = theme === 'system' ? media.matches : theme === 'dark'
+      const root = document.documentElement
+      root.dataset.theme = dark ? 'dark' : 'light'
+      const css = getComputedStyle(root)
+      const background = css.getPropertyValue('--bg').trim()
+      document
+        .querySelector('meta[name=theme-color]')
+        ?.setAttribute('content', background)
       if (isNative()) {
-        const dark = document.documentElement.dataset.theme === 'dark'
-        void StatusBar.setStyle({
-          style: dark ? Style.Dark : Style.Light,
+        void barColors
+          .apply({
+            background,
+            surface: css.getPropertyValue('--surface').trim(),
+          })
+          .catch(console.warn)
+
+        void SystemBars.setStyle({
+          style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
         }).catch(console.warn)
       }
     }
     apply()
     if (isNative())
       requestAnimationFrame(() => void SplashScreen.hide().catch(console.warn))
-    preference.addEventListener('change', apply)
-    return () => preference.removeEventListener('change', apply)
+    media.addEventListener('change', apply)
+    return () => media.removeEventListener('change', apply)
   }, [theme])
-  return { theme, setTheme }
+  return { theme, setTheme, accent, setAccent, font, setFont, crt, setCrt }
+}
+export type Appearance = ReturnType<typeof useTheme>
+export function useSharedAppearance(
+  settings: Preferences | undefined,
+  { setTheme, setAccent }: Appearance
+) {
+  useEffect(() => {
+    if (settings?.theme) setTheme(settings.theme)
+    if (settings?.accent) setAccent(settings.accent)
+  }, [settings?.theme, settings?.accent, setTheme, setAccent])
 }

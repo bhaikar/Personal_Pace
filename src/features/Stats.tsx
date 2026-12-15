@@ -1,5 +1,5 @@
 import { Panel, Stat, Sparkline } from '../app/ui'
-import { BarChart3, Check, Flame, Timer } from 'lucide-react'
+import { BarChart3 } from 'lucide-react'
 import { useWorkspace } from '../app/workspace'
 import { dayKey, dayOffset } from '../lib/tasks'
 import { StudySummary } from './Study'
@@ -42,12 +42,12 @@ export function Stats({ now }: { now: Date }) {
       <div className="stat-grid">
         {(
           [
-            [Check, 'Done today', days.get(today) ?? 0],
-            [BarChart3, 'Done this week', counts.reduce((a, b) => a + b, 0)],
-            [Flame, 'Day streak', streak],
-            [Timer, 'Focus minutes today', mins],
+            ['Done today', days.get(today) ?? 0],
+            ['Done this week', counts.reduce((a, b) => a + b, 0)],
+            ['Day streak', streak],
+            ['Focus minutes today', mins],
           ] as const
-        ).map(([Icon, label, value]) => (
+        ).map(([label, value]) => (
           <Panel key={label}>
             <Stat label={label} value={value} />
           </Panel>

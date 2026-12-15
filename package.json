@@ -12,7 +12,7 @@
     "test": "vitest run",
     "preview": "vite preview",
     "cap:sync": "npm run build && cap sync android",
-    "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#204f40\" --iconBackgroundColorDark \"#204f40\" --splashBackgroundColor \"#f8f8f3\" --splashBackgroundColorDark \"#18221c\"",
+    "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#0b0d0b\" --iconBackgroundColorDark \"#0b0d0b\" --splashBackgroundColor \"#f4f1e8\" --splashBackgroundColorDark \"#0b0d0b\"",
     "android:open": "cap open android",
     "android:run": "npm run cap:sync && cap run android --no-sync",
     "android:debug": "npm run cap:sync && cd android && gradlew.bat :app:assembleDebug --max-workers 2 --no-daemon"

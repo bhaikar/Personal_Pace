@@ -58,10 +58,6 @@ h1 {
   font-size: 30px;
   font-weight: 700;
 }
-.primary {
-  background: var(--raised);
-  color: var(--on-accent);
-}
 
 * {
   box-sizing: border-box;
@@ -242,7 +238,7 @@ aside > small {
 }
 .completed strong {
   text-decoration: line-through;
-  opacity: 0.65;
+  opacity: 1;
 }
 .meta {
   font-size: 0.75rem;
@@ -530,7 +526,7 @@ textarea {
   text-align: left;
   gap: 1px;
   background: var(--pale);
-  border-left: 3px solid var(--green);
+  border-left: 1px solid var(--green);
   width: 100%;
   margin: 3px 0;
   font-size: 0.8rem;
@@ -592,12 +588,6 @@ nav svg {
     gap: 0;
     font-size: 0.75rem;
     min-width: 64px;
-  }
-  .day-summary {
-    padding: 22px;
-  }
-  .sun-art {
-    width: 32%;
   }
   .page-head {
     margin-bottom: 18px;
@@ -765,12 +755,7 @@ nav svg {
   margin-top: 14px;
 }
 .auth {
-  background: radial-gradient(
-      ellipse at 15% 10%,
-      var(--raised),
-      transparent 55%
-    ),
-    var(--bg);
+  background: var(--bg);
   padding: 24px;
 }
 .auth-card {
@@ -797,30 +782,6 @@ nav svg {
 }
 .auth code {
   font-size: 0.8rem;
-}
-.auth-landscape {
-  height: 99px;
-  position: relative;
-  overflow: hidden;
-  background: var(--raised);
-  border-radius: 2px;
-  margin-bottom: 18px;
-}
-.auth-landscape .sun-art {
-  width: 100%;
-  z-index: 0;
-}
-.auth-landscape .sun-art i {
-  width: 47px;
-  height: 47px;
-  top: 10%;
-  right: 25%;
-}
-.auth-landscape .sun-art span {
-  bottom: -141px;
-}
-.auth-landscape .sun-art b {
-  bottom: -116px;
 }
 .settings-link[aria-current='page'] {
   background: var(--pale);

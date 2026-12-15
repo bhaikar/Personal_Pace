@@ -67,6 +67,7 @@ export function ResetPassword({ finish }: { finish: () => void }) {
     <main className="auth">
       <div className="auth-card">
         <Brand />
+        <small className="text-accent">pace@auth:~$ recover</small>
         {saved ? (
           <>
             <h1>Password updated</h1>
@@ -154,14 +155,8 @@ export function Auth() {
     <main className="auth">
       <div className="auth-card">
         <Brand />
+        <small className="text-accent">pace@auth:~$ login</small>
         <h1>{forgot ? 'Reset your password' : 'Your daily planner'}</h1>
-        <div className="auth-landscape" aria-hidden="true">
-          <div className="sun-art">
-            <i />
-            <b />
-            <span />
-          </div>
-        </div>
         {client ? (
           <form
             onSubmit={async (e) => {

@@ -170,10 +170,7 @@ h2 {
   height: 32px;
   font-size: 1.1rem;
 }
-.auth-landscape,
-.sun-art {
-  display: none;
-}
+
 .auth-card,
 dialog {
   border: 1px solid var(--border);
@@ -449,7 +446,7 @@ aside nav button[aria-current='page'],
     var(--surface) 0 5px,
     var(--border) 5px 6px
   );
-  border-left: 2px solid var(--accent-text);
+  border-left: 1px solid var(--accent-text);
 }
 @media (min-width: 1000px) {
   .split {
@@ -499,5 +496,126 @@ aside nav button[aria-current='page'],
   }
   .panel-caption {
     margin-top: -1.95em;
+  }
+}
+.settings .pills {
+  margin: 6px 0 0;
+}
+.settings .panel-caption {
+  margin-bottom: 0;
+}
+.tool-stack .task-row button {
+  background: transparent !important;
+}
+.tool-stack .master button[aria-pressed='true'],
+button[role='switch'][aria-checked='true'],
+.tool-stack button[role='switch'][aria-checked='true'],
+.tool-stack .menu button:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.tool-stack .master button[aria-pressed='true'] {
+  border-color: var(--accent-text);
+}
+[data-crt='on'] :is(.brand-mark, .readout strong, .clock-digits, .stat strong) {
+  position: relative;
+  text-shadow: 0 0 6px color-mix(in srgb, currentColor 28%, transparent);
+}
+[data-crt='on']
+  :is(.brand-mark, .readout strong, .clock-digits, .stat strong)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    transparent 0 3px,
+    color-mix(in srgb, var(--bg) 10%, transparent) 3px 4px
+  );
+}
+@media (min-width: 761px) {
+  .shell aside {
+    gap: 12px;
+  }
+  .shell nav {
+    gap: 2px;
+  }
+  .shell nav button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 760px) {
+  .shell nav button {
+    justify-content: center;
+  }
+}
+:root {
+  scroll-padding-block: 12px 115px;
+}
+.tool-stack button[aria-pressed='true']:not(.primary):not(.icon) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.phone-id {
+  display: none;
+}
+@media (max-width: 760px) {
+  .phone-id {
+    display: inline;
+  }
+  .desktop-id {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .selected-row .task-row {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .selected-row :is(.meta, .late, .priority) {
+    color: inherit;
+  }
+  .selected-row .check-target span {
+    border-color: currentColor;
+  }
+  .selected-row button:focus-visible {
+    outline-color: currentColor;
+    outline-offset: -3px;
+  }
+}
+button.sound-setting {
+  padding-inline: 10px;
+}
+.sound-setting[aria-checked='true'] span {
+  background: transparent;
+  color: inherit;
+}
+.tool-stack button:focus-visible {
+  outline-offset: 2px;
+}
+.menu button:focus-visible {
+  background: var(--accent) !important;
+  color: var(--on-accent);
+}
+.menu .prompt-input {
+  position: sticky;
+  top: 2px;
+  z-index: 1;
+}
+.bars i,
+.bars .current i {
+  background: var(--accent-text);
+}
+.dashboard .tool-stack .task-text,
+.dashboard .task-row .task-text {
+  background: transparent;
+}
+
+@media (max-width: 760px) {
+  aside nav .phone-id {
+    display: inline;
+  }
+  .page-head .tool-row {
+    gap: 4px;
   }
 }

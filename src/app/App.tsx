@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { Auth, Brand, ResetPassword, useIdentity } from '../features/Auth'
 import { Settings } from '../features/Settings'
-import { useTheme } from './theme'
+import { useTheme, useSharedAppearance } from './theme'
 import { DepositEffects } from '../features/goals/Deposits'
 import { Celebration } from '../features/goals/Celebration'
 import { Goals } from '../features/goals/Goals'
@@ -63,15 +63,21 @@ const tabs: Page[] = ['Home', 'Tasks', 'Goals', 'Notes', 'More']
 const pages = Object.keys(links) as Page[]
 function Workspace({
   owner,
-  theme,
-  setTheme,
+  ...appearance
 }: { owner: string } & ReturnType<typeof useTheme>) {
   const { data, save: write, status, error, live } = useStore(owner)
+  useSharedAppearance(data.user_settings[0]?.settings, appearance)
   const [page, setPage] = useState<Page>('Home'),
     [now, setNow] = useState(() => new Date())
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 30000)
-    return () => clearInterval(timer)
+    let timer: number
+    function tick() {
+      const next = new Date()
+      setNow(next)
+      timer = window.setTimeout(tick, 30000 - (next.getTime() % 30000))
+    }
+    tick()
+    return () => clearTimeout(timer)
   }, [])
   const goBack = useCallback(() => {
     if (page === 'Home') exitRoot()
@@ -203,7 +209,10 @@ function Workspace({
                         onClick={() => setPage(p)}
                       >
                         <span className="window-id" aria-hidden="true">
-                          {tabs.includes(p) ? tabs.indexOf(p) + 1 : index + 2}:
+                          <span className="phone-id">
+                            {tabs.indexOf(p) + 1}
+                          </span>
+                          <span className="desktop-id">{index + 1}</span>:
                         </span>
                         {p}
                       </button>
@@ -278,7 +287,7 @@ function Workspace({
               ) : page === 'Goals' ? (
                 <Goals />
               ) : page === 'Settings' ? (
-                <Settings theme={theme} onTheme={setTheme} />
+                <Settings appearance={appearance} />
               ) : page === 'Stats' ? (
                 <Stats now={now} />
               ) : (

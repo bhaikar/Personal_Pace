@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
+import { settingsRow, settingsSchema } from '../src/data/model'
+import { combine } from '../src/data/preferences'
 const css = readFileSync('src/tokens.css', 'utf8').replace(/['"\s]/g, '')
 function luminance(hex: string) {
   const [r, g, b] = hex
@@ -49,3 +51,23 @@ for (const theme of ['dark', 'light'])
       check('on-accent', 'accent')
     })
   }
+it('merges offline appearance patches independently and retains unrelated settings', () => {
+  const row = (day: number, settings: unknown) =>
+    settingsRow.parse({
+      user_id: '12dca135-021d-4e65-b117-32d02c45de5a',
+      updated_at: '2026-12-0' + day + 'T00:00:00Z',
+      settings,
+    })
+  const current = combine(
+    combine(undefined, row(1, { hour12: true, theme: 'dark' })),
+    row(3, { accent: 'blue' })
+  )
+  const result = combine(current, row(2, { accent: 'amber', theme: 'light' }))
+  expect(result.settings).toMatchObject({
+    hour12: true,
+    theme: 'light',
+    accent: 'blue',
+  })
+  expect(settingsSchema.safeParse({ theme: 'purple' }).success).toBe(false)
+  expect(settingsSchema.safeParse({ accent: 'red' }).success).toBe(false)
+})
