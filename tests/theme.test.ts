@@ -1,3 +1,4 @@
+import { dailyFocusTarget } from '../src/data/model'
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { settingsRow, settingsSchema } from '../src/data/model'
@@ -77,4 +78,13 @@ it('merges offline appearance patches independently and retains unrelated settin
   })
   expect(settingsSchema.safeParse({ theme: 'purple' }).success).toBe(false)
   expect(settingsSchema.safeParse({ accent: 'red' }).success).toBe(false)
+})
+
+it('defaults focus minutes only for absent values', () => {
+  expect(dailyFocusTarget({})).toBe(120)
+  for (const value of [null, 0, 90])
+    expect(
+      dailyFocusTarget(settingsSchema.parse({ dailyFocusTarget: value }))
+    ).toBe(value ?? 0)
+  expect(settingsSchema.safeParse({ dailyFocusTarget: -1 }).success).toBe(false)
 })

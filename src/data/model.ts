@@ -129,6 +129,7 @@ export const themes = ['system', 'dark', 'light'] as const
 export const accents = ['default', 'green', 'amber', 'cyan', 'blue'] as const
 export const settingsSchema = z
   .object({
+    dailyFocusTarget: z.int().nonnegative().nullable(),
     theme: z.enum(themes),
     accent: z.enum(accents),
     clocks: z.array(zone).refine((a) => new Set(a).size === a.length),
@@ -275,4 +276,10 @@ export const newTask = (user_id: string): Task => {
     updated_at: now,
     deleted_at: null,
   }
+}
+
+export function dailyFocusTarget(settings?: Preferences) {
+  return settings?.dailyFocusTarget === undefined
+    ? 120
+    : settings.dailyFocusTarget ?? 0
 }

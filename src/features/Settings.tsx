@@ -1,3 +1,4 @@
+import { dailyFocusTarget } from '../data/model'
 import { themes, accents } from '../data/model'
 import { preference } from '../data/preferences'
 import type { Appearance } from '../app/theme'
@@ -98,6 +99,34 @@ export function Settings({ appearance }: { appearance: Appearance }) {
           >
             CRT · this device [{appearance.crt ? 'on' : 'off'}]
           </Button>
+          <label>
+            Daily focus target (minutes)
+            <input
+              key={String(w.data.user_settings[0]?.settings.dailyFocusTarget)}
+              type="number"
+              min="0"
+              step="1"
+              defaultValue={
+                dailyFocusTarget(w.data.user_settings[0]?.settings) || ''
+              }
+              placeholder="No target"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+              }}
+              onBlur={(e) => {
+                const input = e.currentTarget
+                if (!input.reportValidity()) return
+                const value = input.value === '' ? null : input.valueAsNumber
+                if (
+                  (value ?? 0) !==
+                  dailyFocusTarget(w.data.user_settings[0]?.settings)
+                )
+                  void act(() =>
+                    w.save([preference(w.owner, { dailyFocusTarget: value })])
+                  )
+              }}
+            />
+          </label>
         </Panel>
         <section className="card">
           <h2>Sound and haptics</h2>

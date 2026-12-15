@@ -419,3 +419,86 @@ aside nav button svg {
     bottom: calc(96px + var(--bottom, env(safe-area-inset-bottom)));
   }
 }
+.home-grid,
+.home-stats {
+  display: grid;
+  gap: 12px;
+}
+.home-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-stats button.card {
+  display: block;
+  height: 124px;
+  padding: 14px;
+  text-align: left;
+}
+.home-stats .stat strong {
+  font-size: clamp(24px, 7.6vw, 34px);
+  white-space: nowrap;
+}
+.hero {
+  height: 176px;
+}
+.hero-count strong {
+  font-size: 64px;
+  line-height: 1.2;
+  font-weight: 300;
+}
+.next,
+.pomo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.next {
+  border-top: 1px solid currentColor;
+  padding-top: 8px;
+}
+.next button:first-child {
+  display: grid;
+  border: none;
+  padding: 0;
+  min-width: 0;
+  text-align: left;
+  justify-content: stretch;
+  gap: 0;
+}
+.next b {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.pomo {
+  min-height: 92px;
+}
+.pomo > div > div {
+  font-size: 36px;
+  line-height: 1.1;
+}
+.home-actions {
+  margin: 12px 0;
+}
+.dashboard {
+  gap: 12px;
+}
+.dashboard .widget-link {
+  min-height: 32px;
+}
+.home .page-head {
+  min-height: 32px;
+  margin-bottom: 16px;
+}
+@media (min-width: 1050px) {
+  .home-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home-stats {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .home-stats button.card {
+    height: 134px;
+  }
+}
