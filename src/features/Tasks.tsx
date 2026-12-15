@@ -1,3 +1,4 @@
+import { CircleCheckbox, Tile, ListRow, SegmentedControl } from '../app/ui'
 import { Input, Chip, Tabs, Panel, Button } from '../app/ui'
 import { useState } from 'react'
 import {
@@ -15,7 +16,7 @@ import {
 import { taskSchema, type Task, type Change } from '../data/model'
 import { useWorkspace } from '../app/workspace'
 import { Dialog } from '../app/Dialog'
-import { group, groups, localInput, timeLabel } from '../lib/tasks'
+import { group, localInput, timeLabel } from '../lib/tasks'
 export function TaskRow({ task }: { task: Task }) {
   const w = useWorkspace(),
     cat = w.data.categories.find(
@@ -417,102 +418,161 @@ export function Tasks({
           New task
         </button>
       </header>
-      <div className="filters">
-        <Input
-          id="task-search"
-          aria-label="Search tasks"
-          placeholder="Search tasks"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select
-          aria-label="Filter by category"
-          value={cat}
-          onChange={(e) => setCat(e.target.value)}
-        >
-          <option value="">All categories</option>
-          {w.data.categories
-            .filter((c) => !c.deleted_at)
-            .map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-        </select>
-        <select
-          aria-label="Filter by priority"
-          value={priority}
-          onChange={(e) => setPriority(e.target.value)}
-        >
-          <option value="">All priorities</option>
-          {['low', 'med', 'high'].map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-      </div>
-      <Tabs label="Task groups">
-        {['All', ...groups, 'Done'].map((name) => (
-          <button
-            key={name}
-            aria-pressed={name === filter}
-            onClick={() => setFilter(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </Tabs>
-      <div className="split tasks">
+      <div className="split">
         <div>
-          {[...groups, 'Done']
-            .filter((g) => filter === 'All' || filter === g)
-            .map((g) => {
-              const matches = rows
-                .filter((t) =>
-                  g === 'Done' ? t.status === 'done' : group(t) === g
-                )
-                .sort(
-                  (a, b) =>
-                    (a.due_at ?? '').localeCompare(b.due_at ?? '') ||
-                    a.title.localeCompare(b.title)
-                )
-              if (!matches.length) return null
-              return (
-                <details open className="card list-card" key={g}>
-                  <summary>
-                    {g} <small>{matches.length}</small>
-                  </summary>
-                  {matches.map((t) => (
-                    <div
-                      key={t.id}
-                      className={t === current ? 'selected-row' : undefined}
-                      onFocus={() => select(t.id)}
-                      onMouseEnter={() => select(t.id)}
-                    >
-                      <TaskRow task={t} />
-                    </div>
-                  ))}
-                </details>
-              )
-            })}
-          {!visible.length && (
-            <div className="empty">
-              <h3>No tasks here</h3>
-              <button onClick={() => w.add()}>Add a task</button>
-            </div>
-          )}
+          <Tabs label="Task groups">
+            {[
+              'Today',
+              'Upcoming',
+              'Someday',
+              'Done',
+              'All',
+              'Overdue',
+              'Snoozed',
+            ].map((name) => (
+              <button
+                key={name}
+                aria-pressed={name === filter}
+                onClick={() => setFilter(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </Tabs>
+          <div className="filters">
+            <Input
+              id="task-search"
+              aria-label="Search tasks"
+              placeholder="Search tasks"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <select
+              aria-label="Filter by category"
+              value={cat}
+              onChange={(e) => setCat(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {w.data.categories
+                .filter((c) => !c.deleted_at)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+            <select
+              aria-label="Filter by priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value)}
+            >
+              <option value="">All priorities</option>
+              {['low', 'med', 'high'].map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+          <div className="task-grid">
+            {visible.map((t) => (
+              <div className="task-cell" key={t.id}>
+                <Tile
+                  heading={t.title}
+                  left={
+                    t.due_at
+                      ? new Date(t.due_at).toLocaleDateString([], {
+                          month: 'short',
+                          day: 'numeric',
+                        })
+                      : group(t) ?? 'Done'
+                  }
+                  right={t.priority[0].toUpperCase()}
+                  aria-pressed={t === current}
+                  onClick={() => {
+                    select(t.id)
+                    if (!matchMedia('(min-width:1050px)').matches) w.edit(t)
+                  }}
+                />
+                <CircleCheckbox
+                  aria-label={'Toggle ' + t.title}
+                  checked={t.status === 'done'}
+                  onChange={() => w.finish(t)}
+                />
+              </div>
+            ))}
+          </div>
+          {!visible.length && <p className="empty">No tasks here</p>}
         </div>
         {current && (
-          <Panel caption="task details" className="task-detail">
-            <h2>{current.title}</h2>
-            <small>
-              {current.status} / {current.priority} priority
-            </small>
-            {current.due_at && (
-              <time>{new Date(current.due_at).toLocaleString()}</time>
-            )}
-            <p>{current.notes || 'No notes'}</p>
+          <section className="card task-detail">
+            <h2>Task detail</h2>
+            <Button
+              className="highlight"
+              aria-label={'Edit ' + current.title}
+              onClick={() => w.edit(current)}
+            >
+              <b>{current.title}</b>
+              <small>
+                due ·{' '}
+                {current.due_at
+                  ? new Date(current.due_at).toLocaleString()
+                  : 'not set'}
+              </small>
+            </Button>
+            {current.notes && <p>{current.notes}</p>}
+            {w.data.tasks
+              .filter((t) => !t.deleted_at && t.parent_id === current.id)
+              .map((t) => (
+                <label key={t.id} className="tool-row">
+                  <CircleCheckbox
+                    checked={t.status === 'done'}
+                    onChange={() => w.finish(t)}
+                  />
+                  {t.title}
+                </label>
+              ))}
+            <small>Priority</small>
+            <SegmentedControl
+              label="Priority"
+              options={['L', 'M', 'H'] as const}
+              value={
+                current.priority === 'low'
+                  ? 'L'
+                  : current.priority === 'med'
+                  ? 'M'
+                  : 'H'
+              }
+              onChange={(v) =>
+                void w
+                  .save([
+                    {
+                      table: 'tasks',
+                      row: {
+                        ...current,
+                        priority:
+                          v === 'L' ? 'low' : v === 'M' ? 'med' : 'high',
+                      },
+                    },
+                  ])
+                  .catch((e) => w.report(String(e)))
+              }
+            />
+            <ListRow label="Time block">
+              {current.planned_start && current.planned_end
+                ? timeLabel(current.planned_start) +
+                  ' – ' +
+                  timeLabel(current.planned_end)
+                : '—'}
+            </ListRow>
+            <ListRow label="Linked goal">
+              {w.data.goals.find(
+                (g) => !g.deleted_at && g.id === current.goal_id
+              )?.title ?? '—'}
+            </ListRow>
             <Button onClick={() => w.edit(current)}>Edit task</Button>
-          </Panel>
+            <Button primary onClick={() => w.finish(current)}>
+              {current.status === 'done' ? 'Reopen' : 'Mark done'}
+            </Button>
+          </section>
         )}
       </div>
     </>

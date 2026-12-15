@@ -502,3 +502,117 @@ aside nav button svg {
     height: 134px;
   }
 }
+.task-grid,
+.master {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-content: start;
+}
+.task-cell {
+  position: relative;
+  min-width: 0;
+}
+.task-cell .tile {
+  width: 100%;
+  height: 100%;
+}
+.task-cell strong {
+  padding-right: 24px;
+}
+.task-cell .circle {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+}
+input.circle,
+.tool-stack input.circle {
+  appearance: none;
+  background: none;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+input.circle:checked:before {
+  content: '✓';
+}
+.tile[aria-pressed='true'] + .circle {
+  color: var(--on-accent);
+}
+.task-detail,
+.master {
+  display: none;
+}
+.split > * {
+  min-width: 0;
+}
+.filters {
+  gap: 8px;
+  margin: 16px 0;
+}
+.filters .prompt-input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.filters select {
+  max-width: 160px;
+  flex: 1;
+}
+.task-detail .highlight {
+  display: grid;
+  text-align: left;
+  justify-content: stretch;
+  background: var(--raised);
+  border-color: var(--accent);
+  border-radius: var(--tile);
+  padding: 16px;
+}
+.tasks .page-head {
+  margin-bottom: 4px;
+}
+@media (min-width: 1050px) {
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+  }
+  .task-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    min-height: calc(100svh - 104px);
+    overflow-wrap: anywhere;
+    position: sticky;
+    top: 28px;
+  }
+  .task-detail .primary {
+    margin-top: auto;
+  }
+  .task-grid,
+  .master,
+  .shelf .goal-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+  .filters select {
+    width: 100%;
+  }
+  .filters select:last-child {
+    grid-column: 2;
+  }
+  .master button {
+    justify-content: start;
+  }
+}

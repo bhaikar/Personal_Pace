@@ -140,7 +140,7 @@ aside nav .phone-only {
   }
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1050px) {
   .panes > .inactive {
     display: none;
   }
@@ -187,11 +187,11 @@ aside nav .phone-only {
   color: var(--accent-text);
   cursor: pointer;
 }
-input[type='checkbox']::before {
+input[type='checkbox']:not(.circle)::before {
   content: '[ ]';
   white-space: pre;
 }
-input[type='checkbox']:checked::before {
+input[type='checkbox']:not(.circle):checked::before {
   content: '[x]';
 }
 .markdown {
