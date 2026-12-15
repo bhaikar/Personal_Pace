@@ -1,3 +1,7 @@
+import { Palette } from './Palette'
+import { Dialog } from './Dialog'
+import { Toast, Button } from './ui'
+import { TodayGoals } from '../features/goals/TodayGoals'
 import { useNativeBack, exitRoot } from './nativeBack'
 import { useCallback, useEffect, useState } from 'react'
 import {
@@ -82,6 +86,15 @@ function Workspace({
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [page])
+  const [palette, showPalette] = useState(false),
+    [coin, showCoin] = useState(false)
+  const [command, queueCommand] = useState<'note' | 'timer' | null>(null)
+  useEffect(() => {
+    if (command) {
+      document.getElementById('command-' + command)?.click()
+      queueCommand(null)
+    }
+  }, [command])
   const [editor, setEditor] = useState<Task | null>(null),
     [search, setSearch] = useState('')
   const [toast, setToast] = useState<{
@@ -91,7 +104,7 @@ function Workspace({
   const add = useCallback(
     (parent?: string) =>
       setEditor({ ...newTask(owner), parent_id: parent ?? null }),
-    [owner],
+    [owner]
   )
   const report = (message: string) => setToast({ message })
   async function save(changes: Change[], message?: string, undo?: Change[]) {
@@ -109,15 +122,30 @@ function Workspace({
           ]
         : completion(t)
     const filtered = changes.filter(
-      (c, i) => i === 0 || !data.tasks.some((row) => row.id === c.row.id),
+      (c, i) => i === 0 || !data.tasks.some((row) => row.id === c.row.id)
     )
     void save(
       filtered,
-      t.status === 'done' ? 'Task reopened' : 'Task completed',
+      t.status === 'done' ? 'Task reopened' : 'Task completed'
     ).catch((e) => report(String(e)))
   }
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (
+        !document.querySelector('dialog[open]') &&
+        !e.altKey &&
+        ((e.ctrlKey && e.key.toLowerCase() === 'k') ||
+          (e.key === ':' &&
+            !(
+              e.target instanceof HTMLElement &&
+              (e.target.matches('input,select,textarea') ||
+                e.target.isContentEditable)
+            )))
+      ) {
+        e.preventDefault()
+        showPalette(true)
+        return
+      }
       if (
         e.ctrlKey ||
         e.metaKey ||
@@ -136,7 +164,7 @@ function Workspace({
         e.preventDefault()
         setPage('Tasks')
         requestAnimationFrame(() =>
-          document.getElementById('task-search')?.focus(),
+          document.getElementById('task-search')?.focus()
         )
       }
     }
@@ -155,17 +183,17 @@ function Workspace({
               <nav aria-label="Workspace">
                 {pages
                   .filter((p) => p !== 'Settings')
-                  .map((p) => {
-                    const Icon = links[p]
+                  .map((p, index) => {
                     return (
                       <button
                         key={p}
+                        aria-label={p}
                         className={
                           p === 'More'
                             ? 'phone-only'
                             : tabs.includes(p)
-                              ? ''
-                              : 'desktop-only'
+                            ? ''
+                            : 'desktop-only'
                         }
                         aria-current={
                           p === page || (p === 'More' && !tabs.includes(page))
@@ -174,7 +202,9 @@ function Workspace({
                         }
                         onClick={() => setPage(p)}
                       >
-                        <Icon />
+                        <span className="window-id" aria-hidden="true">
+                          {tabs.includes(p) ? tabs.indexOf(p) + 1 : index + 2}:
+                        </span>
                         {p}
                       </button>
                     )
@@ -190,26 +220,23 @@ function Workspace({
                   <Settings2 size={19} />
                   <span>Settings</span>
                 </button>
-                <small
-                  className="sync"
-                  title={
-                    live
-                      ? 'Realtime connected'
-                      : 'Checking for changes on reconnect and every 30 seconds'
-                  }
-                >
-                  {status === 'Offline' ? (
-                    <CloudOff size={16} />
-                  ) : status === 'Syncing' ? (
-                    <RefreshCw size={16} />
-                  ) : (
-                    <CloudCheck size={16} />
-                  )}{' '}
-                  {status}
-                </small>
               </div>
             </aside>
             <main className="content">
+              <header className="prompt-line">
+                <span>
+                  <b>pace@{page.toLowerCase()}:~$</b>{' '}
+                  {page === 'Home' ? 'today' : 'ls'}
+                </span>
+                <Button
+                  aria-label="Commands"
+                  title="Commands (Ctrl+K)"
+                  onClick={() => showPalette(true)}
+                >
+                  : cmd
+                </Button>
+              </header>
+
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />
@@ -266,15 +293,67 @@ function Workspace({
                 close={() => setEditor(null)}
               />
             )}
+            <footer className="status-line">
+              <small
+                className="sync"
+                title={
+                  live
+                    ? 'Realtime connected'
+                    : 'Checking for changes on reconnect and every 30 seconds'
+                }
+              >
+                {status === 'Offline' ? (
+                  <CloudOff size={16} />
+                ) : status === 'Syncing' ? (
+                  <RefreshCw size={16} />
+                ) : (
+                  <CloudCheck size={16} />
+                )}{' '}
+                {status}
+              </small>
+              <span>{page}</span>
+              <time>
+                {now.toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  hour12: false,
+                })}
+              </time>
+            </footer>
+            {palette && (
+              <Palette
+                close={() => showPalette(false)}
+                actions={{
+                  'New task': () => add(),
+                  'New note': () => {
+                    setPage('Notes')
+                    queueCommand('note')
+                  },
+                  'Start timer': () => {
+                    setPage('Timers')
+                    queueCommand('timer')
+                  },
+                  'Drop a coin': () => showCoin(true),
+                  ...Object.fromEntries(
+                    pages.map((p) => [p, () => setPage(p)])
+                  ),
+                }}
+              />
+            )}
+            {coin && (
+              <Dialog title="Drop a coin" close={() => showCoin(false)}>
+                <TodayGoals />
+              </Dialog>
+            )}
             <Celebration data={data} />
             {toast && (
-              <div className="toast" role="status">
+              <Toast>
                 {toast.message}
                 {toast.undo && (
                   <button
                     onClick={() =>
                       void save(toast.undo!, 'Change undone').catch((e) =>
-                        report(String(e)),
+                        report(String(e))
                       )
                     }
                   >
@@ -284,7 +363,7 @@ function Workspace({
                 <button aria-label="Dismiss" onClick={() => setToast(null)}>
                   ×
                 </button>
-              </div>
+              </Toast>
             )}
           </div>
         </TimerProvider>

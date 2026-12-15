@@ -18,7 +18,7 @@ import { isNative } from '../platform'
 export function Readout({ run }: { run: Run }) {
   const { now } = useTimers()
   const seconds = (countingUp(run) ? Math.floor : Math.ceil)(
-    display(run, now) / 1000,
+    display(run, now) / 1000
   )
   return (
     <div className="tool-row">
@@ -129,7 +129,7 @@ function PermissionCard() {
         if (ask) refreshAlerts()
       })
       .catch(() =>
-        warn('Could not check permissions. Open system settings for Pace.'),
+        warn('Could not check permissions. Open system settings for Pace.')
       )
   useEffect(() => {
     check()
@@ -208,7 +208,7 @@ function Pomodoro() {
             if (!parsed.success) return report('Check your interval lengths.')
             void save(
               [preference(owner, { pomodoro: parsed.data })],
-              'Saved for the next Pomodoro',
+              'Saved for the next Pomodoro'
             )
           }}
         >
@@ -278,7 +278,7 @@ export function Timers() {
     if (preset)
       void save(
         [preference(owner, { presets: [...presets, result.data] })],
-        'Preset saved',
+        'Preset saved'
       )
     else put(start('countdown', result.data.name, result.data.seconds))
   }
@@ -317,7 +317,11 @@ export function Timers() {
             </label>
           </div>
           <div className="tool-row">
-            <button className="primary" onClick={() => create(false)}>
+            <button
+              className="primary"
+              id="command-timer"
+              onClick={() => create(false)}
+            >
               Start timer
             </button>
             <button onClick={() => create(true)}>Save preset</button>

@@ -193,3 +193,128 @@ summary {
     scroll-behavior: auto !important;
   }
 }
+.shell {
+  grid-template-columns: 185px minmax(0, 1fr);
+}
+aside {
+  padding: 22px 12px 60px;
+  background: var(--surface);
+}
+aside nav button,
+.settings-link {
+  font-size: 14px;
+  text-transform: lowercase;
+  justify-content: flex-start;
+  gap: 6px;
+}
+aside nav button svg {
+  display: none;
+}
+.window-id {
+  font-size: var(--caption);
+  color: var(--label);
+}
+[aria-current] .window-id {
+  color: inherit;
+}
+aside nav button[aria-current='page'],
+.settings-link[aria-current='page'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.content {
+  min-width: 0;
+  padding: 26px clamp(16px, 3vw, 42px) 84px;
+}
+.prompt-line,
+.status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--caption);
+  color: var(--label);
+  gap: 8px;
+}
+.prompt-line {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 22px;
+  padding-bottom: 8px;
+}
+.prompt-line b,
+.status-line time {
+  color: var(--accent-text);
+}
+.prompt-line button {
+  font-size: 14px;
+  color: var(--accent-text);
+}
+.status-line {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 6;
+  padding: 0 calc(14px + var(--right, 0px))
+    var(--bottom, env(safe-area-inset-bottom)) calc(14px + var(--left, 0px));
+  text-transform: lowercase;
+  line-height: 28px;
+}
+.status-line .sync {
+  display: flex;
+  align-items: center;
+  color: var(--accent-text);
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.toast {
+  bottom: 48px;
+  z-index: 8;
+}
+.menu {
+  margin-top: 12px;
+  gap: 4px;
+}
+@media (max-width: 760px) {
+  aside {
+    padding: 6px 14px;
+  }
+  aside nav,
+  .native aside nav {
+    bottom: calc(29px + var(--bottom, env(safe-area-inset-bottom)));
+    padding: 3px var(--right, 0px) 3px var(--left, 0px);
+  }
+  aside nav button,
+  .window-id {
+    font-size: clamp(11px, 3.2vw, 14px);
+  }
+  aside nav button {
+    gap: 0;
+    justify-content: center;
+    flex-direction: row;
+    white-space: nowrap;
+    padding: 0;
+    min-height: 48px;
+  }
+  .content {
+    padding: 10px 14px 125px;
+  }
+  .prompt-line {
+    margin-bottom: 14px;
+  }
+  .toast,
+  .native .toast {
+    bottom: calc(94px + var(--bottom, 0px));
+  }
+}
+@media (min-width: 761px) {
+  .side-bottom {
+    margin-top: auto;
+  }
+  .window-id {
+    min-width: 30px;
+  }
+  .window-id::before {
+    content: '├ ';
+  }
+}

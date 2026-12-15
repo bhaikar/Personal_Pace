@@ -209,8 +209,8 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
             (conflict
               ? 'Autosave paused'
               : saving || dirty
-                ? 'Saving…'
-                : 'Saved on this device')}
+              ? 'Saving…'
+              : 'Saved on this device')}
         </small>
         {error && <button onClick={() => warn('')}>Retry</button>}
       </div>
@@ -226,12 +226,12 @@ export function Notes() {
       (n) =>
         (!n.deleted_at ||
           localStorage.getItem('pace-draft-' + owner + '-' + n.id)) &&
-        (n.title + ' ' + n.content).toLowerCase().includes(query.toLowerCase()),
+        (n.title + ' ' + n.content).toLowerCase().includes(query.toLowerCase())
     )
     .sort(
       (a, b) =>
         Number(b.pinned) - Number(a.pinned) ||
-        Date.parse(b.updated_at) - Date.parse(a.updated_at),
+        Date.parse(b.updated_at) - Date.parse(a.updated_at)
     )
   async function add() {
     const row = {
@@ -251,6 +251,7 @@ export function Notes() {
         <h1>Notes</h1>
         <button
           className="primary"
+          id="command-note"
           onClick={() => void add().catch((e) => report(String(e)))}
         >
           <Plus size={18} />
@@ -309,7 +310,7 @@ export function Notes() {
                         },
                       ],
                       'Note deleted',
-                      [{ table: 'notes', row: n }],
+                      [{ table: 'notes', row: n }]
                     )
                   }
                 />
