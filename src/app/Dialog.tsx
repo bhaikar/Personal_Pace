@@ -2,10 +2,12 @@ import { Button } from './ui'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 export function Dialog({
+  sheet = false,
   title,
   close,
   children,
 }: {
+  sheet?: boolean
   title: string
   close: () => void
   children: ReactNode
@@ -19,6 +21,7 @@ export function Dialog({
   }, [])
   return (
     <dialog
+      className={sheet ? 'sheet' : undefined}
       ref={ref}
       aria-label={title}
       onCancel={(e) => {
@@ -30,6 +33,18 @@ export function Dialog({
       }}
     >
       <div className="dialog-body">
+        {sheet && (
+          <div
+            className="handle"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              e.currentTarget.dataset.y = String(e.clientY)
+            }}
+            onPointerUp={(e) => {
+              if (e.clientY - Number(e.currentTarget.dataset.y) > 44) close()
+            }}
+          />
+        )}
         <header className="section-head">
           <h2>{title}</h2>
           <Button className="icon" onClick={close} aria-label="Close">
@@ -40,4 +55,8 @@ export function Dialog({
       </div>
     </dialog>
   )
+}
+
+export function BottomSheet(props: Parameters<typeof Dialog>[0]) {
+  return <Dialog {...props} sheet />
 }

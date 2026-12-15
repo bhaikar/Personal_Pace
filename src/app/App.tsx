@@ -1,6 +1,6 @@
 import { Palette } from './Palette'
-import { Dialog } from './Dialog'
-import { Toast, Button } from './ui'
+import { Dialog, BottomSheet } from './Dialog'
+import { Toast, Button, Icon } from './ui'
 import { TodayGoals } from '../features/goals/TodayGoals'
 import { useNativeBack, exitRoot } from './nativeBack'
 import { useCallback, useEffect, useState } from 'react'
@@ -85,13 +85,14 @@ function Workspace({
       !tabs.includes(page) &&
       window.matchMedia('(max-width:760px)').matches
     )
-      setPage('More')
+      setSheet(true)
     else setPage('Home')
   }, [page])
   useNativeBack(goBack)
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [page])
+  const [sheet, setSheet] = useState(false)
   const [palette, showPalette] = useState(false),
     [coin, showCoin] = useState(false)
   const [command, queueCommand] = useState<'note' | 'timer' | null>(null)
@@ -185,67 +186,72 @@ function Workspace({
         <TimerProvider>
           <div className="shell">
             <aside>
-              <Brand />
+              <b>~/pace</b>
               <nav aria-label="Workspace">
-                {pages
-                  .filter((p) => p !== 'Settings')
-                  .map((p, index) => {
-                    return (
-                      <button
-                        key={p}
-                        aria-label={p}
-                        className={
-                          p === 'More'
-                            ? 'phone-only'
-                            : tabs.includes(p)
-                            ? ''
-                            : 'desktop-only'
-                        }
-                        aria-current={
-                          p === page || (p === 'More' && !tabs.includes(page))
-                            ? 'page'
-                            : undefined
-                        }
-                        onClick={() => setPage(p)}
-                      >
-                        <span className="window-id" aria-hidden="true">
-                          <span className="phone-id">
-                            {tabs.indexOf(p) + 1}
-                          </span>
-                          <span className="desktop-id">{index + 1}</span>:
-                        </span>
-                        {p}
-                      </button>
-                    )
-                  })}
+                {(
+                  [
+                    'Home',
+                    'Tasks',
+                    'Goals',
+                    'Notes',
+                    'More',
+                    'Timers',
+                    'Study',
+                    'Settings',
+                  ] as Page[]
+                ).map((p) => (
+                  <button
+                    key={p}
+                    aria-label={p}
+                    className={
+                      p === 'More'
+                        ? 'phone-only'
+                        : tabs.includes(p)
+                        ? ''
+                        : 'desktop-only'
+                    }
+                    aria-current={
+                      page === p || (p === 'More' && !tabs.includes(page))
+                        ? 'page'
+                        : undefined
+                    }
+                    onClick={() => (p === 'More' ? setSheet(true) : setPage(p))}
+                  >
+                    <Icon glyph={links[p]} />
+                    <span>{p}</span>
+                  </button>
+                ))}
               </nav>
-              <div className="side-bottom">
-                <button
-                  className="settings-link"
-                  aria-label="Settings"
-                  aria-current={page === 'Settings' ? 'page' : undefined}
-                  onClick={() => setPage('Settings')}
-                >
-                  <Settings2 size={19} />
-                  <span>Settings</span>
-                </button>
-              </div>
             </aside>
-            <main className="content">
-              <header className="prompt-line">
-                <span>
-                  <b>pace@{page.toLowerCase()}:~$</b>{' '}
-                  {page === 'Home' ? 'today' : 'ls'}
-                </span>
-                <Button
-                  aria-label="Commands"
-                  title="Commands (Ctrl+K)"
-                  onClick={() => showPalette(true)}
-                >
-                  : cmd
-                </Button>
-              </header>
-
+            {sheet && (
+              <BottomSheet title="More" close={() => setSheet(false)}>
+                <div className="sheet-grid">
+                  {pages
+                    .filter((p) => !tabs.includes(p))
+                    .map((p) => (
+                      <Button
+                        key={p}
+                        onClick={() => {
+                          setSheet(false)
+                          setPage(p)
+                        }}
+                      >
+                        <Icon glyph={links[p]} />
+                        {p}
+                      </Button>
+                    ))}
+                </div>
+              </BottomSheet>
+            )}
+            <main className={'content ' + page.toLowerCase()}>
+              <Button
+                className="command"
+                aria-label="Commands"
+                onClick={() => showPalette(true)}
+              >
+                :_
+              </Button>
+              <div className="path">~/pace/{page.toLowerCase()}</div>
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />
@@ -294,6 +300,33 @@ function Workspace({
                 <Tasks search={search} setSearch={setSearch} />
               )}
               <Focus visible={page === 'Today'} />
+              <footer className="status-line">
+                <small
+                  className="sync"
+                  title={
+                    live
+                      ? 'Realtime connected'
+                      : 'Checking for changes on reconnect and every 30 seconds'
+                  }
+                >
+                  {status === 'Offline' ? (
+                    <CloudOff size={16} />
+                  ) : status === 'Syncing' ? (
+                    <RefreshCw size={16} />
+                  ) : (
+                    <CloudCheck size={16} />
+                  )}{' '}
+                  {status}
+                </small>
+                <span>{page}</span>
+                <time>
+                  {now.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                  })}
+                </time>
+              </footer>
             </main>
             {editor && (
               <TaskEditor
@@ -302,33 +335,7 @@ function Workspace({
                 close={() => setEditor(null)}
               />
             )}
-            <footer className="status-line">
-              <small
-                className="sync"
-                title={
-                  live
-                    ? 'Realtime connected'
-                    : 'Checking for changes on reconnect and every 30 seconds'
-                }
-              >
-                {status === 'Offline' ? (
-                  <CloudOff size={16} />
-                ) : status === 'Syncing' ? (
-                  <RefreshCw size={16} />
-                ) : (
-                  <CloudCheck size={16} />
-                )}{' '}
-                {status}
-              </small>
-              <span>{page}</span>
-              <time>
-                {now.toLocaleTimeString([], {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: false,
-                })}
-              </time>
-            </footer>
+
             {palette && (
               <Palette
                 close={() => showPalette(false)}
@@ -344,7 +351,10 @@ function Workspace({
                   },
                   'Drop a coin': () => showCoin(true),
                   ...Object.fromEntries(
-                    pages.map((p) => [p, () => setPage(p)])
+                    pages.map((p) => [
+                      p,
+                      () => (p === 'More' ? setSheet(true) : setPage(p)),
+                    ])
                   ),
                 }}
               />
