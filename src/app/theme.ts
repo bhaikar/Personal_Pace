@@ -13,7 +13,9 @@ function cached<T extends string>(key: string, values: readonly T[]) {
 }
 export function useTheme() {
   const [theme, setTheme] = useState(() => cached('pace-theme', themes))
-  const [accent, setAccent] = useState(() => cached('pace-accent', accents))
+  const [accent, setAccent] = useState(() =>
+    cached('pace-accent', ['default', ...accents] as const)
+  )
   const [font, setFont] = useState(() =>
     cached('pace-font', ['jetbrains', 'system'] as const)
   )

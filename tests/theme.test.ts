@@ -11,46 +11,53 @@ function luminance(hex: string) {
     .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05
 }
-for (const theme of ['dark', 'light'])
-  for (const accent of ['green', 'amber', 'cyan', 'blue']) {
-    it(theme + ' ' + accent + ' maps semantic text to AA colors', () => {
-      const vars = new Map<string, string>()
-      for (const [, selector, body] of css.matchAll(
-        /:root((?:\[.*?\])*)\{([^}]+)\}/g
-      )) {
-        if (
-          selector
-            .replace('[data-theme=' + theme + ']', '')
-            .replace('[data-accent=' + accent + ']', '')
-        )
-          continue
-        for (const [, name, value] of body.matchAll(/--([\w-]+):([^;]+);/g))
-          vars.set(name, value)
-      }
-      function color(name: string): number {
-        const v = vars.get(name)!
-        return v.startsWith('var') ? color(v.slice(6, -1)) : luminance(v)
-      }
-      function check(a: string, b: string) {
-        const ratio = color(a) / color(b)
-        expect(
-          Math.max(ratio, 1 / ratio),
-          a + ' on ' + b
-        ).toBeGreaterThanOrEqual(4.5)
-      }
-      for (const surface of ['bg', 'surface', 'raised'])
-        for (const fg of [
-          'text',
-          'label',
-          'accent-text',
-          'warn',
-          'danger',
-          'info',
-        ])
-          check(fg, surface)
-      check('on-accent', 'accent')
-    })
-  }
+for (const preset of ['slate', 'terminal'])
+  for (const theme of ['dark', 'light'])
+    for (const accent of ['default', 'green', 'amber', 'cyan', 'blue']) {
+      it(
+        preset + theme + ' ' + accent + ' maps semantic text to AA colors',
+        () => {
+          const vars = new Map<string, string>()
+          for (const [, selector, body] of css.matchAll(
+            /:root((?:\[.*?\])*)\{([^}]+)\}/g
+          )) {
+            if (
+              selector
+                .replace('[data-preset=' + preset + ']', '')
+                .replace('[data-theme=' + theme + ']', '')
+                .replace('[data-accent=' + accent + ']', '')
+            )
+              continue
+            for (const [, name, value] of body.matchAll(/--([\w-]+):([^;]+);/g))
+              vars.set(name, value)
+          }
+          function color(name: string): number {
+            const v = vars.get(name)!
+            return v.startsWith('var') ? color(v.slice(6, -1)) : luminance(v)
+          }
+          function check(a: string, b: string) {
+            const ratio = color(a) / color(b)
+            expect(
+              Math.max(ratio, 1 / ratio),
+              a + ' on ' + b
+            ).toBeGreaterThanOrEqual(4.5)
+          }
+          for (const surface of ['bg', 'surface', 'inset', 'raised'])
+            for (const fg of [
+              'text',
+              'label',
+              'good',
+              'accent-text',
+              'warn',
+              'danger',
+              'info',
+            ])
+              check(fg, surface)
+          check('on-accent', 'accent')
+          check('white', 'black')
+        }
+      )
+    }
 it('merges offline appearance patches independently and retains unrelated settings', () => {
   const row = (day: number, settings: unknown) =>
     settingsRow.parse({

@@ -126,7 +126,7 @@ const zone = z.string().refine((timeZone) => {
   }
 })
 export const themes = ['system', 'dark', 'light'] as const
-export const accents = ['green', 'amber', 'cyan', 'blue'] as const
+export const accents = ['default', 'green', 'amber', 'cyan', 'blue'] as const
 export const settingsSchema = z
   .object({
     theme: z.enum(themes),
