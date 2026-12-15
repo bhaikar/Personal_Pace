@@ -1,24 +1,53 @@
-import { Input } from '../app/ui'
+import { Input, Button } from '../app/ui'
 import { useEffect, useState } from 'react'
 import { useWorkspace } from '../app/workspace'
 import { preference } from '../data/preferences'
-import { difference, reorder } from '../lib/clocks'
+import { difference, reorder, localClock, clockDate } from '../lib/clocks'
 import { Move } from './ToolControls'
 
 const zones = Array.from(
   new Set(['UTC', ...Intl.supportedValuesOf('timeZone'), 'Asia/Kolkata'])
 )
+function useClock() {
+  const [at, tick] = useState(() => new Date())
+  useEffect(() => {
+    const update = () => tick(new Date())
+    const id = window.setInterval(update, 1000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [])
+  return at
+}
+export function LocalClock({ open }: { open: () => void }) {
+  const { data } = useWorkspace()
+  const at = useClock()
+  const { time, seconds, period } = localClock(
+    at,
+    data.user_settings[0]?.settings.hour12 ?? false
+  )
+  return (
+    <Button className="card" onClick={open} title="Clocks">
+      <span className="clock-face">
+        {time}
+        <small>
+          :{seconds}
+          {period && ' ' + period}
+        </small>
+      </span>
+      <small>{clockDate(at)}</small>
+    </Button>
+  )
+}
 export function Clocks({ compact = false }: { compact?: boolean }) {
   const { owner, data, save } = useWorkspace()
   const prefs = data.user_settings[0]?.settings
   const clocks = prefs?.clocks ?? [],
     hour12 = prefs?.hour12 ?? false
-  const [query, set] = useState(''),
-    [at, tick] = useState(() => new Date())
-  useEffect(() => {
-    const id = setInterval(() => tick(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [])
+  const [query, set] = useState('')
+  const at = useClock()
   const matches = zones
     .filter(
       (z) =>
@@ -39,13 +68,7 @@ export function Clocks({ compact = false }: { compact?: boolean }) {
       minute: '2-digit',
       second: timeZone ? undefined : '2-digit',
     })
-  const date = (timeZone?: string) =>
-    at.toLocaleDateString([], {
-      timeZone,
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-    })
+  const date = (zone?: string) => clockDate(at, zone)
   return (
     <div className="tool-stack">
       {!compact && (
@@ -58,10 +81,15 @@ export function Clocks({ compact = false }: { compact?: boolean }) {
           </button>
         </header>
       )}
-      <section className={compact ? '' : 'card'}>
-        <small>Local · {date()}</small>
-        <div className="clock-digits">{time()}</div>
-      </section>
+      {!compact && (
+        <section className="card">
+          <small>Local · {date()}</small>
+          <div className="clock-digits">{time()}</div>
+        </section>
+      )}
+      {compact && !clocks.length && (
+        <small>Pin a world clock to see it here.</small>
+      )}
       {clocks.map((zone, i) => (
         <div className="tool-row tool-item" key={zone}>
           <div className="grow">

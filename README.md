@@ -16,7 +16,7 @@ Use **:_**, `:` outside a field or Ctrl+K to jump to any screen or run a quick a
 
 ## Everyday Tools
 
-Pace opens on **Home**. Use the sliders to show, hide and reorder widgets. Tap a widget heading to open the full tool. The phone tabs are Home, Tasks, Goals, Notes and More. More opens Today, Checklists, Timers, Study, Clocks, Weather, Stats and Settings. Desktop has direct sidebar links. Use **Add** on Home, **New task** on Tasks or N on desktop.
+Pace opens on **Home**. The [Home header](docs/home-strip/README.md) always shows local time and weather. Tap either card to open its tool. Set a city in Weather to see forecasts. Cached readings show their age offline or after 15 minutes. Use the sliders to show, hide and reorder the lower widgets. Clocks in this list controls only pinned world clocks. Tap a widget heading to open the full tool. The phone tabs are Home, Tasks, Goals, Notes and More. More opens Today, Checklists, Timers, Study, Clocks, Weather, Stats and Settings. Desktop has direct sidebar links. Use **Add** on Home, **New task** on Tasks or N on desktop.
 
 ### Data and setup
 

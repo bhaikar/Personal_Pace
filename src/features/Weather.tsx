@@ -1,5 +1,18 @@
-import { Panel } from '../app/ui'
-import { useRef, useState } from 'react'
+import { online } from '../data/mobile'
+import {
+  Sun,
+  Moon,
+  Cloud,
+  CloudSun,
+  CloudFog,
+  CloudDrizzle,
+  CloudRain,
+  CloudSnow,
+  CloudLightning,
+  type LucideIcon,
+} from 'lucide-react'
+import { Panel, Button } from '../app/ui'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import { Geolocation } from '@capacitor/geolocation'
@@ -32,7 +45,95 @@ async function get(url: string) {
   const data: unknown = await response.json()
   return data
 }
-function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
+export function HomeWeather({
+  place,
+  open,
+}: {
+  place?: Place | null
+  open: () => void
+}) {
+  return place ? (
+    <ForecastCard key={JSON.stringify(place)} place={place} open={open} />
+  ) : (
+    <Button className="card city-prompt" onClick={open}>
+      <CloudSun aria-hidden />
+      Set a city
+    </Button>
+  )
+}
+const icons: Record<string, LucideIcon> = {
+  '☀️': Sun,
+  '🌙': Moon,
+  '☁️': Cloud,
+  '⛅': CloudSun,
+  '🌫️': CloudFog,
+  '🌦️': CloudDrizzle,
+  '🌧️': CloudRain,
+  '🌨️': CloudSnow,
+  '⛈️': CloudLightning,
+}
+function WeatherSummary({
+  entry,
+  place,
+  open,
+  fahrenheit,
+  unavailable,
+}: {
+  entry?: z.infer<typeof cache>
+  place: Place
+  open: () => void
+  fahrenheit: boolean
+  unavailable: boolean
+}) {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const update = () => setNow(Date.now())
+    const id = window.setInterval(update, 10000)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+  if (!entry)
+    return (
+      <Button className="card" onClick={open}>
+        {unavailable || !online() ? 'Unavailable' : 'Updating…'}
+        <small>Weather</small>
+      </Button>
+    )
+  const { current, daily } = entry.forecast
+  const [symbol, ...words] = condition(
+    current.weather_code,
+    !!current.is_day
+  ).split(' ')
+  const Glyph = icons[symbol] ?? Cloud
+  const age = Math.max(0, now - entry.at)
+  const degrees = (n: number | null) => temp(n, fahrenheit).replace(/[CF]$/, '')
+  return (
+    <Button
+      className="card"
+      title={place.name + ' · Open-Meteo'}
+      onClick={open}
+    >
+      <span className="forecast-line">
+        <Glyph aria-hidden />
+        {temp(current.temperature_2m, fahrenheit)}
+        <span className="condition">{words.join(' ')}</span>
+      </span>
+      <small className="range">
+        H {degrees(daily.temperature_2m_max[0])} · L{' '}
+        {degrees(daily.temperature_2m_min[0])}
+      </small>
+      {(age > ttl || !online()) && (
+        <small className="age">updated {Math.floor(age / 60000)} min ago</small>
+      )}
+    </Button>
+  )
+}
+function ForecastCard({ place, open }: { place: Place; open?: () => void }) {
   const { owner, data, save } = useWorkspace()
   const key =
     'pace-weather-' + owner + '-' + place.latitude + ',' + place.longitude
@@ -63,6 +164,16 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
       return entry
     },
   })
+  if (open)
+    return (
+      <WeatherSummary
+        entry={query.data}
+        place={place}
+        open={open}
+        fahrenheit={fahrenheit}
+        unavailable={query.isError || query.isPaused}
+      />
+    )
   const f = query.data?.forecast
   const values = f ? parseForecast(f) : null
   const temperature = (n: number | null) => temp(n, fahrenheit)
@@ -103,11 +214,9 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
         >
           {fahrenheit ? '°C' : '°F'}
         </button>
-        {!compact && (
-          <button disabled={query.isFetching} onClick={refresh}>
-            Refresh
-          </button>
-        )}
+        <button disabled={query.isFetching} onClick={refresh}>
+          Refresh
+        </button>
       </div>
       {query.isFetching && <small>Updating forecast…</small>}
       {(query.isError || query.isPaused) && (
@@ -137,33 +246,30 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
             Last updated {new Date(query.data!.at).toLocaleString()} · Forecast
             times in {f.timezone}
           </small>
-          {!compact && (
-            <>
-              <h2>Next 24 hours</h2>
-              <div className="hourly">
-                {values.hours.map((h) => (
-                  <div key={h.at}>
-                    <small>{time(h.at)}</small>
-                    <h3>{temperature(h.temp)}</h3>
-                    <p>{condition(h.code)}</p>
-                    <small>Rain {h.rain ?? '—'}%</small>
-                  </div>
-                ))}
+
+          <h2>Next 24 hours</h2>
+          <div className="hourly">
+            {values.hours.map((h) => (
+              <div key={h.at}>
+                <small>{time(h.at)}</small>
+                <h3>{temperature(h.temp)}</h3>
+                <p>{condition(h.code)}</p>
+                <small>Rain {h.rain ?? '—'}%</small>
               </div>
-              <h2>7-day forecast</h2>
-              {values.days.map((d) => (
-                <div key={d.at} className="weather-row tool-item">
-                  <strong className="grow">{time(d.at, true)}</strong>
-                  <span>
-                    {condition(d.code)} · {d.rain ?? '—'}%
-                  </span>
-                  <span>
-                    {temperature(d.low)} / {temperature(d.high)}
-                  </span>
-                </div>
-              ))}
-            </>
-          )}
+            ))}
+          </div>
+          <h2>7-day forecast</h2>
+          {values.days.map((d) => (
+            <div key={d.at} className="weather-row tool-item">
+              <strong className="grow">{time(d.at, true)}</strong>
+              <span>
+                {condition(d.code)} · {d.rain ?? '—'}%
+              </span>
+              <span>
+                {temperature(d.low)} / {temperature(d.high)}
+              </span>
+            </div>
+          ))}
         </>
       )}
       <small>
@@ -180,7 +286,7 @@ function ForecastCard({ place, compact }: { place: Place; compact: boolean }) {
     </div>
   )
 }
-export function Weather({ compact = false }: { compact?: boolean }) {
+export function Weather() {
   const { owner, data, save } = useWorkspace(),
     place = data.user_settings[0]?.settings.location
   const [name, set] = useState(''),
@@ -244,22 +350,12 @@ export function Weather({ compact = false }: { compact?: boolean }) {
       working(false)
     }
   }
-  if (compact)
-    return place ? (
-      <ForecastCard key={JSON.stringify(place)} place={place} compact />
-    ) : (
-      <p>Choose a city in Weather to see a forecast.</p>
-    )
   return (
     <div className="tool-stack">
       <h1>Weather</h1>
       {place && (
         <section className="card">
-          <ForecastCard
-            key={JSON.stringify(place)}
-            place={place}
-            compact={false}
-          />
+          <ForecastCard key={JSON.stringify(place)} place={place} />
         </section>
       )}
       <Panel className="tool-stack">

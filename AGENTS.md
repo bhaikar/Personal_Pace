@@ -6,6 +6,8 @@ Last updated 2026-12-16. Read this file before continuing. Use README.md for Sup
 
 Slate is the default preset following the Terminal checkpoint `b87d7aa`. See [Appearance](README.md#appearance) and [the Slate gallery](docs/slate/README.md). No migration, RPC or replay changes.
 
+Home keeps local time and weather in the header. Only pinned zones appear in the lower Clocks widget. Keep the legacy Weather entry when serializing the full layout so existing backups and clients validate. See [Home comparison](docs/home-strip/README.md).
+
 ### Slate and Terminal UI rules
 
 - Use the Tailwind v4 inline theme in src/tokens.css. Reference bg-surface, bg-inset, border-line, text-muted, text-accent and rounded-card. Keep colors in tokens. Use --accent paired with opaque --on-accent for selected tiles and the hero, --accent-text for small accent text, and --coin and --coin-edge for jar art. Keep the light and dark AA checks passing on background, surface, raised and inset for both presets and every override.

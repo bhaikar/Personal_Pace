@@ -15,13 +15,13 @@ export function wallTime(at: Date, timeZone: string) {
     get('month') - 1,
     get('day'),
     get('hour'),
-    get('minute'),
+    get('minute')
   )
 }
 export function difference(
   at: Date,
   zone: string,
-  local = Intl.DateTimeFormat().resolvedOptions().timeZone,
+  local = Intl.DateTimeFormat().resolvedOptions().timeZone
 ) {
   const m = (wallTime(at, zone) - wallTime(at, local)) / 60000
   return m === 0
@@ -35,4 +35,27 @@ export function reorder<T>(values: T[], index: number, to: number) {
   const copy = [...values]
   copy.splice(to, 0, ...copy.splice(index, 1))
   return copy
+}
+
+export function localClock(at: Date, hour12: boolean, locale?: string) {
+  const parts = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12,
+  }).formatToParts(at)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ''
+  return {
+    time: part('hour') + ':' + part('minute'),
+    seconds: part('second'),
+    period: part('dayPeriod'),
+  }
+}
+export function clockDate(at: Date, timeZone?: string) {
+  return at.toLocaleDateString([], {
+    timeZone,
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
 }

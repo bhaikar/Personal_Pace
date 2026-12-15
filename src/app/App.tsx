@@ -252,7 +252,9 @@ function Workspace({
               >
                 :_
               </Button>
-              <div className="path">~/pace/{page.toLowerCase()}</div>
+              {page !== 'Home' && (
+                <div className="path">~/pace/{page.toLowerCase()}</div>
+              )}
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />

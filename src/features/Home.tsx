@@ -11,7 +11,6 @@ import {
   SlidersHorizontal,
   Plus,
   BookOpen,
-  CloudSun,
   Timer,
   Clock,
   ClipboardList,
@@ -27,17 +26,16 @@ import { reorder } from '../lib/clocks'
 import { dayKey, inPlanner } from '../lib/tasks'
 import { TaskRow } from './Tasks'
 import { TodayGoals } from './goals/TodayGoals'
-import { Clocks } from './Clocks'
+import { Clocks, LocalClock } from './Clocks'
 import { Readout } from './Focus'
 import { MiniList } from './Checklists'
 import { StudySummary } from './Study'
-import { Weather } from './Weather'
+import { HomeWeather } from './Weather'
 import { Move } from './ToolControls'
 type Widget = (typeof widgets)[number]
 const icons = {
   Today: CalendarDays,
   Goals: Target,
-  Weather: CloudSun,
   Clocks: Clock,
   Timers: Timer,
   Study: BookOpen,
@@ -81,8 +79,6 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
     }
     case 'Goals':
       return <TodayGoals />
-    case 'Weather':
-      return <Weather compact />
     case 'Clocks':
       return <Clocks compact />
     case 'Timers':
@@ -130,11 +126,19 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
       inPlanner(t, now) &&
       t.top_priority_date === dayKey(now)
   )
-  const layout =
+  const storedLayout =
     data.user_settings[0]?.settings.layout ??
     widgets.map((name) => ({ name, show: true }))
+  // Keep the legacy Weather slot intact for older clients and backup validation.
+  const layout = storedLayout.filter(
+    (w): w is typeof w & { name: Exclude<Widget, 'Weather'> } =>
+      w.name !== 'Weather'
+  )
   function change(items: typeof layout) {
-    void save([preference(owner, { layout: items })])
+    const next: typeof storedLayout = [...items]
+    const index = storedLayout.findIndex((w) => w.name === 'Weather')
+    next.splice(index, 0, storedLayout[index])
+    void save([preference(owner, { layout: next })])
   }
   const { runs, put, now: clock } = useTimers()
   const prefs = data.user_settings[0]?.settings
@@ -190,8 +194,15 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
   const shown = (name: Widget) => layout.some((w) => w.show && w.name === name)
   return (
     <>
-      <header className="page-head">
-        <h1>Today</h1>
+      <header className="home-header">
+        <div>
+          <div className="path">~/pace/home</div>
+          <h1>Today</h1>
+        </div>
+        <div className="home-strip">
+          <LocalClock open={() => go('Clocks')} />
+          <HomeWeather place={prefs?.location} open={() => go('Weather')} />
+        </div>
       </header>
       <div className="home-grid">
         {shown('Today') && (

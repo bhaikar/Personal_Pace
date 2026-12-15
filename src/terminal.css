@@ -900,3 +900,111 @@ input[type='checkbox'] {
     flex-shrink: 0;
   }
 }
+.home-header {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.home-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.home-strip .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 76px;
+  padding: 2px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+.home-strip .clock-face {
+  font-size: clamp(21px, 21cqw, 34px);
+  font-weight: 300;
+  line-height: 1.15;
+}
+.clock-face small {
+  font-weight: 400;
+  font-size: clamp(11px, 9cqw, 16px);
+}
+.home-strip .forecast-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(17px, 16cqw, 24px);
+  font-weight: 300;
+  line-height: 1.15;
+}
+.forecast-line svg,
+.city-prompt svg {
+  color: var(--accent-text);
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+.home-strip .condition {
+  font-size: clamp(11px, 8.3cqw, 12px);
+  font-weight: 400;
+}
+.home-strip .range,
+.home-strip .age {
+  font-size: clamp(10px, 8cqw, 12px);
+  line-height: 1.2;
+}
+.home-strip .age {
+  font-size: clamp(9px, 7.5cqw, 12px);
+}
+.home-strip .city-prompt {
+  align-items: center;
+  gap: 4px;
+}
+@media (min-width: 1050px) {
+  .home-header {
+    grid-template-columns: 1fr 516px;
+    align-items: center;
+    padding-right: 60px;
+  }
+  .home-strip .card {
+    padding-inline: 16px;
+  }
+  .home .command {
+    top: 44px;
+  }
+}
+@media (max-width: 360px) {
+  .home-strip .card {
+    padding-inline: 8px;
+  }
+  .forecast-line svg {
+    width: 17px;
+  }
+  .home-strip .forecast-line {
+    gap: 4px;
+  }
+  .home-strip .clock-face small {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 1049px) {
+  .home-strip .forecast-line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    row-gap: 0;
+  }
+  .home-strip .condition {
+    grid-column: 1/-1;
+  }
+  .home-strip .card {
+    gap: 1px;
+  }
+  .home-strip .age {
+    line-height: 1.1;
+  }
+}
