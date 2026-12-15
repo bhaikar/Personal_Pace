@@ -1,3 +1,4 @@
+import { timerSound, refreshAlerts } from '../app/alerts'
 import { useState } from 'react'
 import { Download, LogOut, Palette, Plus, Trash2, Upload } from 'lucide-react'
 import { z } from 'zod'
@@ -17,6 +18,7 @@ export function Settings({
   onTheme: (value: string) => void
 }) {
   const [vibrate, setVibrate] = useState(() => isNative() && hapticsEnabled())
+  const [ring, setRing] = useState(timerSound)
   const [sound, setSound] = useState(soundEnabled)
   const w = useWorkspace(),
     [name, setName] = useState(''),
@@ -60,6 +62,18 @@ export function Settings({
       <div className="stack settings">
         <section className="card">
           <h2>Appearance and sound</h2>
+          <button
+            role="switch"
+            className="sound-setting"
+            aria-checked={ring}
+            onClick={() => {
+              localStorage.setItem('pace-timer-sound', ring ? 'off' : 'on')
+              setRing(!ring)
+              refreshAlerts()
+            }}
+          >
+            Timer sound <span>{ring ? 'On' : 'Off'}</span>
+          </button>
           <label>
             Color mode
             <select value={theme} onChange={(e) => onTheme(e.target.value)}>
@@ -85,15 +99,16 @@ export function Settings({
             <button
               type="button"
               role="switch"
-              aria-label="Coin haptics"
+              aria-label="Coin and timer haptics"
               aria-checked={vibrate}
               className="sound-setting"
               onClick={() => {
                 localStorage.setItem(hapticKey, vibrate ? 'off' : 'on')
                 setVibrate(!vibrate)
+                refreshAlerts()
               }}
             >
-              Coin haptics <span>{vibrate ? 'On' : 'Off'}</span>
+              Coin and timer haptics <span>{vibrate ? 'On' : 'Off'}</span>
             </button>
           )}
         </section>

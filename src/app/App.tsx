@@ -19,7 +19,9 @@ import { useTheme } from './theme'
 import { DepositEffects } from '../features/goals/Deposits'
 import { Celebration } from '../features/goals/Celebration'
 import { Goals } from '../features/goals/Goals'
-import { Focus } from '../features/Focus'
+import { TimerProvider } from './TimerProvider'
+import { Timer } from 'lucide-react'
+import { Focus, Timers } from '../features/Focus'
 import { Stats } from '../features/Stats'
 import { Today } from '../features/Today'
 import { Tasks, TaskEditor } from '../features/Tasks'
@@ -36,6 +38,7 @@ const links = {
   Goals: Target,
   Notes: NotebookPen,
   Checklists: ClipboardList,
+  Timers: Timer,
   Stats: BarChart3,
   More: Ellipsis,
   Settings: Settings2,
@@ -126,134 +129,138 @@ function Workspace({
       <WorkspaceContext.Provider
         value={{ owner, data, save, edit: setEditor, add, finish, report }}
       >
-        <div className="shell">
-          <aside>
-            <Brand />
-            <nav aria-label="Workspace">
-              {pages
-                .filter((p) => p !== 'Settings')
-                .map((p) => {
-                  const Icon = links[p]
-                  return (
-                    <button
-                      key={p}
-                      className={
-                        p === 'More'
-                          ? 'phone-only'
-                          : tabs.includes(p)
-                            ? ''
-                            : 'desktop-only'
-                      }
-                      aria-current={
-                        p === page || (p === 'More' && !tabs.includes(page))
-                          ? 'page'
-                          : undefined
-                      }
-                      onClick={() => setPage(p)}
-                    >
-                      <Icon />
-                      {p}
-                    </button>
-                  )
-                })}
-            </nav>
-            <div className="side-bottom">
-              <button
-                className="settings-link"
-                aria-label="Settings"
-                aria-current={page === 'Settings' ? 'page' : undefined}
-                onClick={() => setPage('Settings')}
-              >
-                <Settings2 size={19} />
-                <span>Settings</span>
-              </button>
-              <small
-                className="sync"
-                title={
-                  live
-                    ? 'Realtime connected'
-                    : 'Checking for changes on reconnect and every 30 seconds'
-                }
-              >
-                {status === 'Offline' ? (
-                  <CloudOff size={16} />
-                ) : status === 'Syncing' ? (
-                  <RefreshCw size={16} />
-                ) : (
-                  <CloudCheck size={16} />
-                )}{' '}
-                {status}
-              </small>
-            </div>
-          </aside>
-          <main className="content">
-            {error && <p role="alert">{error}</p>}
-            {page === 'More' ? (
-              <div className="tool-stack">
-                <h1>More</h1>
-                <div className="tools-grid">
-                  {pages
-                    .filter((p) => !tabs.includes(p))
-                    .map((p) => {
-                      const Icon = links[p]
-                      return (
-                        <button
-                          className="card"
-                          key={p}
-                          onClick={() => setPage(p)}
-                        >
-                          <Icon />
-                          {p}
-                        </button>
-                      )
-                    })}
-                </div>
-              </div>
-            ) : page === 'Notes' ? (
-              <Notes />
-            ) : page === 'Checklists' ? (
-              <Checklists />
-            ) : page === 'Today' ? (
-              <Today now={now} />
-            ) : page === 'Goals' ? (
-              <Goals />
-            ) : page === 'Settings' ? (
-              <Settings theme={theme} onTheme={setTheme} />
-            ) : page === 'Stats' ? (
-              <Stats now={now} />
-            ) : (
-              <Tasks search={search} setSearch={setSearch} />
-            )}
-            <Focus visible={page === 'Today'} />
-          </main>
-          {editor && (
-            <TaskEditor
-              key={editor.id}
-              initial={editor}
-              close={() => setEditor(null)}
-            />
-          )}
-          <Celebration data={data} />
-          {toast && (
-            <div className="toast" role="status">
-              {toast.message}
-              {toast.undo && (
-                <button
-                  onClick={() =>
-                    void save(toast.undo!, 'Change undone').catch((e) =>
-                      report(String(e)),
+        <TimerProvider>
+          <div className="shell">
+            <aside>
+              <Brand />
+              <nav aria-label="Workspace">
+                {pages
+                  .filter((p) => p !== 'Settings')
+                  .map((p) => {
+                    const Icon = links[p]
+                    return (
+                      <button
+                        key={p}
+                        className={
+                          p === 'More'
+                            ? 'phone-only'
+                            : tabs.includes(p)
+                              ? ''
+                              : 'desktop-only'
+                        }
+                        aria-current={
+                          p === page || (p === 'More' && !tabs.includes(page))
+                            ? 'page'
+                            : undefined
+                        }
+                        onClick={() => setPage(p)}
+                      >
+                        <Icon />
+                        {p}
+                      </button>
                     )
+                  })}
+              </nav>
+              <div className="side-bottom">
+                <button
+                  className="settings-link"
+                  aria-label="Settings"
+                  aria-current={page === 'Settings' ? 'page' : undefined}
+                  onClick={() => setPage('Settings')}
+                >
+                  <Settings2 size={19} />
+                  <span>Settings</span>
+                </button>
+                <small
+                  className="sync"
+                  title={
+                    live
+                      ? 'Realtime connected'
+                      : 'Checking for changes on reconnect and every 30 seconds'
                   }
                 >
-                  Undo
-                </button>
+                  {status === 'Offline' ? (
+                    <CloudOff size={16} />
+                  ) : status === 'Syncing' ? (
+                    <RefreshCw size={16} />
+                  ) : (
+                    <CloudCheck size={16} />
+                  )}{' '}
+                  {status}
+                </small>
+              </div>
+            </aside>
+            <main className="content">
+              {error && <p role="alert">{error}</p>}
+              {page === 'More' ? (
+                <div className="tool-stack">
+                  <h1>More</h1>
+                  <div className="tools-grid">
+                    {pages
+                      .filter((p) => !tabs.includes(p))
+                      .map((p) => {
+                        const Icon = links[p]
+                        return (
+                          <button
+                            className="card"
+                            key={p}
+                            onClick={() => setPage(p)}
+                          >
+                            <Icon />
+                            {p}
+                          </button>
+                        )
+                      })}
+                  </div>
+                </div>
+              ) : page === 'Timers' ? (
+                <Timers />
+              ) : page === 'Notes' ? (
+                <Notes />
+              ) : page === 'Checklists' ? (
+                <Checklists />
+              ) : page === 'Today' ? (
+                <Today now={now} />
+              ) : page === 'Goals' ? (
+                <Goals />
+              ) : page === 'Settings' ? (
+                <Settings theme={theme} onTheme={setTheme} />
+              ) : page === 'Stats' ? (
+                <Stats now={now} />
+              ) : (
+                <Tasks search={search} setSearch={setSearch} />
               )}
-              <button aria-label="Dismiss" onClick={() => setToast(null)}>
-                ×
-              </button>
-            </div>
-          )}
-        </div>
+              <Focus visible={page === 'Today'} />
+            </main>
+            {editor && (
+              <TaskEditor
+                key={editor.id}
+                initial={editor}
+                close={() => setEditor(null)}
+              />
+            )}
+            <Celebration data={data} />
+            {toast && (
+              <div className="toast" role="status">
+                {toast.message}
+                {toast.undo && (
+                  <button
+                    onClick={() =>
+                      void save(toast.undo!, 'Change undone').catch((e) =>
+                        report(String(e)),
+                      )
+                    }
+                  >
+                    Undo
+                  </button>
+                )}
+                <button aria-label="Dismiss" onClick={() => setToast(null)}>
+                  ×
+                </button>
+              </div>
+            )}
+          </div>
+        </TimerProvider>
       </WorkspaceContext.Provider>
     </DepositEffects>
   )

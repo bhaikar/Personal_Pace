@@ -10,6 +10,8 @@ A. V3 collections use full paginated reads and idempotent conditional PostgREST 
 
 B. Notes use an escaped Markdown subset with a 500 ms autosave, device drafts and conflict controls. Checklists use fractional positions with tie rebalancing. Notes is a phone tab and Checklists is under More. Test two editors and reorder with touch or arrows.
 
+C. Runs stay local per owner. Use Timers to test presets, auto-start, task focus, notification permission and exact alarm access. The foreground computes all elapsed phases from timestamps. Android schedules up to 32 automatic phases in advance. Settings controls timer sound and shared haptics.
+
 ## Account recovery
 
 Web sign-in supports Forgot password via Supabase resetPasswordForEmail. Open the link on the PC, update the password on the recovery screen and sign in on Android. The PC origin must be in the Auth redirect allowlist. Never log or commit passwords or recovery links. The client subscribes early to PASSWORD_RECOVERY so the reset form can render even when Supabase processes the URL before React mounts.
