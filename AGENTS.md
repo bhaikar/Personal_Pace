@@ -1,6 +1,10 @@
 # Pace project handoff
 
-Last updated 2026-12-14. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-16. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+
+## Everyday Tools V3
+
+2026-12-16 pre-implementation rollback point. The owner approved Home, Tasks, Goals, Notes and More on phones, direct desktop links, and quick Add on Home and Tasks. The supplied SQL was installed on the hosted project via MCP. All six new tables have owner RLS, a timestamp trigger and Realtime membership verified in the catalog. The project lacks set_updated_at so the supplied triggers use the existing pace_goal_stamp to preserve explicit offline timestamps. Only select, insert and update are granted to authenticated clients. No new migration or changes to pace_apply. Returning the client to this commit leaves the additive tables intact.
 
 ## Account recovery
 
