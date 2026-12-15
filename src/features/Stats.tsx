@@ -1,6 +1,7 @@
 import { BarChart3, Check, Flame, Timer } from 'lucide-react'
 import { useWorkspace } from '../app/workspace'
 import { dayKey, dayOffset } from '../lib/tasks'
+import { StudySummary } from './Study'
 export function Stats({ now }: { now: Date }) {
   const { data } = useWorkspace(),
     today = dayKey(now)
@@ -70,6 +71,10 @@ export function Stats({ now }: { now: Date }) {
             </div>
           ))}
         </div>
+      </section>
+      <section className="card tool-stack mt-4">
+        <h2>Study Time</h2>
+        <StudySummary now={now} />
       </section>
     </>
   )

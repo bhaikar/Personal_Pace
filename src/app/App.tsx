@@ -32,6 +32,8 @@ import { WorkspaceContext } from './workspace'
 import '../features/tools.css'
 import { Notes } from '../features/Notes'
 import { Checklists } from '../features/Checklists'
+import { GraduationCap } from 'lucide-react'
+import { Study } from '../features/Study'
 const links = {
   Today: CalendarDays,
   Tasks: ListChecks,
@@ -39,6 +41,7 @@ const links = {
   Notes: NotebookPen,
   Checklists: ClipboardList,
   Timers: Timer,
+  Study: GraduationCap,
   Stats: BarChart3,
   More: Ellipsis,
   Settings: Settings2,
@@ -213,6 +216,8 @@ function Workspace({
                       })}
                   </div>
                 </div>
+              ) : page === 'Study' ? (
+                <Study now={now} />
               ) : page === 'Timers' ? (
                 <Timers />
               ) : page === 'Notes' ? (
