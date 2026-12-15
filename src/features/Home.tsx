@@ -1,3 +1,4 @@
+import { Panel, Stat } from '../app/ui'
 import { useState } from 'react'
 import {
   CalendarDays,
@@ -51,9 +52,21 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
   switch (name) {
     case 'Today': {
       const tasks = data.tasks.filter((t) => inPlanner(t, now))
+      const done = data.tasks.filter(
+        (t) =>
+          !t.deleted_at &&
+          t.completed_at &&
+          t.status === 'done' &&
+          dayKey(new Date(t.completed_at)) === dayKey(now)
+      ).length
       const top = tasks.filter((t) => t.top_priority_date === dayKey(now))
       return (
         <div>
+          <Stat
+            label="completed"
+            value={done + '/' + (done + tasks.length)}
+            ratio={done / (done + tasks.length || 1)}
+          />
           {!!top.length && <small>Top priorities</small>}
           {top.map((t) => (
             <TaskRow key={t.id} task={t} />
@@ -102,7 +115,7 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
     }
     case 'Checklists': {
       const lists = data.checklists.filter(
-        (l) => l.pinned && !l.archived && !l.deleted_at,
+        (l) => l.pinned && !l.archived && !l.deleted_at
       )
       return lists.length ? (
         lists.map((l) => <MiniList key={l.id} list={l} />)
@@ -115,6 +128,9 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
 export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
   const { data, owner, save, add } = useWorkspace()
   const [editing, set] = useState(false)
+  const priority = data.tasks.find(
+    (t) => inPlanner(t, now) && t.top_priority_date === dayKey(now)
+  )
   const layout =
     data.user_settings[0]?.settings.layout ??
     widgets.map((name) => ({ name, show: true }))
@@ -148,22 +164,34 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
           </button>
         </div>
       </header>
+      {priority && layout.some((w) => w.name === 'Today' && w.show) && (
+        <div className="hero">
+          <span aria-hidden="true">&gt;_</span>
+          <div>
+            <small>top priority / today</small>
+            <strong>{priority.title}</strong>
+          </div>
+        </div>
+      )}
       <div className="tools-grid dashboard">
         {layout
           .filter((w) => w.show)
           .map(({ name }) => {
             const Icon = icons[name]
             return (
-              <section key={name} className="card tool-stack">
-                <h2>
+              <Panel
+                key={name}
+                className="tool-stack"
+                caption={
                   <button className="widget-link" onClick={() => go(name)}>
                     <Icon size={20} />
                     {name}
                     <ChevronRight size={18} />
                   </button>
-                </h2>
+                }
+              >
                 <WidgetBody name={name} now={now} />
-              </section>
+              </Panel>
             )
           })}
         {!layout.some((w) => w.show) && (
@@ -184,8 +212,8 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
                     onChange={() =>
                       change(
                         layout.map((item) =>
-                          item.name === w.name ? { ...w, show: !w.show } : item,
-                        ),
+                          item.name === w.name ? { ...w, show: !w.show } : item
+                        )
                       )
                     }
                   />

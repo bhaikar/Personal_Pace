@@ -1,3 +1,4 @@
+import { Panel, Stat } from '../app/ui'
 import { TodayGoals } from './goals/TodayGoals'
 import { useState } from 'react'
 import {
@@ -8,7 +9,6 @@ import {
   Flag,
   ListTodo,
   Plus,
-  Sun,
   Sunset,
   X,
 } from 'lucide-react'
@@ -30,10 +30,10 @@ export function Today({ now }: { now: Date }) {
       !t.deleted_at &&
       t.status === 'done' &&
       t.completed_at &&
-      dayKey(new Date(t.completed_at)) === today,
+      dayKey(new Date(t.completed_at)) === today
   ).length
   const [panel, setPanel] = useState<'priorities' | 'schedule' | 'wrap' | null>(
-    null,
+    null
   )
   const [blockId, setBlockId] = useState(''),
     [start, setStart] = useState('09:00'),
@@ -53,7 +53,7 @@ export function Today({ now }: { now: Date }) {
         planned_start: from.toISOString(),
         planned_end: new Date(from.getTime() + duration * 60000).toISOString(),
       },
-      'Time block saved',
+      'Time block saved'
     )
   }
   function tomorrow(t: Task) {
@@ -70,7 +70,7 @@ export function Today({ now }: { now: Date }) {
     const end =
       from && t.planned_start && t.planned_end
         ? new Date(
-            +from + Date.parse(t.planned_end) - Date.parse(t.planned_start),
+            +from + Date.parse(t.planned_end) - Date.parse(t.planned_start)
           )
         : null
     void update(
@@ -83,7 +83,7 @@ export function Today({ now }: { now: Date }) {
         status: 'todo',
         snoozed_until: null,
       },
-      'Moved to tomorrow',
+      'Moved to tomorrow'
     ).catch((e) => w.report(String(e)))
   }
   const blocks = w.data.tasks
@@ -93,7 +93,7 @@ export function Today({ now }: { now: Date }) {
         t.planned_start &&
         t.planned_end &&
         new Date(t.planned_start) < dayOffset(1, new Date(today + 'T00:00')) &&
-        new Date(t.planned_end) > new Date(today + 'T00:00'),
+        new Date(t.planned_end) > new Date(today + 'T00:00')
     )
     .sort((a, b) => a.planned_start!.localeCompare(b.planned_start!))
   const hours = Array.from({ length: 24 }, (_, h) => h)
@@ -121,34 +121,14 @@ export function Today({ now }: { now: Date }) {
           New task
         </button>
       </header>
-      <section className="day-summary">
-        <div>
-          <div className="summary-label">
-            <Sun size={17} />
-            Daily overview
-          </div>
-          <h2>
-            {planned.length} {planned.length === 1 ? 'task' : 'tasks'} on your
-            plan
-          </h2>
-          <div className="progress">
-            <i
-              style={{
-                width:
-                  (done + planned.length
-                    ? (100 * done) / (done + planned.length)
-                    : 0) + '%',
-              }}
-            />
-          </div>
-          <p>{done} completed today</p>
-        </div>
-        <div className="sun-art" aria-hidden="true">
-          <i />
-          <b />
-          <span />
-        </div>
-      </section>
+      <Panel className="summary-stats">
+        <Stat label="on your plan" value={planned.length} />
+        <Stat
+          label="completed today"
+          value={done}
+          ratio={done / (done + planned.length || 1)}
+        />
+      </Panel>
       <div className="planner-grid">
         <div className="stack">
           <section className="card">
@@ -170,7 +150,7 @@ export function Today({ now }: { now: Date }) {
                     void update(
                       t,
                       { top_priority_date: null },
-                      'Priority removed',
+                      'Priority removed'
                     ).catch((e) => w.report(String(e)))
                   }
                 >
@@ -188,14 +168,11 @@ export function Today({ now }: { now: Date }) {
               </button>
             )}
           </section>
-          <section className="card">
-            <header className="section-head">
-              <h2>
-                <ListTodo size={19} />
-                Today's tasks
-              </h2>
-              <span className="count">{planned.length}</span>
-            </header>
+          <details open className="card list-card">
+            <summary>
+              <ListTodo size={19} />
+              Today's tasks <small>{planned.length}</small>
+            </summary>
             {planned.map((t) => (
               <TaskRow key={t.id} task={t} />
             ))}
@@ -212,7 +189,7 @@ export function Today({ now }: { now: Date }) {
               <Plus size={16} />
               Add to today
             </button>
-          </section>
+          </details>
           <TodayGoals />
           <button className="wrap-link" onClick={() => setPanel('wrap')}>
             <Sunset size={21} />
@@ -260,13 +237,13 @@ export function Today({ now }: { now: Date }) {
                   e.preventDefault()
                   setDrag(null)
                   const t = open.find(
-                    (r) => r.id === e.dataTransfer.getData('text/pace-task'),
+                    (r) => r.id === e.dataTransfer.getData('text/pace-task')
                   )
                   if (t)
                     void assign(
                       t,
                       String(h).padStart(2, '0') + ':00',
-                      30,
+                      30
                     ).catch((err) => w.report(String(err)))
                 }}
               >
@@ -278,6 +255,14 @@ export function Today({ now }: { now: Date }) {
                   {h % 12 || 12} {h < 12 ? 'AM' : 'PM'}
                 </button>
                 <div className="time-slot">
+                  {now.getHours() === h && (
+                    <span
+                      className="now-line"
+                      style={{ top: (now.getMinutes() / 60) * 100 + '%' }}
+                    >
+                      ▶ now
+                    </span>
+                  )}
                   {blocks
                     .filter(
                       (t) =>
@@ -285,8 +270,8 @@ export function Today({ now }: { now: Date }) {
                           0,
                           dayKey(new Date(t.planned_start!)) < today
                             ? 0
-                            : new Date(t.planned_start!).getHours(),
-                        ) === h,
+                            : new Date(t.planned_start!).getHours()
+                        ) === h
                     )
                     .map((t) => (
                       <button
@@ -322,7 +307,7 @@ export function Today({ now }: { now: Date }) {
                       await update(
                         t,
                         { top_priority_date: today },
-                        'Priority added',
+                        'Priority added'
                       )
                       setPanel(null)
                     } catch (e) {

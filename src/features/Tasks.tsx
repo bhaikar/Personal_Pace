@@ -1,3 +1,4 @@
+import { Input, Chip, Tabs, Panel, Button } from '../app/ui'
 import { useState } from 'react'
 import {
   CalendarDays,
@@ -5,12 +6,10 @@ import {
   Coins,
   ChevronDown,
   CornerDownRight,
-  Flag,
   ListPlus,
   MoreHorizontal,
   Plus,
   Repeat2,
-  Search,
   Trash2,
 } from 'lucide-react'
 import { taskSchema, type Task, type Change } from '../data/model'
@@ -20,13 +19,13 @@ import { group, groups, localInput, timeLabel } from '../lib/tasks'
 export function TaskRow({ task }: { task: Task }) {
   const w = useWorkspace(),
     cat = w.data.categories.find(
-      (c) => c.id === task.category_id && !c.deleted_at,
+      (c) => c.id === task.category_id && !c.deleted_at
     )
   const goal =
     task.goal_id &&
     w.data.goals.find((g) => g.id === task.goal_id && !g.deleted_at)
   const children = w.data.tasks.filter(
-    (t) => t.parent_id === task.id && !t.deleted_at,
+    (t) => t.parent_id === task.id && !t.deleted_at
   )
   const due = task.due_at ? new Date(task.due_at) : null
   return (
@@ -92,14 +91,9 @@ export function TaskRow({ task }: { task: Task }) {
           )}
         </span>
       </button>
-      <span className={'priority ' + task.priority}>
-        <Flag size={12} />
-        {task.priority === 'med'
-          ? 'Medium'
-          : task.priority === 'low'
-            ? 'Low'
-            : 'High'}
-      </span>
+      <Chip className={'priority ' + task.priority}>
+        [{task.priority[0].toUpperCase()}]
+      </Chip>
       <button
         className="icon"
         onClick={() => w.edit(task)}
@@ -124,7 +118,7 @@ export function TaskEditor({
   const existing = w.data.tasks.find((row) => row.id === initial.id)
   const [details, setDetails] = useState(Boolean(existing)),
     [custom, setCustom] = useState(
-      !['none', 'daily', 'weekly'].includes(t.repeat_rule),
+      !['none', 'daily', 'weekly'].includes(t.repeat_rule)
     )
   const patch = (changes: Partial<Task>) =>
     set((old) => ({ ...old, ...changes }))
@@ -141,7 +135,7 @@ export function TaskEditor({
   }
   const datetime = (
     key: 'due_at' | 'planned_start' | 'planned_end' | 'snoozed_until',
-    label: string,
+    label: string
   ) => (
     <label>
       {label}
@@ -163,11 +157,12 @@ export function TaskEditor({
   )
   async function remove() {
     const ids = new Set([t.id])
-    for (let size = 0; size !== ids.size;) {
+    for (let size = 0; size !== ids.size; ) {
       size = ids.size
       for (const r of w.data.tasks)
         if (r.parent_id && ids.has(r.parent_id)) ids.add(r.id)
     }
+    const [selected, select] = useState('')
     const rows = w.data.tasks.filter((r) => !r.deleted_at && ids.has(r.id))
     const undo: Change[] = rows.map((row) => ({ table: 'tasks', row }))
     await w.save(
@@ -176,7 +171,7 @@ export function TaskEditor({
         row: { ...row, deleted_at: new Date().toISOString() },
       })),
       'Task deleted',
-      undo,
+      undo
     )
   }
   return (
@@ -196,8 +191,8 @@ export function TaskEditor({
             w.save(
               [{ table: 'tasks', row: result.data }],
               existing ? 'Task updated' : 'Task added',
-              existing ? [{ table: 'tasks', row: existing }] : undefined,
-            ),
+              existing ? [{ table: 'tasks', row: existing }] : undefined
+            )
           )
         }}
       >
@@ -273,7 +268,7 @@ export function TaskEditor({
                   <option value="">No goal</option>
                   {t.goal_id &&
                     !w.data.goals.some(
-                      (g) => g.id === t.goal_id && !g.deleted_at,
+                      (g) => g.id === t.goal_id && !g.deleted_at
                     ) && (
                       <option value={t.goal_id} disabled>
                         Deleted goal
@@ -283,7 +278,7 @@ export function TaskEditor({
                     .filter(
                       (g) =>
                         !g.deleted_at &&
-                        (g.status === 'active' || g.id === t.goal_id),
+                        (g.status === 'active' || g.id === t.goal_id)
                     )
                     .map((g) => (
                       <option key={g.id} value={g.id}>
@@ -402,8 +397,15 @@ export function Tasks({
       !t.deleted_at &&
       (!cat || cat === t.category_id) &&
       (!priority || priority === t.priority) &&
-      (t.title + ' ' + t.notes).toLowerCase().includes(search.toLowerCase()),
+      (t.title + ' ' + t.notes).toLowerCase().includes(search.toLowerCase())
   )
+  const visible = rows.filter(
+    (t) =>
+      filter === 'All' ||
+      (filter === 'Done' ? t.status === 'done' : group(t) === filter)
+  )
+  const [selected, select] = useState('')
+  const current = visible.find((t) => t.id === selected) ?? visible[0]
   return (
     <>
       <header className="page-head">
@@ -414,16 +416,13 @@ export function Tasks({
         </button>
       </header>
       <div className="filters">
-        <label className="search">
-          <Search size={17} />
-          <input
-            id="task-search"
-            aria-label="Search tasks"
-            placeholder="Search tasks"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
+        <Input
+          id="task-search"
+          aria-label="Search tasks"
+          placeholder="Search tasks"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
         <select
           aria-label="Filter by category"
           value={cat}
@@ -449,7 +448,7 @@ export function Tasks({
           ))}
         </select>
       </div>
-      <div className="pills">
+      <Tabs label="Task groups">
         {['All', ...groups, 'Done'].map((name) => (
           <button
             key={name}
@@ -459,41 +458,60 @@ export function Tasks({
             {name}
           </button>
         ))}
-      </div>
-      {[...groups, 'Done']
-        .filter((g) => filter === 'All' || filter === g)
-        .map((g) => {
-          const matches = rows
-            .filter((t) =>
-              g === 'Done' ? t.status === 'done' : group(t) === g,
-            )
-            .sort(
-              (a, b) =>
-                (a.due_at ?? '').localeCompare(b.due_at ?? '') ||
-                a.title.localeCompare(b.title),
-            )
-          if (!matches.length) return null
-          return (
-            <section className="card list-card" key={g}>
-              <h2>
-                {g} <small>{matches.length}</small>
-              </h2>
-              {matches.map((t) => (
-                <TaskRow key={t.id} task={t} />
-              ))}
-            </section>
-          )
-        })}
-      {!rows.some(
-        (t) =>
-          filter === 'All' ||
-          (filter === 'Done' ? t.status === 'done' : group(t) === filter),
-      ) && (
-        <div className="empty">
-          <h3>No tasks here</h3>
-          <button onClick={() => w.add()}>Add a task</button>
+      </Tabs>
+      <div className="split tasks">
+        <div>
+          {[...groups, 'Done']
+            .filter((g) => filter === 'All' || filter === g)
+            .map((g) => {
+              const matches = rows
+                .filter((t) =>
+                  g === 'Done' ? t.status === 'done' : group(t) === g
+                )
+                .sort(
+                  (a, b) =>
+                    (a.due_at ?? '').localeCompare(b.due_at ?? '') ||
+                    a.title.localeCompare(b.title)
+                )
+              if (!matches.length) return null
+              return (
+                <details open className="card list-card" key={g}>
+                  <summary>
+                    {g} <small>{matches.length}</small>
+                  </summary>
+                  {matches.map((t) => (
+                    <div
+                      key={t.id}
+                      onFocus={() => select(t.id)}
+                      onMouseEnter={() => select(t.id)}
+                    >
+                      <TaskRow task={t} />
+                    </div>
+                  ))}
+                </details>
+              )
+            })}
+          {!visible.length && (
+            <div className="empty">
+              <h3>No tasks here</h3>
+              <button onClick={() => w.add()}>Add a task</button>
+            </div>
+          )}
         </div>
-      )}
+        {current && (
+          <Panel caption="task details" className="task-detail">
+            <h2>{current.title}</h2>
+            <small>
+              {current.status} / {current.priority} priority
+            </small>
+            {current.due_at && (
+              <time>{new Date(current.due_at).toLocaleString()}</time>
+            )}
+            <p>{current.notes || 'No notes'}</p>
+            <Button onClick={() => w.edit(current)}>Edit task</Button>
+          </Panel>
+        )}
+      </div>
     </>
   )
 }
