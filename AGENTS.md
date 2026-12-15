@@ -4,6 +4,8 @@ Last updated 2026-12-16. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+Home header checkpoint `fda04f3` was verified on GitHub main. All 74 tests, strict TypeScript, the production PWA build, Capacitor sync, Android debug assembly and APK signature verification passed. The APK contains the same hashed JS and CSS filenames as the web build. Physical phone testing and live V3 sync between phone and PC remain open. Vercel deployment still needs authorization.
+
 Slate is the default preset following the Terminal checkpoint `b87d7aa`. See [Appearance](README.md#appearance) and [the Slate gallery](docs/slate/README.md). No migration, RPC or replay changes.
 
 Home keeps local time and weather in the header. Only pinned zones appear in the lower Clocks widget. Keep the legacy Weather entry when serializing the full layout so existing backups and clients validate. See [Home comparison](docs/home-strip/README.md).
