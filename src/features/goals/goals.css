@@ -18,8 +18,7 @@
   border-color: var(--accent-text);
   font-weight: 650;
 }
-.jar-overflow {
-}
+
 .jar-glint {
   animation: jar-sweep 0.72s ease-in-out 0.55s both;
 }
@@ -136,8 +135,8 @@
   font-weight: 600;
 }
 .sound-setting[aria-checked='true'] span {
-  background: var(--green);
-  color: var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .goal-summary h2,
 .goal-line strong {
@@ -153,8 +152,7 @@
   gap: 4px;
   border-radius: 2px;
 }
-.jar-card:hover {
-}
+
 .jar-card small {
   color: var(--label);
 }
@@ -262,5 +260,43 @@
   .coin-flight,
   .goal-confetti {
     display: none !important;
+  }
+}
+
+.jar-card.tile {
+  padding: 14px;
+  align-items: stretch;
+  min-height: 220px;
+}
+.jar-card.tile .goal-jar {
+  align-self: center;
+}
+.jar-card .tile-foot {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  flex-wrap: wrap;
+}
+.goal-jar {
+  color: var(--text);
+}
+.goal-section h2 {
+  text-transform: lowercase;
+  color: var(--accent-text);
+  font-size: var(--body);
+}
+@media (max-width: 480px) {
+  .jar-card.tile {
+    padding: 10px;
+    min-height: 190px;
+  }
+  .jar-card .tile-foot {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .jar-card strong {
+    font-size: 14px;
+  }
+  .jar-card small {
+    font-size: 11px;
   }
 }

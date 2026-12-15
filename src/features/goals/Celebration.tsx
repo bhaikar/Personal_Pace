@@ -21,14 +21,14 @@ export function Celebration({ data }: { data: Data }) {
         (event.goalIds.some(
           (id) =>
             !data.goals.some(
-              (g) => g.id === id && !g.deleted_at && g.status === 'completed',
-            ),
+              (g) => g.id === id && !g.deleted_at && g.status === 'completed'
+            )
         ) ||
           event.milestoneIds.some(
             (id) =>
               !data.milestones.some(
-                (m) => m.id === id && !m.deleted_at && m.reached_at,
-              ),
+                (m) => m.id === id && !m.deleted_at && m.reached_at
+              )
           ))
       )
         setEvent(null)
@@ -68,7 +68,11 @@ export function Celebration({ data }: { data: Data }) {
               {
                 '--dx': Math.sin(i * 17) * 145 + 'px',
                 '--dy': -28 - (i % 7) * 11 + 'px',
-                background: ['#82b8a0', '#ead372', '#d97a62'][i % 3],
+                background: [
+                  'var(--accent)',
+                  'var(--accent-text)',
+                  'var(--text)',
+                ][i % 3],
               } as CSSProperties
             }
           />

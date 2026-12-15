@@ -1,3 +1,5 @@
+import { Tile, Button } from '../../app/ui'
+import { itemColors } from '../../app/itemColors'
 import { useState } from 'react'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { Dialog } from '../../app/Dialog'
@@ -126,7 +128,7 @@ export function Goals() {
       user_id: w.owner,
       title: '',
       description: '',
-      color: '#528568',
+      color: itemColors.goal,
       unit: '',
       target_value: 10,
       start_date: dayKey(),
@@ -141,17 +143,34 @@ export function Goals() {
   return (
     <>
       {goal ? (
-        <>
-          <button data-native-back className="quiet" onClick={() => select('')}>
-            <ArrowLeft size={16} />
-            All goals
-          </button>
-          <header className="page-head">
-            <h1>{goal.title}</h1>
-            <button onClick={() => setDraft(goal)}>Edit goal</button>
-          </header>
-          <GoalDetail goal={goal} back={() => select('')} />
-        </>
+        <div className="split">
+          <div className="master">
+            {goals.map((g) => (
+              <Button
+                key={g.id}
+                aria-pressed={g.id === goal.id}
+                onClick={() => select(g.id)}
+              >
+                {g.title}
+              </Button>
+            ))}
+          </div>
+          <div>
+            <button
+              data-native-back
+              className="quiet"
+              onClick={() => select('')}
+            >
+              <ArrowLeft size={16} />
+              All goals
+            </button>
+            <header className="page-head">
+              <h1>{goal.title}</h1>
+              <button onClick={() => setDraft(goal)}>Edit goal</button>
+            </header>
+            <GoalDetail key={goal.id} goal={goal} back={() => select('')} />
+          </div>
+        </div>
       ) : (
         <>
           <header className="page-head">
@@ -168,8 +187,25 @@ export function Goals() {
                 {goals
                   .filter((g) => g.status === status)
                   .map((g) => (
-                    <button
-                      className="card jar-card"
+                    <Tile
+                      className="jar-card"
+                      heading={
+                        <>
+                          <i
+                            className="color-dot"
+                            style={{ background: g.color }}
+                          />{' '}
+                          {g.title}
+                        </>
+                      }
+                      left={
+                        g.target_date ? 'Due ' + g.target_date : 'No deadline'
+                      }
+                      right={
+                        Math.round(
+                          progress(g, w.data.goal_checkins).ratio * 100
+                        ) + '%'
+                      }
                       key={g.id}
                       onClick={() => select(g.id)}
                     >
@@ -179,17 +215,7 @@ export function Goals() {
                         rows={w.data.goal_checkins}
                         milestones={w.data.milestones}
                       />
-                      <strong>{g.title}</strong>
-                      <span>
-                        {Math.round(
-                          progress(g, w.data.goal_checkins).ratio * 100,
-                        )}
-                        %
-                      </span>
-                      <small>
-                        {g.target_date ? 'Due ' + g.target_date : 'No deadline'}
-                      </small>
-                    </button>
+                    </Tile>
                   ))}
               </div>
               {!goals.some((g) => g.status === status) && (

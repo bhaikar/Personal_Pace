@@ -1,3 +1,4 @@
+import { Bar } from '../../app/ui'
 import { useState } from 'react'
 import { useWorkspace } from '../../app/workspace'
 import { Dialog } from '../../app/Dialog'
@@ -114,7 +115,7 @@ export function CheckIn({
 export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
   const w = useWorkspace(),
     entries = entriesFor(goal.id, w.data.goal_checkins).sort(
-      (a, b) => Date.parse(b.checked_at) - Date.parse(a.checked_at),
+      (a, b) => Date.parse(b.checked_at) - Date.parse(a.checked_at)
     )
   const { value, ratio } = progress(goal, entries),
     rate = pace(goal, ratio)
@@ -124,7 +125,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
   const [draft, setDraft] = useState<Milestone | null>(null),
     [error, setError] = useState('')
   const taskNames = new Map(
-    w.data.tasks.filter((t) => !t.deleted_at).map((t) => [t.id, t.title]),
+    w.data.tasks.filter((t) => !t.deleted_at).map((t) => [t.id, t.title])
   )
   const history = new Map<string, typeof entries>()
   for (const entry of entries) {
@@ -166,7 +167,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
             {goalAmount(goal.target_value, goal.unit)}
           </h2>
           <p>
-            {Math.round(ratio * 100)}% · {goal.status}
+            <Bar ratio={ratio} /> · {goal.status}
           </p>
           <p>{goal.description}</p>
           <p>
@@ -206,7 +207,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
                       },
                     ],
                     'Milestone deleted',
-                    [{ table: 'milestones', row: m }],
+                    [{ table: 'milestones', row: m }]
                   )
                   .catch((e) => w.report(String(e)))
               }
@@ -246,7 +247,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
                           },
                         ],
                         'Check-in deleted',
-                        [{ table: 'goal_checkins', row }],
+                        [{ table: 'goal_checkins', row }]
                       )
                       .catch((e) => w.report(String(e)))
                   }
@@ -292,7 +293,7 @@ export function GoalDetail({ goal, back }: { goal: Goal; back: () => void }) {
               try {
                 await w.save(
                   [{ table: 'milestones', row: milestoneSchema.parse(draft) }],
-                  'Milestone saved',
+                  'Milestone saved'
                 )
                 setDraft(null)
               } catch (err) {

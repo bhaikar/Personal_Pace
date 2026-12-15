@@ -36,56 +36,40 @@ export function Jar({
       viewBox={marks.length ? '0 0 182 178' : '-17 0 182 178'}
       role="img"
       aria-label={goal.title + ' jar, ' + Math.round(ratio * 100) + '% full'}
-      style={{ color: goal.color }}
     >
       <defs>
         <clipPath id={id + 'glass'}>
           <path d={glass} />
         </clipPath>
         <linearGradient id={id + 'shine'}>
-          <stop stopColor="white" stopOpacity="0" />
-          <stop offset=".52" stopColor="#fffbd3" stopOpacity=".92" />
-          <stop offset="1" stopColor="white" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id={id + 'tint'}>
-          <stop stopColor="currentColor" stopOpacity=".28" />
-          <stop offset=".32" stopColor="currentColor" stopOpacity=".04" />
-          <stop offset=".76" stopColor="currentColor" stopOpacity=".11" />
-          <stop offset="1" stopColor="currentColor" stopOpacity=".32" />
-        </linearGradient>
-        <linearGradient id={id + 'gold'} x2=".55" y2="1">
-          <stop stopColor="#fff6b6" />
-          <stop offset=".47" stopColor="#ffcf49" />
-          <stop offset="1" stopColor="#e79617" />
+          <stop stopColor="var(--text)" stopOpacity="0" />
+          <stop offset=".52" stopColor="var(--text)" stopOpacity=".92" />
+          <stop offset="1" stopColor="var(--text)" stopOpacity="0" />
         </linearGradient>
         <symbol id={id + 'coin'} viewBox="-8 -8 16 16" overflow="visible">
           <circle
-            r="7.65"
-            fill={url('gold')}
-            stroke="#b96b13"
-            strokeWidth=".7"
+            r="7.5"
+            fill="var(--accent)"
+            stroke="var(--bg)"
+            strokeWidth="1.1"
           />
-          <circle r="5.7" fill="none" stroke="#cf8415" strokeWidth=".8" />
-          <path
-            d="M-6 0Q-5 -6 1 -6"
-            stroke="#fff6bd"
+          <circle
+            r="5.4"
             fill="none"
-            strokeWidth="1.4"
-            strokeLinecap="round"
+            stroke="var(--on-accent)"
+            strokeWidth=".8"
           />
-          <path d="M0 -3 2.2 0 0 3 -2.2 0Z" fill="#fff2a6" />
+          <path
+            d="M-2 -2L1 0L-2 2M1 2H3"
+            stroke="var(--on-accent)"
+            strokeWidth="1.1"
+            fill="none"
+          />
         </symbol>
       </defs>
-      <ellipse
-        cx="74"
-        cy="165"
-        rx="54"
-        ry="5"
-        fill="currentColor"
-        opacity=".13"
-      />
+
       <g key={drop?.id} className={drop?.count ? 'jar-wobble' : ''}>
-        <path d={glass} fill={url('tint')} />
+        <path d={glass} fill="var(--bg)" />
         <g clipPath={url('glass')}>
           {coins.map(({ x, y }, i) => (
             <use
@@ -111,19 +95,16 @@ export function Jar({
         </g>
         <path d={glass} fill="none" stroke="currentColor" strokeWidth="2.6" />
         <path
-          d="M29 67V112M29 120V128M43 156H104"
-          fill="none"
-          stroke="white"
-          opacity=".56"
-          strokeWidth="3.5"
-          strokeLinecap="round"
+          d="M20 70h7M20 94h10M20 118h7M20 142h10"
+          stroke="currentColor"
+          strokeWidth="1.5"
         />
         <rect
           x="29"
           y="23"
           width="90"
           height="15"
-          rx="5"
+          rx="2"
           fill="var(--surface)"
           stroke="currentColor"
           strokeWidth="2.6"
@@ -133,7 +114,7 @@ export function Jar({
           y="23"
           width="90"
           height="15"
-          rx="5"
+          rx="2"
           fill="currentColor"
           opacity=".4"
         />
@@ -143,7 +124,7 @@ export function Jar({
           strokeWidth="1.5"
           opacity=".65"
         />
-        <rect x="55" y="26" width="38" height="5" rx="2.5" fill="#202723" />
+        <rect x="55" y="26" width="38" height="5" rx="1" fill="var(--bg)" />
         {full && (
           <g className={'jar-overflow' + (drop?.count ? ' jar-settle' : '')}>
             {[54, 66, 78].map((x, i) => (
@@ -158,7 +139,7 @@ export function Jar({
             ))}
             <path
               d="M102 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z M47 9l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"
-              fill="#ffc538"
+              fill="var(--accent)"
             />
           </g>
         )}
@@ -197,7 +178,13 @@ export function Jar({
               strokeLinecap="round"
             />
             {m.reached_at && (
-              <circle cx="131" cy={y} r="3" fill="#f7bf38" stroke="#a5680e" />
+              <circle
+                cx="131"
+                cy={y}
+                r="3"
+                fill="var(--accent)"
+                stroke="currentColor"
+              />
             )}
             <text x="137" y={y + 3.5} fontSize="10" fill="var(--ink)">
               {new Intl.NumberFormat(undefined, {
