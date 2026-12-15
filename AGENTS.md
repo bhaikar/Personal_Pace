@@ -2,6 +2,12 @@
 
 Last updated 2026-12-16. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
+## Current checkpoint
+
+The latest application commit at this handoff is `0d68f7eb0104404d96499deb6f0c30eeab6bf154` (`0d68f7e`), verified on GitHub `main`. It completes Everyday Tools V3 with the Home dashboard, five phone tabs, offline note conflict recovery, and the fix that lets pending Android timer alerts fire after the countdown ends. All six V3 checkpoints are on `main`. The pre-V3 rollback point is `ef9acac`.
+
+The V3 baseline passed 48 automated tests, the production PWA build, Android debug APK signing verification, and an Android 15 emulator test that delivered a background timer notification. Physical Android hardware checks, live V3 data sync between phone and PC, and Vercel deployment remain open. See **Resume here** before starting any of those checks.
+
 ## Everyday Tools V3
 
 2026-12-16 pre-implementation rollback point. The owner approved Home, Tasks, Goals, Notes and More on phones, direct desktop links, and quick Add on Home and Tasks. The supplied SQL was installed on the hosted project via MCP. All six new tables have owner RLS, a timestamp trigger and Realtime membership verified in the catalog. The project lacks set_updated_at so the supplied triggers use the existing pace_goal_stamp to preserve explicit offline timestamps. Only select, insert and update are granted to authenticated clients. No new migration or changes to pace_apply. Returning the client to this commit leaves the additive tables intact.
@@ -66,7 +72,7 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 
 - Workspace is D:\PROJECT\PROJECT\Personal-analytic.
 - Origin is https://github.com/bhaikar/Personal_Pace.git and the branch is main.
-- The latest release checkpoint is `7f8609e Version-1`, verified on GitHub main. It committed the private-file ignore rule. The preceding `0421169 Vesrion-1` was an empty release marker. Use these as release references when later documentation commits advance main.
+- Historical Version-1 references are `7f8609e Version-1`, which committed the private-file ignore rule, and `0421169 Vesrion-1`, which was an empty release marker. See **Current checkpoint** for the Everyday Tools V3 baseline.
 - After every checkpoint, run relevant tests and npm run build, fix failures, update documentation as needed, commit, push to origin/main, and verify the remote commit. Tell the user what changed, how to test it, and whether the push succeeded.
 - Inspect the diff and stage explicit paths. Preserve unrelated user edits.
 - Keep pace-private.txt local. The tracked .gitignore now excludes it. Preserve that rule and keep the file’s contents out of documentation, commits, tool output and messages.
@@ -78,6 +84,8 @@ The agreed stack is Vite, React, strict TypeScript, Tailwind CSS, Supabase Auth/
 The live catalog on 2026-12-10 showed the three goal tables and tasks.goal_id were missing. With the owner delegating the setup decision, migrations 003 and 004 installed the specified objects and extended pace_apply. Owner RLS and Realtime membership were verified on all three tables. tests/goals-rpc.sql passed under the authenticated role locally and on hosted Postgres, rolling back its test rows. Goal client records use paginated full reads and tombstones because these tables have no change_seq.
 
 ## Resume here
+
+In Codex CLI, start in the workspace above, read this handoff, and check `git status -sb` and `git log -1 --oneline`. Use the owner's next prompt to choose the task. For physical-device QA, follow the README checkpoint tests for live V3 sync with the PC, including an offline edit and reconnect. Also verify exact alarm timing, locked-screen sound, haptics, and optional GPS on the phone.
 
 The hosted database has migrations 001 through 004 plus the supplied V3 SQL described above. The goal schema and atomic goal RPC have passed the authenticated rollback test. Use a follow-up migration for future schema changes. The initial migration requires an empty schema.
 
