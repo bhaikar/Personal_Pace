@@ -17,8 +17,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#0b0d0b',
-        theme_color: '#0b0d0b',
+        background_color: '#131315',
+        theme_color: '#131315',
         icons: [
           { src: '/pace-192.png', sizes: '192x192', type: 'image/png' },
           {

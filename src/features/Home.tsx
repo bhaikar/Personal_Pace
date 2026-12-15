@@ -47,7 +47,9 @@ const icons = {
 function TimersWidget() {
   const { runs } = useTimers()
   return runs.length ? (
-    runs.map((r) => <Readout run={r} key={r.id} />)
+    runs
+      .filter((r) => r.kind !== 'pomodoro')
+      .map((r) => <Readout run={r} key={r.id} />)
   ) : (
     <small>No timers running</small>
   )
@@ -57,21 +59,9 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
   switch (name) {
     case 'Today': {
       const tasks = data.tasks.filter((t) => inPlanner(t, now))
-      const done = data.tasks.filter(
-        (t) =>
-          !t.deleted_at &&
-          t.completed_at &&
-          t.status === 'done' &&
-          dayKey(new Date(t.completed_at)) === dayKey(now)
-      ).length
       const top = tasks.filter((t) => t.top_priority_date === dayKey(now))
       return (
         <div>
-          <Stat
-            label="completed"
-            value={done + '/' + (done + tasks.length)}
-            ratio={done / (done + tasks.length || 1)}
-          />
           {!!top.length && <small>Top priorities</small>}
           {top.map((t) => (
             <TaskRow key={t.id} task={t} />

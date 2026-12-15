@@ -421,15 +421,7 @@ export function Tasks({
       <div className="split">
         <div>
           <Tabs label="Task groups">
-            {[
-              'Today',
-              'Upcoming',
-              'Someday',
-              'Done',
-              'All',
-              'Overdue',
-              'Snoozed',
-            ].map((name) => (
+            {['Today', 'Upcoming', 'Someday', 'Done'].map((name) => (
               <button
                 key={name}
                 aria-pressed={name === filter}
@@ -460,6 +452,25 @@ export function Tasks({
                     {c.name}
                   </option>
                 ))}
+            </select>
+            <select
+              aria-label="Task group"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              {[
+                'All',
+                'Overdue',
+                'Today',
+                'Upcoming',
+                'Someday',
+                'Snoozed',
+                'Done',
+              ].map((g) => (
+                <option key={g} value={g}>
+                  {g === 'All' ? 'All tasks' : g}
+                </option>
+              ))}
             </select>
             <select
               aria-label="Filter by priority"
@@ -543,16 +554,20 @@ export function Tasks({
               }
               onChange={(v) =>
                 void w
-                  .save([
-                    {
-                      table: 'tasks',
-                      row: {
-                        ...current,
-                        priority:
-                          v === 'L' ? 'low' : v === 'M' ? 'med' : 'high',
+                  .save(
+                    [
+                      {
+                        table: 'tasks',
+                        row: {
+                          ...current,
+                          priority:
+                            v === 'L' ? 'low' : v === 'M' ? 'med' : 'high',
+                        },
                       },
-                    },
-                  ])
+                    ],
+                    'Task updated',
+                    [{ table: 'tasks', row: current }]
+                  )
                   .catch((e) => w.report(String(e)))
               }
             />

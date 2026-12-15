@@ -118,7 +118,9 @@ export function Button({
 export function Input(props: ComponentProps<'input'>) {
   return (
     <span className="prompt-input">
-      <span aria-hidden="true">&gt;</span>
+      {(props.type === 'search' || props.id === 'task-search') && (
+        <span aria-hidden="true">&gt;</span>
+      )}
       <input {...props} />
     </span>
   )

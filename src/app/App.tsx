@@ -84,9 +84,10 @@ function Workspace({
     else if (
       !tabs.includes(page) &&
       window.matchMedia('(max-width:760px)').matches
-    )
+    ) {
+      setPage('Home')
       setSheet(true)
-    else setPage('Home')
+    } else setPage('Home')
   }, [page])
   useNativeBack(goBack)
   useEffect(() => {
@@ -255,27 +256,6 @@ function Workspace({
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />
-              ) : page === 'More' ? (
-                <div className="tool-stack">
-                  <h1>More</h1>
-                  <div className="tools-grid">
-                    {pages
-                      .filter((p) => !tabs.includes(p))
-                      .map((p) => {
-                        const Icon = links[p]
-                        return (
-                          <button
-                            className="card"
-                            key={p}
-                            onClick={() => setPage(p)}
-                          >
-                            <Icon />
-                            {p}
-                          </button>
-                        )
-                      })}
-                  </div>
-                </div>
               ) : page === 'Clocks' ? (
                 <Clocks />
               ) : page === 'Weather' ? (

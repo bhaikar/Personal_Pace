@@ -125,11 +125,13 @@ const zone = z.string().refine((timeZone) => {
     return false
   }
 })
+export const presets = ['slate', 'terminal'] as const
 export const themes = ['system', 'dark', 'light'] as const
 export const accents = ['default', 'green', 'amber', 'cyan', 'blue'] as const
 export const settingsSchema = z
   .object({
     dailyFocusTarget: z.int().nonnegative().nullable(),
+    preset: z.enum(presets),
     theme: z.enum(themes),
     accent: z.enum(accents),
     clocks: z.array(zone).refine((a) => new Set(a).size === a.length),

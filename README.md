@@ -4,13 +4,15 @@ A personal task manager and daily planner built for a static Vercel site and a h
 
 ## Appearance
 
-Under **Settings → Appearance**, choose **system** (default), **dark** or **light** paper. Green is the default accent. Amber, cyan and blue are available in both themes. Theme and accent use separate fields in the existing synced preferences. The last applied colors are cached for startup. The font and CRT switch stay on this device. JetBrains Mono is bundled for offline use. Choose **system** under font for your device's monospace face. CRT is off initially and adds scanlines and glow only to the mark and large readouts. System reduced motion disables the cursor blink and animated effects.
+Pace opens with **Slate** and follows the system color mode. Under **Settings → Appearance** select dark, light or system. Slate uses rounded charcoal or light cards with blue highlights. **Terminal** uses compact corners, tinted surfaces and green highlights. Accent **Default** follows the preset. Explicit blue, green, amber and cyan overrides apply to both presets. Preset, mode and accent sync independently.
 
-Tap **: cmd** or press `:` outside a text field or `Ctrl+K`. Type part of a name, move with the arrow keys, then use Enter. Escape closes the palette. **New task** and **New note** open their editors. **Start timer** starts the current countdown (four minutes on first open). **Drop a coin** opens active jars for a check-in. `N` and `/` still open task creation and search.
+**Daily focus target (minutes)** defaults to 120. Press Enter or leave the field to save a whole number. Clear it or enter zero to show just the logged minutes. The preference syncs independently of appearance. Home totals today's logged task focus sessions, compares this week's study time to the sum of active subject targets, and counts active dated goals that are on track or ahead. The hero starts focus for the next scheduled task, falling back to a priority or another task on today's plan.
 
-On a laptop, focus a task row for its details, open a goal to switch between jars, or select a note, checklist or subject from the left pane. On a phone, use the numbered windows above the sync and clock line. Check the [before and after gallery](docs/terminal/README.md) for both sizes.
+JetBrains Mono is included offline at weights 300, 400, 500 and 700. Font choice and the optional Terminal-only CRT effect stay on this device. Reduced motion disables animated effects.
 
-To test sync, change the accent on one signed-in device and the theme on another, reconnect both and verify both choices persist. Confirm the font and CRT remain independent. On Android, cold-start in each system theme, then change the theme inside Pace and check the system bars and gesture area.
+Use **:_**, `:` outside a field or Ctrl+K to jump to any screen or run a quick action. Use arrows, Enter and Escape in the palette. N creates a task and / focuses search. More opens the additional tools on phones. On desktop use the palette for tools outside the sidebar. Choose a goal tile to feature it, then open its title for history and editing. Task group and priority filters remain available alongside the main tabs.
+
+[Compare Home, Goals, Tasks and Timers in both modes and widths](docs/slate/README.md). To test sync, change the preset on one device and the focus target on another, reconnect both and verify both values persist. Check Android launch graphics, system bars and gesture clearance on hardware.
 
 ## Everyday Tools
 

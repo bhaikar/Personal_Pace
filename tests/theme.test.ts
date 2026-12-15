@@ -32,6 +32,17 @@ for (const preset of ['slate', 'terminal'])
             for (const [, name, value] of body.matchAll(/--([\w-]+):([^;]+);/g))
               vars.set(name, value)
           }
+          const blue = theme === 'dark' ? '#0a84ff' : '#0a6cff'
+          const green = theme === 'dark' ? '#3ddc84' : '#0b7a3b'
+          const expected = new Map([
+            ['default', preset === 'slate' ? blue : green],
+            ['blue', blue],
+            ['green', green],
+            ['amber', '#ffb000'],
+            ['cyan', '#4fd1ff'],
+          ])
+          expect(vars.get('accent')).toBe(expected.get(accent))
+          expect(vars.get('card')).toBe(preset === 'slate' ? '18px' : '2px')
           function color(name: string): number {
             const v = vars.get(name)!
             return v.startsWith('var') ? color(v.slice(6, -1)) : luminance(v)
@@ -68,11 +79,21 @@ it('merges offline appearance patches independently and retains unrelated settin
     })
   const current = combine(
     combine(undefined, row(1, { hour12: true, theme: 'dark' })),
-    row(3, { accent: 'blue' })
+    row(3, { accent: 'blue', dailyFocusTarget: null })
   )
-  const result = combine(current, row(2, { accent: 'amber', theme: 'light' }))
+  const result = combine(
+    current,
+    row(2, {
+      accent: 'amber',
+      theme: 'light',
+      preset: 'terminal',
+      dailyFocusTarget: 60,
+    })
+  )
   expect(result.settings).toMatchObject({
     hour12: true,
+    preset: 'terminal',
+    dailyFocusTarget: null,
     theme: 'light',
     accent: 'blue',
   })

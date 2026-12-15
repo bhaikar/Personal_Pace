@@ -1,4 +1,4 @@
-import { dailyFocusTarget } from '../data/model'
+import { presets, dailyFocusTarget } from '../data/model'
 import { themes, accents } from '../data/model'
 import { preference } from '../data/preferences'
 import type { Appearance } from '../app/theme'
@@ -62,6 +62,17 @@ export function Settings({ appearance }: { appearance: Appearance }) {
       <div className="stack settings">
         <Panel caption="Appearance" className="tool-stack">
           <div>
+            <small>Preset · synced</small>
+            <SegmentedControl
+              label="Preset"
+              options={presets}
+              value={appearance.preset}
+              onChange={(preset) =>
+                void act(() => w.save([preference(w.owner, { preset })]))
+              }
+            />
+          </div>
+          <div>
             <small>theme · synced</small>
             <SegmentedControl
               options={themes}
@@ -92,13 +103,15 @@ export function Settings({ appearance }: { appearance: Appearance }) {
               onChange={appearance.setFont}
             />
           </div>
-          <Button
-            role="switch"
-            aria-checked={appearance.crt}
-            onClick={() => appearance.setCrt(!appearance.crt)}
-          >
-            CRT · this device [{appearance.crt ? 'on' : 'off'}]
-          </Button>
+          {appearance.preset === 'terminal' && (
+            <Button
+              role="switch"
+              aria-checked={appearance.crt}
+              onClick={() => appearance.setCrt(!appearance.crt)}
+            >
+              CRT · this device [{appearance.crt ? 'on' : 'off'}]
+            </Button>
+          )}
           <label>
             Daily focus target (minutes)
             <input

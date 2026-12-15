@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { isNative } from '../platform'
-import { themes, accents, type Preferences } from '../data/model'
+import { themes, presets, accents, type Preferences } from '../data/model'
 const barColors = registerPlugin<{
   apply: (colors: { background: string; surface: string }) => Promise<void>
 }>('PaceBarColors')
@@ -13,8 +13,9 @@ function cached<T extends string>(key: string, values: readonly T[]) {
 }
 export function useTheme() {
   const [theme, setTheme] = useState(() => cached('pace-theme', themes))
+  const [preset, setPreset] = useState(() => cached('pace-preset', presets))
   const [accent, setAccent] = useState(() =>
-    cached('pace-accent', ['default', ...accents] as const)
+    cached('pace-accent-override', accents)
   )
   const [font, setFont] = useState(() =>
     cached('pace-font', ['jetbrains', 'system'] as const)
@@ -25,12 +26,14 @@ export function useTheme() {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.font = font
-    root.dataset.crt = crt ? 'on' : 'off'
+    root.dataset.preset = preset
+    localStorage.setItem('pace-preset', preset)
+    root.dataset.crt = crt && preset === 'terminal' ? 'on' : 'off'
     root.dataset.accent = accent
     localStorage.setItem('pace-font', font)
-    localStorage.setItem('pace-crt', root.dataset.crt)
-    localStorage.setItem('pace-accent', accent)
-  }, [font, crt, accent])
+    localStorage.setItem('pace-crt', crt ? 'on' : 'off')
+    localStorage.setItem('pace-accent-override', accent)
+  }, [font, crt, accent, preset])
   useEffect(() => {
     localStorage.setItem('pace-theme', theme)
     const media = matchMedia('(prefers-color-scheme: dark)')
@@ -61,16 +64,35 @@ export function useTheme() {
       requestAnimationFrame(() => void SplashScreen.hide().catch(console.warn))
     media.addEventListener('change', apply)
     return () => media.removeEventListener('change', apply)
-  }, [theme])
-  return { theme, setTheme, accent, setAccent, font, setFont, crt, setCrt }
+  }, [theme, preset])
+  return {
+    preset,
+    setPreset,
+    theme,
+    setTheme,
+    accent,
+    setAccent,
+    font,
+    setFont,
+    crt,
+    setCrt,
+  }
 }
 export type Appearance = ReturnType<typeof useTheme>
 export function useSharedAppearance(
   settings: Preferences | undefined,
-  { setTheme, setAccent }: Appearance
+  { setTheme, setAccent, setPreset }: Appearance
 ) {
   useEffect(() => {
+    if (settings?.preset) setPreset(settings.preset)
     if (settings?.theme) setTheme(settings.theme)
     if (settings?.accent) setAccent(settings.accent)
-  }, [settings?.theme, settings?.accent, setTheme, setAccent])
+  }, [
+    settings?.preset,
+    setPreset,
+    settings?.theme,
+    settings?.accent,
+    setTheme,
+    setAccent,
+  ])
 }
