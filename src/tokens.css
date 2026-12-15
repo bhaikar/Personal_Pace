@@ -1,0 +1,114 @@
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--border);
+  --color-muted: var(--label);
+  --color-accent: var(--accent-text);
+  --color-ink: var(--text);
+  --color-on-accent: var(--on-accent);
+}
+:root {
+  color-scheme: dark;
+  --bg: #0b0d0b;
+  --surface: #111411;
+  --raised: #181c18;
+  --border: #2a302a;
+  --text: #d7e0d7;
+  --muted: #7d897d;
+  --accent: #3ddc84;
+  --on-accent: #06100a;
+  --warn: #f5b942;
+  --danger: #ff5f56;
+  --info: #4fd1ff;
+  --label: #939f93;
+  --accent-text: var(--accent);
+  --ink: var(--text);
+  --line: var(--border);
+  --green: var(--accent-text);
+  --pale: var(--raised);
+  --amber: var(--warn);
+  --display: clamp(2rem, 5vw, 4rem);
+  --title: clamp(1.4rem, 3vw, 2rem);
+  --body: 0.9375rem;
+  --caption: 0.8125rem;
+  --mono: ui-monospace, Consolas, monospace;
+  font-family: 'JetBrains Mono', var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bg);
+  accent-color: var(--accent-text);
+}
+:root[data-font='system'] {
+  font-family: var(--mono);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f1e8;
+  --surface: #ebe7da;
+  --raised: #e2ddcd;
+  --border: #c9c3ae;
+  --text: #1d211d;
+  --muted: #6b6f63;
+  --accent: #0b7a3b;
+  --on-accent: #f4f1e8;
+  --label: #565b50;
+  --accent-text: #086433;
+  --warn: #774700;
+  --danger: #9d2825;
+  --info: #005973;
+}
+:root[data-accent='amber'] {
+  --accent: #ffb000;
+  --on-accent: #06100a;
+}
+:root[data-accent='cyan'] {
+  --accent: #4fd1ff;
+  --on-accent: #06100a;
+}
+:root[data-accent='blue'] {
+  --accent: #0a84ff;
+  --on-accent: #06100a;
+  --accent-text: #60abff;
+}
+:root[data-theme='light'][data-accent='amber'] {
+  --accent-text: var(--warn);
+}
+:root[data-theme='light'][data-accent='cyan'] {
+  --accent-text: var(--info);
+}
+:root[data-theme='light'][data-accent='blue'] {
+  --accent-text: #004f9c;
+}
+body {
+  font-size: var(--body);
+}
+h1,
+h2,
+h3 {
+  letter-spacing: normal;
+}
+h1 {
+  font-size: var(--title);
+}
+h2 {
+  font-size: 1.1rem;
+}
+small,
+.meta {
+  font-size: var(--caption);
+  color: var(--label);
+}
+.primary,
+.brand-mark,
+.pills button[aria-pressed='true'],
+nav button[aria-current='page'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
