@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 export function Panel({
@@ -38,31 +39,68 @@ export function Tile({
     </Button>
   )
 }
-export function Bar({ ratio }: { ratio: number }) {
-  const percent = Math.round(100 * Math.max(0, Math.min(1, ratio))),
-    n = Math.round(percent / 10)
+export const Card = Panel
+export function HeroCard({ children }: { children: ReactNode }) {
+  return <section className="hero">{children}</section>
+}
+export function ListRow({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
   return (
-    <span className="bar text-accent">
-      <span aria-hidden="true">
-        [{'█'.repeat(n)}
-        {'░'.repeat(10 - n)}]{' '}
-      </span>
-      {percent}%
+    <div className="list-row">
+      <small>{label}</small>
+      {children}
+    </div>
+  )
+}
+export function Icon({ glyph: Glyph }: { glyph: LucideIcon }) {
+  return <Glyph aria-hidden size={26} strokeWidth={1.8} />
+}
+export function CircleCheckbox(props: ComponentProps<'input'>) {
+  return <input {...props} type="checkbox" className="circle" />
+}
+export function ProgressBar({
+  ratio,
+  ticks = [],
+}: {
+  ratio: number
+  ticks?: number[]
+}) {
+  const value = Math.max(0, Math.min(100, ratio * 100))
+  return (
+    <span
+      className="meter"
+      role="meter"
+      aria-label="Progress"
+      aria-valuenow={Math.round(value)}
+    >
+      <i style={{ width: value + '%' }} />
+      {ticks.map((t, i) => (
+        <em key={i} style={{ left: 100 * t + '%' }} />
+      ))}
     </span>
   )
 }
+export const Bar = ProgressBar
 export function Stat({
-  value,
   label,
+  value,
+  subtitle,
   ratio,
 }: {
-  value: ReactNode
   label: string
+  value: ReactNode
+  subtitle?: ReactNode
   ratio?: number
 }) {
   return (
     <div className="stat">
-      <small>{label}</small>
+      <b>{label}</b>
+      <small>{subtitle}</small>
       <strong>{value}</strong>
       {ratio !== undefined && <Bar ratio={ratio} />}
     </div>
@@ -93,7 +131,7 @@ export function Tabs({
   label: string
 }) {
   return (
-    <div className="pills" role="group" aria-label={label}>
+    <div className="tabs" role="group" aria-label={label}>
       {children}
     </div>
   )
@@ -110,7 +148,7 @@ export function SegmentedControl<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <Tabs label={label}>
+    <div role="group" aria-label={label} className="segments">
       {options.map((v) => (
         <Button
           key={v}
@@ -121,7 +159,7 @@ export function SegmentedControl<T extends string>({
           {v}
         </Button>
       ))}
-    </Tabs>
+    </div>
   )
 }
 export function Chip({
