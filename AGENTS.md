@@ -1,8 +1,12 @@
 # Pace project handoff
 
-Last updated 2026-12-16. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-17. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Current checkpoint
+
+Android widgets step A adds WidgetBridge, private snapshot storage and authenticated routes through the non-exported WidgetEntry alias. No providers yet. Wait for the workspace cache before consuming widget taps. Preserve an existing Pomodoro when opening Focus. Never serialize full rows, credentials or settings. Test with npm test and npm run android:debug.
+
+Home prefers the next scheduled task. Android widgets use the shared priority-first todaysFocus(data.tasks, now) in src/lib/widgets.ts. Leave Home unchanged until requested. Step B should recheck completed_at on every update and approximately every 30 minutes with the provider refresh interval. Keep the golden jar for 24 hours from completion, then fall back to the first active goal. Archived and deleted goals switch immediately. No exact alarms or network for widgets. Test Android cold and warm taps and launcher sizing once providers exist.
 
 Home header checkpoint `fda04f3` was verified on GitHub main. All 74 tests, strict TypeScript, the production PWA build, Capacitor sync, Android debug assembly and APK signature verification passed. The APK contains the same hashed JS and CSS filenames as the web build. Physical phone testing and live V3 sync between phone and PC remain open. Vercel deployment still needs authorization.
 

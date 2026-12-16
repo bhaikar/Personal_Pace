@@ -119,9 +119,9 @@ function GoalForm({ goal, close }: { goal: Goal; close: () => void }) {
     </Dialog>
   )
 }
-export function Goals() {
+export function Goals({ initialGoal = '' }: { initialGoal?: string }) {
   const w = useWorkspace(),
-    [selected, select] = useState(''),
+    [selected, select] = useState(initialGoal),
     [draft, setDraft] = useState<Goal | null>(null)
   const goals = w.data.goals.filter((g) => !g.deleted_at),
     goal = goals.find((g) => g.id === selected)

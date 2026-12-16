@@ -1,3 +1,5 @@
+import { WidgetSync, useWidgetLogout } from './WidgetSync'
+import { isNative } from '../platform'
 import { Palette } from './Palette'
 import { Dialog, BottomSheet } from './Dialog'
 import { Toast, Button, Icon } from './ui'
@@ -65,7 +67,16 @@ function Workspace({
   owner,
   ...appearance
 }: { owner: string } & ReturnType<typeof useTheme>) {
-  const { data, save: write, status, error, live } = useStore(owner)
+  const [goalLink, setGoalLink] = useState({ id: '', sequence: 0 })
+  const {
+    data,
+    save: write,
+    status,
+    error,
+    live,
+    ready,
+    realtimeVersion,
+  } = useStore(owner)
   useSharedAppearance(data.user_settings[0]?.settings, appearance)
   const [page, setPage] = useState<Page>('Home'),
     [now, setNow] = useState(() => new Date())
@@ -91,6 +102,7 @@ function Workspace({
   }, [page])
   useNativeBack(goBack)
   useEffect(() => {
+    if (page !== 'Goals' && goalLink.id) setGoalLink({ id: '', sequence: 0 })
     window.scrollTo(0, 0)
   }, [page])
   const [sheet, setSheet] = useState(false)
@@ -185,6 +197,31 @@ function Workspace({
         value={{ owner, data, save, edit: setEditor, add, finish, report }}
       >
         <TimerProvider>
+          {isNative() && ready && (
+            <WidgetSync
+              now={now}
+              realtimeVersion={realtimeVersion}
+              navigate={(target) => {
+                setSheet(false)
+                showPalette(false)
+                showCoin(false)
+                setEditor(target.page === 'Tasks' ? target.task : null)
+                if (target.page === 'Goals') {
+                  setGoalLink((old) => ({
+                    id: target.goal ?? '',
+                    sequence: old.sequence + 1,
+                  }))
+                } else setGoalLink({ id: '', sequence: 0 })
+                setPage(target.page)
+                if (target.page === 'Today')
+                  requestAnimationFrame(() =>
+                    document
+                      .querySelector('.focus-card')
+                      ?.scrollIntoView({ block: 'center' })
+                  )
+              }}
+            />
+          )}
           <div className="shell">
             <aside>
               <b>~/pace</b>
@@ -273,7 +310,7 @@ function Workspace({
               ) : page === 'Today' ? (
                 <Today now={now} />
               ) : page === 'Goals' ? (
-                <Goals />
+                <Goals key={goalLink.sequence} initialGoal={goalLink.id} />
               ) : page === 'Settings' ? (
                 <Settings appearance={appearance} />
               ) : page === 'Stats' ? (
@@ -375,6 +412,7 @@ function Workspace({
 export default function App() {
   const appearance = useTheme()
   const { user, resetting, finish } = useIdentity()
+  useWidgetLogout(user)
   if (resetting) return <ResetPassword finish={finish} />
   return user === undefined ? (
     <main className="auth">

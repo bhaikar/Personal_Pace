@@ -69,6 +69,7 @@ export function useStore(owner: string) {
     bus = useRef<BroadcastChannel | null>(null)
   const [state, setState] = useState(online() ? 'Syncing' : 'Offline'),
     [error, setError] = useState('')
+  const realtimeVersion = useRef(0)
   const [live, setLive] = useState(false)
   const publish = useCallback(
     (snapshot: Snapshot) => {
@@ -158,7 +159,10 @@ export function useStore(owner: string) {
       channel = channel.on(
         'postgres_changes',
         { event: '*', schema: 'public', table, filter: 'user_id=eq.' + owner },
-        refresh,
+        () => {
+          realtimeVersion.current++
+          refresh()
+        },
       )
     channel.subscribe((status) => {
       if (closed) return
@@ -198,6 +202,8 @@ export function useStore(owner: string) {
   const snapshot = query.data
   return {
     data: snapshot ? visible(snapshot) : empty(),
+    realtimeVersion: realtimeVersion.current,
+    ready: snapshot !== undefined,
     save: mutation.mutateAsync,
     status: state === 'Synced' && snapshot?.pending.length ? 'Syncing' : state,
     error: error || query.error?.message,

@@ -19,6 +19,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity-alias
+            android:name=".WidgetEntry"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

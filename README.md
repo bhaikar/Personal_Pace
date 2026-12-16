@@ -43,6 +43,14 @@ On Android, open Timers and grant notification permission on Android 13+ and **A
 
 Browser alerts need an open app. Sound and notifications depend on browser permissions and user interaction. A suspended tab catches up on return. Screen wake locks are best effort. Settings controls timer sound and Android haptics separately.
 
+## Widgets
+
+Android checkpoint A adds the local data bridge. No Pace entry appears in the launcher widget picker yet. Coin jar arrives in step B and Today's focus in steps C and D. The browser and PWA do not publish widget data.
+
+The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, theme and update time. Signing out clears it. Widgets will read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
+
+To check the bridge on a debug installation, sign in, pin a task for today, then return to the Android home screen. Run `adb shell run-as com.personal.pace ls -l shared_prefs/pace_widgets.xml` to check the file timestamp without printing private data. Edit the pinned title and repeat. The timestamp should advance.
+
 ## Mobile app
 
 Pace for Android uses Capacitor 8, package `com.personal.pace`, and the same Vite output, database, Auth and Realtime as the Vercel site. Keep Vercel on `npm run build` and output directory `dist`. The browser registers the PWA service worker. The Android WebView serves packaged files locally and skips registration. Redeploying Vercel does not update installed APKs.
