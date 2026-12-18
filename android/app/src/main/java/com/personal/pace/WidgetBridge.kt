@@ -29,6 +29,16 @@ class WidgetBridge : Plugin() {
     }
 
     @PluginMethod
+    fun pinJar(call: PluginCall) {
+        val manager = AppWidgetManager.getInstance(context)
+        val component = android.content.ComponentName(context, CoinJarWidget::class.java)
+        val requested = android.os.Build.VERSION.SDK_INT >= 26 &&
+            manager.isRequestPinAppWidgetSupported &&
+            manager.requestPinAppWidget(component, null, null)
+        call.resolve(JSObject().put("requested", requested))
+    }
+
+    @PluginMethod
     fun publish(call: PluginCall) {
         val prefs = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         // A null snapshot removes all displayed data on sign-out.

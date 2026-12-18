@@ -5,6 +5,8 @@ import { SegmentedControl, ProgressBar } from '../../app/ui'
 import { Tile, Button } from '../../app/ui'
 import { itemColors } from '../../app/itemColors'
 import { useState } from 'react'
+import { isNative } from '../../platform'
+import { pinJar } from '../../app/WidgetSync'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { Dialog } from '../../app/Dialog'
 import { useWorkspace } from '../../app/workspace'
@@ -194,6 +196,9 @@ export function Goals({ initialGoal = '' }: { initialGoal?: string }) {
         <>
           <header className="page-head">
             <h1>Goals</h1>
+            {isNative() && (
+              <Button onClick={() => void pinJar(w.report)}>Add widget</Button>
+            )}
             <Button className="round" aria-label="New goal" onClick={create}>
               <Plus />
             </Button>

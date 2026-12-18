@@ -1,0 +1,16 @@
+<resources>
+    <string name="coin_jar">Coin Jar</string>
+    <string name="coin_jar_description">Track a Pace goal and tap to open it.</string>
+    <string name="jar_next">Next goal</string>
+    <string name="jar_empty">Choose a goal</string>
+    <string name="jar_signed_out">Sign in to Pace</string>
+    <string name="jar_complete">Done</string>
+    <color name="jar_dark">#1F1F22</color>
+    <color name="jar_light">#FFFFFF</color>
+    <color name="jar_ink">#18181B</color>
+    <color name="jar_blue">#0964C4</color>
+    <color name="jar_sky">#68B3FF</color>
+    <color name="jar_coin">#F5C04A</color>
+    <color name="jar_edge">#B8860B</color>
+    <color name="jar_bronze">#885600</color>
+</resources>

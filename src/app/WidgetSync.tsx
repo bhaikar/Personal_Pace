@@ -8,6 +8,7 @@ import { start } from '../lib/timers'
 import { isNative } from '../platform'
 
 interface Bridge {
+  pinJar(): Promise<{ requested: boolean }>
   publish(options: { snapshot?: string }): Promise<void>
   addListener(
     event: 'route',
@@ -15,6 +16,12 @@ interface Bridge {
   ): Promise<PluginListenerHandle>
 }
 const bridge = registerPlugin<Bridge>('WidgetBridge')
+
+export async function pinJar(report: (message: string) => void) {
+  const result = await bridge.pinJar().catch(() => null)
+  if (!result?.requested)
+    report('Long-press your home screen and choose Widgets → Pace → Coin Jar.')
+}
 
 function publish(snapshot?: string) {
   if (isNative())

@@ -45,7 +45,15 @@ Browser alerts need an open app. Sound and notifications depend on browser permi
 
 ## Widgets
 
-Android checkpoint A adds the local data bridge. No Pace entry appears in the launcher widget picker yet. Coin jar arrives in step B and Today's focus in steps C and D. The browser and PWA do not publish widget data.
+### Coin Jar for Android
+
+Install the Step B APK, sign in, then open **Goals → Add widget** and confirm placement. You can also long-press an empty space on your Android home screen and choose **Widgets → Pace → Coin Jar**. Start at 2×2 and long-press to resize. The Step A test APK predates the launcher widget.
+
+Tap the jar to open its goal. When several goals are available, use **⇄** to cycle through them. Each widget remembers its own choice. An empty jar opens Goals. Check in from Pace, return to the launcher and check the percentage and coin pile. Completion turns the jar gold for 24 hours. At the next update after expiry, the widget falls back to the first active goal. Android schedules refreshes roughly every 30 minutes and may delay them to save power. Archiving or deleting a goal switches jars when Pace publishes the change.
+
+To test navigation, tap the widget while Pace is in the background. Repeat after swiping Pace out of Recents. Check the goal title in both cases. Sign out to clear the widget contents.
+
+### Local data bridge
 
 The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, theme and update time. Signing out clears it. Widgets will read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
 

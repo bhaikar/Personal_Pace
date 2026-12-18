@@ -24,6 +24,16 @@
             android:exported="false"
             android:targetActivity=".MainActivity" />
 
+        <receiver
+            android:name=".CoinJarWidget"
+            android:exported="false"
+            android:label="@string/coin_jar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/coin_jar_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
