@@ -1,0 +1,93 @@
+name: Pace web updates
+on:
+  push:
+    branches: [main, beta]
+  workflow_dispatch:
+    inputs:
+      rollback_drill:
+        description: Publish a signed beta boot failure (beta branch only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ota-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  PACE_CHANNEL: ${{ github.ref == 'refs/heads/main' && 'production' || 'beta' }}
+  PACE_SEQUENCE: ${{ github.run_number }}
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run guard
+        env:
+          PACE_BEFORE: ${{ github.event.before }}
+      - run: npx --no-install tsc --noEmit
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Package tested web assets
+        env:
+          DRILL: ${{ inputs.rollback_drill }}
+        run: |
+          if [ "$DRILL" = true ]; then
+            test "$GITHUB_REF" = refs/heads/beta
+            printf '%s' '<!doctype html><title>Beta recovery test</title><p>Testing automatic recovery…</p>' > dist/index.html
+          fi
+          jar --create --no-manifest --file web.zip -C dist .
+          node -e "const p=require('./package.json');require('fs').writeFileSync('metadata.json',JSON.stringify({version:p.version,minimum:p.minNativeVersionCode}))"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: vars.PACE_OTA_ENABLED == 'true'
+        with:
+          name: web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            web.zip
+            metadata.json
+          if-no-files-found: error
+          retention-days: 1
+      - if: vars.PACE_OTA_ENABLED != 'true'
+        run: echo 'Tests passed. Publishing disabled until signing and Storage are provisioned.' >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: test
+    if: vars.PACE_OTA_ENABLED == 'true' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Only main supplies the signing tool, even for a beta artifact.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: payload
+      - name: Sign encrypted zip and publish pointer last
+        run: node scripts/publish.mjs
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          OTA_PUBLISH_EMAIL: ${{ secrets.OTA_PUBLISH_EMAIL }}
+          OTA_PUBLISH_PASSWORD: ${{ secrets.OTA_PUBLISH_PASSWORD }}
+          OTA_SIGNING_PRIVATE_KEY: ${{ secrets.OTA_SIGNING_PRIVATE_KEY }}
+          OTA_MANIFEST_PRIVATE_KEY: ${{ secrets.OTA_MANIFEST_PRIVATE_KEY }}
+          OTA_BUNDLE_PUBLIC: ${{ vars.OTA_BUNDLE_PUBLIC }}
+          OTA_MANIFEST_PUBLIC: ${{ vars.OTA_MANIFEST_PUBLIC }}
