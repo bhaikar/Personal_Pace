@@ -1,11 +1,18 @@
+import { useState } from 'react'
 import { Button, Panel, SegmentedControl, Toast } from '../app/ui'
 import { check, activate } from './runtime'
 import { build, channels, selectChannel, toggleImmediate, useUpdates } from './device'
 
 export function UpdateNotice() {
   const s = useUpdates()
-  if (!s.available || !s.immediate || s.busy) return null
-  return <Toast><button onClick={() => void activate(false)}>Update ready, tap to restart</button></Toast>
+  const [hidden, hide] = useState(0)
+  if (!s.available || !s.immediate || s.busy || (hidden && hidden === s.last)) return null
+  return <Toast>
+    <button onClick={() => void activate(false)}>
+      {s.message.startsWith('Finish timers') ? s.message : 'Update ready, tap to restart'}
+    </button>
+    <button aria-label="Dismiss update notice" onClick={() => hide(s.last)}>×</button>
+  </Toast>
 }
 
 export function UpdatesPanel() {
@@ -14,7 +21,7 @@ export function UpdatesPanel() {
     <Panel caption="Updates" className="tool-stack">
       <small>
         Bundle {build.version}{build.sequence && '+' + build.sequence}
-        {' · '}{build.channel} · Android {s.code || '…'}
+        {' · '}{build.channel} · Android versionCode {s.code || '…'}
       </small>
       <small>Built {new Date(build.built).toLocaleString()}</small>
       <SegmentedControl label="Update channel" options={channels}

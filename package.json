@@ -10,6 +10,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "setup:release": "node scripts/setup.mjs",
+    "ota:rehearse": "node scripts/rehearse.mjs",
     "guard": "node scripts/guard.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",

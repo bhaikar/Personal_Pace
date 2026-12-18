@@ -1,6 +1,6 @@
 import { App } from '@capacitor/app'
 import { registerPlugin } from '@capacitor/core'
-import { CapacitorUpdater as updater } from '@capgo/capacitor-updater'
+import type { CapacitorUpdaterPlugin } from '@capgo/capacitor-updater'
 import { z } from 'zod'
 import { backend } from '../data/client'
 import { patch, status } from './device'
@@ -18,6 +18,7 @@ const pendingKey = 'pace-ota-pending'
 const trialKey = 'pace-ota-trial'
 const blockedKey = 'pace-ota-rejected'
 const storage = () => backend().storage.from('pace-updates')
+let updater: CapacitorUpdaterPlugin
 let key = ''
 let foreground = true
 let interacted = false
@@ -34,11 +35,15 @@ const pending = z.object({ id: z.string(), signed: envelope })
 function safe() {
   let timers = 0
   let editing = !!document.querySelector(
-    'dialog[open], [contenteditable=true], input:focus, textarea:focus, select:focus, [data-pace-dirty]'
-  )
+    'dialog[open], [contenteditable=true], input:focus, textarea:focus, select:focus'
+  ) || Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    '[data-pace-dirty]'
+  )).some(field => Boolean(field.value))
   for (const name of Object.keys(localStorage)) {
     if (name.startsWith('pace-timers-')) {
       timers += z.array(z.unknown()).parse(JSON.parse(localStorage.getItem(name) ?? '[]')).length
+    } else if (name.startsWith('pace-focus-') && !localStorage.getItem('pace-timers-' + name.slice(11))) {
+      timers++
     }
     if (name.startsWith('pace-draft-')) editing = true
   }
@@ -105,7 +110,8 @@ export async function check(manual = false) {
     const release = await verify(signed, key, s.channel)
     const decision = allowed(release)
     if (decision !== 'ok') {
-      patch({ incompatible: decision === 'apk', message: decision === 'apk' ? '' : 'Release blocked.' })
+      localStorage.removeItem(pendingKey)
+      patch({ available: false, incompatible: decision === 'apk', message: decision === 'apk' ? '' : 'Release blocked.' })
       return
     }
     const version = releaseName(release)
@@ -114,7 +120,8 @@ export async function check(manual = false) {
       patch({ message: 'Up to date.', incompatible: false })
       return
     }
-    if ((await staged())?.hash !== release.hash) {
+    const previous = await staged().catch(() => undefined)
+    if (previous?.hash !== release.hash) {
       const path = label() + '/' + release.sequence + '-' + release.hash + '.zip'
       const result = await storage().createSignedUrl(path, 300)
       if (result.error) throw Error('Unavailable')
@@ -128,6 +135,8 @@ export async function check(manual = false) {
           bundle.status === 'error' || s.channel !== status().channel) throw Error('Wrong artifact')
       localStorage.setItem(floorKey(), String(release.sequence))
       localStorage.setItem(pendingKey, JSON.stringify({ id: bundle.id, signed }))
+      if (previous && previous.id !== bundle.id && previous.id !== current.id)
+        await updater.delete({ id: previous.id }).catch(() => undefined)
     }
     patch({ available: true, incompatible: false, message: 'Verified update ready.' })
   } catch {
@@ -138,6 +147,8 @@ export async function check(manual = false) {
 }
 
 export async function initialize() {
+  // Importing this module patches history, so load it only in the Android shell.
+  updater = (await import('@capgo/capacitor-updater')).CapacitorUpdater
   const { bundle } = await updater.notifyAppReady()
   await native.confirmed()
   const [info, device, failure] = await Promise.all([App.getInfo(), native.info(), updater.getFailedUpdate()])
@@ -178,7 +189,7 @@ export function observeEdits() {
   document.addEventListener('input', event => {
     const field = event.target
     if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
-      if (!field.closest('.settings') && field.type !== 'search') {
+      if (field.type !== 'search' && field.type !== 'number') {
         field.toggleAttribute('data-pace-dirty', Boolean(field.value))
       }
     }

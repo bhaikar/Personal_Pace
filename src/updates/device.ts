@@ -1,5 +1,5 @@
-import { channels, type Channel } from './policy'
-export { channels }
+import type { Channel } from './policy'
+export { channels } from './policy'
 import { useSyncExternalStore } from 'react'
 
 declare const __PACE_BUILD__: {

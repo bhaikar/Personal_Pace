@@ -4,6 +4,10 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+Live updates E documents the [release procedure](README.md#live-updates). Checkpoint commits A 48cc77b, B 6c5c061, C 3c7d909 and D 099e93b are on main. The private GitHub CI test builds passed at C and D with publishing gated off. Local checks passed 88 tests, strict TypeScript, PWA, Android widget tests, R8 assembly and disposable APK signing. The rehearsal verified backup recovery and encrypted round trips with tamper rejection for beta and production. Rehearsal files under Android build output are disposable. Never install them over a real installation.
+
+Use npm run setup:release only interactively on the owner's trusted PC. Never request or log secret values. Keep the encrypted owner backup outside the repository. Check Actions secret names and release state before provisioning. Keep publishing disabled until a signed release APK is installed. Separate hosted and device tests from the simulation. Do not remove the owner's debug build without explicit permission. Only drill on beta after confirming a good beta bundle and a safe moment. Never drill on production.
+
 Live updates D prepares the first signed APK (version 1.1.0, code and minimum 3). Run Signed Pace APK manually on main after provisioning. This is the first release baseline. Code 2 was a development checkpoint. Never distribute app-release-unsigned.apk or reuse the debug certificate. download.md now points at the stable release asset, which only exists after publication.
 
 Live updates C builds and tests main and beta in .github/workflows/ota.yml. Publishing requires PACE_OTA_ENABLED=true after restricted Storage, signing secrets and a release APK are ready. Keep this off for setup. Use a new run for rollback and avoid reusing sequence numbers. Publish immutable encrypted ZIPs before the signed channel pointer. No production bundle or hosted policy is implied by this commit.

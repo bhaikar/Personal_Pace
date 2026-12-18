@@ -10,6 +10,10 @@ assert(Number.isSafeInteger(code) && Number.isSafeInteger(minimum) &&
   code >= minimum && minimum >= 2 && code <= 2100000000, 'Invalid native range')
 const api = json('native/' + minimum + '.json')
 const lock = json('package-lock.json').packages
+const plugins = Object.keys(pkg.dependencies).filter(dep => {
+  const meta = json('node_modules/' + dep + '/package.json')
+  return Boolean(meta.capacitor?.android)
+})
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const before = process.env.PACE_BEFORE
 if (before && !/^0+$/.test(before)) {
@@ -29,12 +33,23 @@ if (before && !/^0+$/.test(before)) {
     Number(p.slice(7, -5)) <= prev.nativeVersionCode), 'Released native API snapshots are immutable')
 }
 const config = ts.parseJsonConfigFileContent(json('tsconfig.json'), ts.sys, process.cwd())
-const program = ts.createProgram(config.fileNames, config.options)
+const fixtures = new Map([
+  ['fixture-plugin', "import { Camera } from '@capacitor/non-existent'"],
+  ['fixture-method', "import { registerPlugin as use } from '@capacitor/core'; const bridge = use('WidgetBridge'); bridge.unavailableInPace()"],
+  ['fixture-alias', "import { registerPlugin } from '@capacitor/core'; const w = registerPlugin('WidgetBridge'); const other = w; other.fake()"],
+])
+const host = ts.createCompilerHost(config.options)
+const read = host.readFile.bind(host)
+const probeRoot = process.cwd().replaceAll('\\', '/') + '/.guard-virtual/src/'
+host.readFile = path => path.startsWith(probeRoot)
+  ? fixtures.get(path.slice(probeRoot.length, -3)) : read(path)
+const probes = [...fixtures.keys()].map(name => probeRoot + name + '.ts')
+const program = ts.createProgram([...config.fileNames, ...probes], config.options, host)
 const checker = program.getTypeChecker()
 const bridges = new Map()
-for (const source of program.getSourceFiles()) {
+function validate(source) {
   if (source.isDeclarationFile || !source.fileName.replaceAll('\\', '/').includes('/src/') ||
-      source.fileName.includes('node_modules')) continue
+      source.fileName.includes('node_modules')) return
   const fail = (node, reason) => {
     const pos = source.getLineAndCharacterOfPosition(node.getStart())
     throw Error(source.fileName + ':' + (pos.line + 1) + ' ' + reason + ' on native ' + minimum)
@@ -43,7 +58,8 @@ for (const source of program.getSourceFiles()) {
   function inspect(node) {
     if (ts.isImportSpecifier(node) && (node.propertyName ?? node.name).text === 'registerPlugin')
       registrars.add(checker.getSymbolAtLocation(node.name))
-    if (ts.isStringLiteralLike(node) && /^@(capacitor(-community)?|capgo|capawesome)\//.test(node.text)
+    if (ts.isStringLiteralLike(node) && (/^@(capacitor(-community)?|capgo|capawesome)\//.test(node.text)
+        || plugins.some(dep => node.text === dep || node.text.startsWith(dep + '/')))
         && !api.plugins.includes(node.text)) fail(node, 'Unsupported plugin ' + node.text)
     if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword &&
         !ts.isStringLiteralLike(node.arguments[0])) fail(node, 'Dynamic import must use a literal')
@@ -75,5 +91,13 @@ for (const source of program.getSourceFiles()) {
     ts.forEachChild(node, check)
   }
   check(source)
+}
+for (const source of program.getSourceFiles()) {
+  if (!probes.includes(source.fileName)) validate(source)
+}
+for (const path of probes) {
+  const fixture = program.getSourceFile(path)
+  assert(fixture, 'Missing native API probe')
+  assert.throws(() => validate(fixture), /Unsupported/, 'Compatibility guard did not reject ' + path)
 }
 console.log('Native API check passed for Android code ' + minimum)

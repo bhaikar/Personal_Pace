@@ -420,13 +420,13 @@ export default function App() {
   const { user, resetting, finish } = useIdentity()
   useWidgetLogout(user)
   useEffect(() => {
-    if (!isNative()) return
-    // A committed React render, independent of the network or hosted Auth.
+    if (!isNative() || user === undefined) return
+    // Confirm only after the local signed-in workspace or the login screen renders.
     const frame = requestAnimationFrame(() => void initialize().catch(() =>
       console.warn('Native update service unavailable')
     ))
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [user === undefined])
   if (resetting) return <ResetPassword finish={finish} />
   return user === undefined ? (
     <main className="auth">

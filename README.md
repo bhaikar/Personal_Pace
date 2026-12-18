@@ -47,7 +47,7 @@ Browser alerts need an open app. Sound and notifications depend on browser permi
 
 ### Today’s Focus for Android
 
-1. Install the Step C debug APK over Pace. Open **More → Today → Add widget** and approve placement. Alternatively, long-press the home screen and choose **Widgets → Pace → Today’s Focus**. The card starts at 4×2 and supports resizing.
+1. Install a build from Step C or later with a compatible signer. Open **More → Today → Add widget** and approve placement. Alternatively, long-press the home screen and choose **Widgets → Pace → Today’s Focus**. The card starts at 4×2 and supports resizing.
 2. Pin a task for today with a time and category. Return to the launcher. Check the task title, local due time, category and remaining count against Today. The count includes planned work even if it has no due time or pin.
 3. Tap the title to edit the task. Tap **Start** to start its Pomodoro with the duration saved in Timers. Pause it, return to the launcher and tap **Open timer**. The same session should still be paused. Use **Discard** to avoid logging a test session.
 4. Repeat with Pace swiped out of Recents. Complete the task in Pace and check the next priority or earliest outstanding deadline. With no eligible task, the card opens Today. After midnight, the next Android refresh prompts you to open Pace for the new day.
@@ -65,6 +65,54 @@ To test navigation, tap the widget while Pace is in the background. Repeat after
 The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, whether a Pomodoro exists, theme and update time. Signing out clears it. Widgets read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
 
 To check the bridge on a debug installation, sign in, pin a task for today, then return to the Android home screen. Run `adb shell run-as com.personal.pace ls -l shared_prefs/pace_widgets.xml` to check the file timestamp without printing private data. Edit the pinned title and repeat. The timestamp should advance.
+
+## Live updates
+
+Android only. The first release baseline is `com.personal.pace` version **1.1.0**, Android **versionCode 3**, minimum **3**. `package.json` owns these values. GitHub adds the workflow run number to identify each immutable bundle, for example `1.1.0+42`. Open **More → Settings → Updates** for the active bundle and channel, Android code, build date, selected channel and last check. Vercel continues serving the PC site and its service worker separately.
+
+| Change | Delivery |
+| --- | --- |
+| Compatible HTML, React, CSS, images, planner and other web logic | Encrypted OTA ZIP |
+| Kotlin or Java, launcher widgets, permissions, plugins, native resources, configuration or public keys | New signed APK |
+| Database schema or RLS | Separate reviewed database operation |
+
+### Provision once
+
+1. On a trusted PC, use Node 22.12+, JDK 21, GitHub CLI and a clean checkout of the reviewed main branch. Run `npm ci` and `gh auth login --web`. Confirm `gh auth status` and verify the two public client variables in ignored `.env.local`. Restrict write access to the private repository. Writers who can edit workflows can access Actions secrets. Never run unreviewed branches with those secrets.
+2. In this workspace open PowerShell, run `. .\.android-tools\activate.ps1` and `npm.cmd run setup:release`. Elsewhere put JDK 21 on PATH first. The interactive command generates two independent OTA key pairs, a PKCS12 Android keystore and a dedicated publisher password. It writes and tests an encrypted backup in `$HOME/Pace-release-v1.enc`. Keep the long, unique passphrase in a password manager and copy the encrypted file to two offline locations. The backup uses scrypt and AES-256-GCM. Loss of the Android signing key prevents in-place upgrades. A rerun decrypts the same backup and refuses conflicting key pins.
+3. At the hidden local prompt use a temporary [Supabase personal access token](https://supabase.com/dashboard/account/tokens). It authorizes project management, including local use of the project's administrative API key for publisher creation. Neither credential goes to GitHub, the backup or the app. The script adds one confirmed machine identity with a publisher claim and applies [Storage policies](supabase/ota-storage.sql). It expects exactly one non-publisher account and keeps public signups off. Revoke the temporary token after use, including on failure. Never paste any credential into chat.
+4. Verify **Supabase → Storage → pace-updates** is private. RLS binds the owner and publisher by UUID. The owner reads. Only the publisher inserts ZIPs and replaces channel pointers. There is no client delete policy. Review other Storage policies before adding permissive grants. Existing personal data stays protected by its owner RLS. Prune old ZIPs administratively, preserving all live channel targets and recent recovery releases.
+5. The command uploads the following GitHub Actions secrets through stdin. Inspect names only in **GitHub → Settings → Secrets and variables → Actions**.
+
+| Purpose | Secret names |
+| --- | --- |
+| Vite public settings | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` |
+| OTA signing | `OTA_SIGNING_PRIVATE_KEY`, `OTA_MANIFEST_PRIVATE_KEY` |
+| Restricted publisher | `OTA_PUBLISH_EMAIL`, `OTA_PUBLISH_PASSWORD` |
+| APK signing | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` |
+
+Public Actions variables are `OTA_BUNDLE_PUBLIC`, `OTA_MANIFEST_PUBLIC` and `ANDROID_CERT_SHA256`. Leave `PACE_OTA_ENABLED` unset until the first release is installed. The APK exposes these public verification materials, Supabase project URL and public client key, app ID, bucket name, version and channel names. Downloads use the signed-in owner's existing session and short-lived bearer URLs. Keep URLs private. Pace has no existing CSP to amend. No new update host is added. The only OTA origin is `https://lbmddwfgkpyasseczzoc.supabase.co`. The external [APK instructions](download.md) open on GitHub. Capgo Cloud automatic updates, stats and preview are disabled.
+
+### Install and release
+
+1. Select **Actions → Signed Pace APK → Run workflow → main**. The build tests, syncs Capacitor, embeds the verification keys and minifies with R8. An isolated job signs the APK, verifies its certificate fingerprint and creates a stable GitHub Release with `Pace.apk` and `Pace.apk.sha256`. Check the fingerprint independently against the backup before trusting the first installer. Only the APK release job has repository write permission.
+2. The existing debug APK uses a different signer. First finish timers and drafts, check Synced on the phone and PC, verify the data on the PC and save a JSON backup outside app storage. Confirm the new APK and sign-in access before removing the debug app. Uninstalling wipes pending changes, local timer data, session and launcher widgets. Install the release, sign in and add the widgets again. Future releases must retain the same certificate.
+3. Install [Obtainium](https://obtainium.imranr.dev/) and configure its GitHub source with an expiring fine-grained token restricted to `bhaikar/Personal_Pace` with Contents read and required Metadata read. This can read repo source as well as releases. Keep the token only in Obtainium, exclude secrets from exports and avoid API proxies. Add `https://github.com/bhaikar/Personal_Pace`, filter assets with `^Pace\.apk$`, skip prereleases, and use notifications with manual installation. Only allow unknown-app installation for your trusted installer. Android may defer background checks.
+4. Set repository Actions **variable** `PACE_OTA_ENABLED` to `true`. Pushes to main target production. Pushes to beta target beta. The first push needs an existing branch or a new branch from reviewed main. The workflow runs pinned actions, clean installation, compatibility checks, typecheck, tests and build before signing. A fresh run publishes the immutable encrypted ZIP before the signed pointer. Re-running an old attempt does not publish. Use a new push or dispatch. No production key is needed for a local check.
+5. Native changes require increasing `nativeVersionCode`, updating `minNativeVersionCode` and the version in package.json, refreshing package-lock.json, capturing a new reviewed API snapshot in `native/<code>.json` and running the manual APK workflow. Never edit an old snapshot. `npm run guard` checks imports and direct bridge calls against the declared floor. Use named registerPlugin imports, literal identifiers and direct bridge methods. The guard cannot infer arbitrary native behavior. Review native changes and browser compatibility separately. A phone below the minimum sees an APK link and skips the ZIP.
+
+### Safe activation and recovery
+
+- Pace checks after startup and foregrounding, limited to once per 15 minutes per selected channel. Select **Check now** to override the interval. Offline failures are silent for automatic checks. Download requires a signed-in session. A staged bundle can activate offline. A normal check never calls the plugin's background auto-install path.
+- Capgo V2 checks the RSA-wrapped SHA-256 of the decrypted ZIP. A second signed manifest binds the package, channel, native minimum, version, sequence, hash and encryption parameters. Only a verified installed candidate may activate. Default activation occurs on a safe cold launch. **Apply updates immediately** offers a tap-to-restart toast. Complete or discard timers, including paused sessions, and finish edits first. An Android process can survive a Recents swipe. For a cold test, close Pace from Android app settings and reopen it.
+- A committed login or workspace screen calls `notifyAppReady()`. Capgo has an eight-second watchdog. A process-death marker protects the next start. Recovery uses the previous successful bundle and falls back to the APK. Pace remembers rejected hashes. **Reset to the built-in version** restarts the APK assets. To withdraw a faulty release, turn off publishing, revert the offending web change, test it, re-enable publishing and publish a fresh higher sequence. Repointing a channel at an older sequence can trigger replay protection. Removing a remote pointer cannot revoke an already downloaded offline bundle.
+- For OTA key rotation, pause publishing, keep the Android certificate, generate new independent RSA-2048 signing pairs under owner control, back up the new private material encrypted, replace the two matching private secrets and SPKI public variables, increment the native version and minimum, then distribute a signed APK before resuming OTA. An old client cannot trust a new key. After suspected compromise revoke affected credentials, audit workflow access and replace the APK from a trusted channel. Never use the setup command to replace the Android keystore.
+
+### Test the release path
+
+1. Run `npm run guard`, `npm test`, `npm run cap:sync`, then from android run `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease`. From the repository root run `npm run ota:rehearse`. This tests a disposable signing certificate, encrypted backup round trip, both channels and tamper rejection. Never distribute the rehearsal APK.
+2. On the release phone choose **beta**. Push a temporary change to the Updates caption on beta. Check the Actions summary, select **Check now**, verify the current screen stays usable and restart. Confirm the new caption, sequence and channel. Repeat with a paused Pomodoro and an open task editor. Verify that both prevent switching.
+3. Only after a good beta has run, use **Actions → Pace web updates → Run workflow → beta** and enable **rollback_drill**. This deliberately replaces only the beta ZIP's entry page with a signed page that never signals readiness. Select Check now and restart. Wait for recovery, check the prior caption and version and verify a second check skips the failed hash. The drill cannot run on main. Restore the beta pointer immediately with a normal dispatch on beta, then switch the phone back to production. Avoid testing with unsaved work.
 
 ## Mobile app
 
@@ -90,7 +138,7 @@ For the local workstation with a provisioned `.android-tools` directory, run `. 
 
 ### Signed release and Google Play
 
-1. Verify the production Supabase settings and run `npm test` and `npm run cap:sync`. In `android/app/build.gradle` increase `versionCode` for each Play upload and set the displayed `versionName`. Verify the current [Play target API requirement](https://developer.android.com/google/play/requirements/target-sdk).
+1. Verify the production Supabase settings and run `npm test` and `npm run cap:sync`. Update `nativeVersionCode` and `version` in package.json. Gradle reads both values. Follow [Live updates](#live-updates) to embed public verification keys before release. Verify the current [Play target API requirement](https://developer.android.com/google/play/requirements/target-sdk).
 2. Open Studio with `npm run android:open`. Select **Build → Generate Signed Bundle / APK → Android App Bundle → Next**. Select module **app**. Choose **Create new** for the first upload or use your existing upload keystore. Save it outside Git, set strong passwords, choose an alias and validity of at least 25 years, fill in certificate details and back up the key and passwords securely.
 3. Choose the destination folder, select **release**, and click **Create**. Use **Locate** to find the signed `.aab`. For direct distribution repeat with **APK**. A different signing key cannot update a debug installation. Sync and export a backup before replacing it.
 4. In [Play Console](https://play.google.com/console), create the app, complete its listing and required policy declarations, including app access for sign-in, privacy and Data safety. Under **Testing → Internal testing** create a release, enroll in [Play App Signing](https://developer.android.com/studio/publish/app-signing), upload the signed bundle, add release notes, review and roll out to selected testers. Use the opt-in link to verify a Play installation before requesting production access. Complete any required closed testing shown for your account. Keep public Supabase signups disabled.

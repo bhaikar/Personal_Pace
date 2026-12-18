@@ -7,6 +7,11 @@ coverage/
 playwright-report/
 pace-private.txt
 .android-tools/
+*.pem
+*.p12
+*.key
+*.pace-keys
+Pace-release*.enc
 *.jks
 *.keystore
 *.apk

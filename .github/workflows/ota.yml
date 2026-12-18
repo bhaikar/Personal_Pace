@@ -42,7 +42,12 @@ jobs:
       - name: Package tested web assets
         env:
           DRILL: ${{ inputs.rollback_drill }}
+          ENABLED: ${{ vars.PACE_OTA_ENABLED }}
+          HAS_CONFIG: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
         run: |
+          if [ "$ENABLED" = true ]; then
+            test "$HAS_CONFIG" = true
+          fi
           if [ "$DRILL" = true ]; then
             test "$GITHUB_REF" = refs/heads/beta
             printf '%s' '<!doctype html><title>Beta recovery test</title><p>Testing automatic recovery…</p>' > dist/index.html
