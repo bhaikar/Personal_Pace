@@ -1,3 +1,4 @@
+import { boot } from '../updates/device'
 import { WidgetSync, useWidgetLogout } from './WidgetSync'
 import { isNative } from '../platform'
 import { Palette } from './Palette'
@@ -416,6 +417,14 @@ export default function App() {
   const appearance = useTheme()
   const { user, resetting, finish } = useIdentity()
   useWidgetLogout(user)
+  useEffect(() => {
+    if (!isNative()) return
+    // A committed React render, independent of the network or hosted Auth.
+    const frame = requestAnimationFrame(() => void boot().catch(() =>
+      console.warn('Native update service unavailable')
+    ))
+    return () => cancelAnimationFrame(frame)
+  }, [])
   if (resetting) return <ResetPassword finish={finish} />
   return user === undefined ? (
     <main className="auth">

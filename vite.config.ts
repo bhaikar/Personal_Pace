@@ -2,7 +2,16 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwind from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import pkg from './package.json'
 export default defineConfig({
+  define: {
+    __PACE_BUILD__: JSON.stringify({
+      version: pkg.version,
+      built: new Date().toISOString(),
+      sequence: process.env.PACE_SEQUENCE ?? '',
+      channel: process.env.PACE_CHANNEL ?? 'builtin',
+    }),
+  },
   plugins: [
     react(),
     tailwind(),

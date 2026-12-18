@@ -1,3 +1,4 @@
+import { UpdatesPanel } from '../updates/UpdatesPanel'
 import { presets, dailyFocusTarget } from '../data/model'
 import { themes, accents } from '../data/model'
 import { preference } from '../data/preferences'
@@ -141,6 +142,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
             />
           </label>
         </Panel>
+        {isNative() && <UpdatesPanel />}
         <section className="card">
           <h2>Sound and haptics</h2>
           <button

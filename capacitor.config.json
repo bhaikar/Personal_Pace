@@ -3,7 +3,30 @@
   "appName": "Pace",
   "webDir": "dist",
   "plugins": {
-    "SplashScreen": { "launchShowDuration": 2500, "showSpinner": false },
-    "SystemBars": { "insetsHandling": "css" }
+    "SplashScreen": {
+      "launchShowDuration": 2500,
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": "off",
+      "appReadyTimeout": 8000,
+      "autoDeleteFailed": false,
+      "autoDeletePrevious": true,
+      "resetWhenUpdate": true,
+      "statsUrl": "",
+      "channelUrl": "",
+      "updateUrl": "",
+      "osLogging": false,
+      "disableJSLogging": true,
+      "allowPreview": false,
+      "allowModifyUrl": false,
+      "allowSetDefaultChannel": false,
+      "shakeMenu": false,
+      "httpsOnly": true,
+      "publicKey": "-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEAjrY8AEM5V9eG1QmvBGKzAGe7oMzihFklNW0os600H/TCt7P2bWRD\nlvA67CzpSoVwmxAfamIpdUTESgHsQR+fFdxb7nsuOVfbh2HQcVbZNKwaJ/Jlu/IP\nbio1u7rX/9Hd77U+ShytlklMSBG/T7jd13aXsFIn8UPaVldl3/aSoQLmwItzdyHx\nLjWyjgsvEdOpfQRV9t5jZH4/wdd3JdR9xcRBh14RnG51rP7H244NQbfXQf6T5+Vd\nR9DPwmCBuDGVVaPa01MeCo9QRBwia+qjpFOBj7kMDQt86qyJ7w3awwpPnJWS7zRv\nbb0x7H59BVBEbA5hoO9vS2sTeQ2HmpeOdwIDAQAB\n-----END RSA PUBLIC KEY-----\n"
+    }
   }
 }
