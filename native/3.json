@@ -1,0 +1,31 @@
+{
+  "plugins": [
+    "@capacitor-community/keep-awake",
+    "@capacitor/app",
+    "@capacitor/core",
+    "@capacitor/geolocation",
+    "@capacitor/haptics",
+    "@capacitor/local-notifications",
+    "@capacitor/network",
+    "@capacitor/preferences",
+    "@capacitor/splash-screen",
+    "@capacitor/status-bar",
+    "@capgo/capacitor-updater"
+  ],
+  "bridges": {
+    "PaceBarColors": [
+      "apply"
+    ],
+    "WidgetBridge": [
+      "pinJar",
+      "pinFocus",
+      "publish",
+      "addListener"
+    ],
+    "PaceUpdates": [
+      "info",
+      "arm",
+      "confirmed"
+    ]
+  }
+}

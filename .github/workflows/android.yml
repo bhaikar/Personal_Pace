@@ -1,0 +1,91 @@
+name: Signed Pace APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '21'
+      - id: version
+        run: |
+          node -e "const p=require('./package.json');if(!/^\d+\.\d+\.\d+$/.test(p.version)) process.exit(1); console.log('tag=android-v'+p.version+'-'+p.nativeVersionCode)" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: npm run guard && npm test
+      - run: |
+          test -n "$VITE_SUPABASE_ANON_KEY"
+          test "${VITE_SUPABASE_URL%/}" = 'https://lbmddwfgkpyasseczzoc.supabase.co'
+          npm run cap:sync
+          node scripts/embed.mjs --android
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          OTA_BUNDLE_PUBLIC: ${{ vars.OTA_BUNDLE_PUBLIC }}
+          OTA_MANIFEST_PUBLIC: ${{ vars.OTA_MANIFEST_PUBLIC }}
+      - working-directory: android
+        run: |
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          bash gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
+          test -s app/build/outputs/mapping/release/mapping.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: android-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: android-unsigned
+      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Sign, verify release certificate and checksum
+        shell: bash
+        env:
+          STORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SIGN_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          CERT: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          store="$RUNNER_TEMP/pace.p12"
+          trap 'rm -f "$store"' EXIT
+          printf %s "$STORE" | base64 --decode > "$store"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$signer" sign --ks "$store" --ks-key-alias "$SIGN_ALIAS" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS --out Pace.apk app-release-unsigned.apk
+          "$signer" verify --verbose --print-certs Pace.apk | tee verification.txt
+          test -n "$CERT"
+          grep -Fx "Signer #1 certificate SHA-256 digest: $CERT" verification.txt
+          sha256sum Pace.apk > Pace.apk.sha256
+      - name: Publish only the signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          gh release create "$TAG" Pace.apk Pace.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Pace $TAG" --notes "Signed Pace Android release for com.personal.pace" --latest
+          cat Pace.apk.sha256 >> "$GITHUB_STEP_SUMMARY"

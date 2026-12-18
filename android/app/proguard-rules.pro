@@ -1,3 +1,9 @@
+# Capacitor discovers both generated and Pace bridge plugins through reflection.
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keep class com.personal.pace.CoinJarWidget { *; }
+-keep class com.personal.pace.FocusWidget { *; }
+
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
