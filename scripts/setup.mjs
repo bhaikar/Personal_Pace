@@ -43,15 +43,24 @@ function backup(material, passphrase) {
 
 async function setupStorage(material) {
   phase = 'checking Supabase access'
-  const token = (await prompt('Temporary Supabase management token from supabase.com/dashboard/account/tokens')).trim()
-  ensure(token.startsWith('sbp_'), 'Expected a personal management token')
+  console.log('Open https://supabase.com/dashboard/account/tokens and generate a temporary token.')
+  console.log('Select only Pace. Database: read and write. API keys and API key secrets: read only.')
+  console.log('Copy the generated token value (starts with sbp_). Right-click here to paste, then press Enter.')
+  let token
+  while (true) {
+    token = (await prompt('Temporary Supabase account token')).trim()
+    if (/^sbp_[^\s]+$/.test(token)) break
+    console.log(token.length ? 'Wrong format. Copy the entire sbp_ token without quotes or labels.' :
+      'No input received. Try right-clicking the terminal or pressing Ctrl+Shift+V to paste.')
+  }
   const request = async (path, body) => {
     const res = await fetch('https://api.supabase.com/v1/projects/' + project + path, {
       method: body ? 'POST' : 'GET', redirect: 'error',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: body && JSON.stringify(body),
     })
-    ensure(res.ok, 'Supabase management request failed (' + res.status + ')')
+    ensure(res.ok, 'Supabase management request failed (' + res.status + ') during ' +
+      (path === '/database/query' ? 'database query' : 'project key lookup'))
     return res.json()
   }
   const sql = query => request('/database/query', { query })
@@ -72,7 +81,9 @@ async function setupStorage(material) {
       email: material.OTA_PUBLISH_EMAIL, password: material.OTA_PUBLISH_PASSWORD,
       email_confirm: true, app_metadata: { pace_role: 'publisher' },
     })
-    ensure(!result.error, 'Publisher account creation failed')
+    const code = result.error?.code
+    ensure(!result.error, 'Publisher account creation failed ' +
+      (code && /^[a-z_]{2,60}$/.test(code) ? code : ''))
   }
   phase = 'applying Storage policies'
   await sql(readFileSync('supabase/ota-storage.sql', 'utf8'))
