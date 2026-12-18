@@ -1,5 +1,5 @@
-import { App } from '@capacitor/app'
-import { CapacitorUpdater } from '@capgo/capacitor-updater'
+import { channels, type Channel } from './policy'
+export { channels }
 import { useSyncExternalStore } from 'react'
 
 declare const __PACE_BUILD__: {
@@ -9,8 +9,7 @@ declare const __PACE_BUILD__: {
   channel: string
 }
 export const build = __PACE_BUILD__
-export const channels = ['production', 'beta'] as const
-export type Channel = (typeof channels)[number]
+
 type State = {
   channel: Channel
   code: string
@@ -19,12 +18,13 @@ type State = {
   message: string
   busy: boolean
   incompatible: boolean
+  enabled: boolean
   available: boolean
 }
 const listeners = new Set<() => void>()
 let state: State = {
   channel: 'production', code: '', immediate: false, last: 0,
-  message: '', busy: false, incompatible: false, available: false,
+  enabled: false, message: '', busy: false, incompatible: false, available: false,
 }
 export const status = () => state
 export function patch(next: Partial<State>) {
@@ -37,21 +37,14 @@ function subscribe(listener: () => void) {
 }
 export const useUpdates = () => useSyncExternalStore(subscribe, status)
 export function selectChannel(channel: Channel) {
+  if (state.busy || channel === state.channel) return
+  localStorage.removeItem('pace-ota-pending')
   localStorage.setItem('pace-ota-channel', channel)
-  patch({ channel, last: 0, incompatible: false, available: false })
+  patch({ channel, last: 0, incompatible: false, available: false, message: '' })
+  window.dispatchEvent(new Event('pace-ota-channel'))
 }
 export function toggleImmediate() {
   const immediate = !state.immediate
   localStorage.setItem('pace-ota-immediate', String(immediate))
   patch({ immediate })
-}
-export async function boot() {
-  await CapacitorUpdater.notifyAppReady()
-  const info = await App.getInfo()
-  patch({
-    code: info.build,
-    channel: localStorage.getItem('pace-ota-channel') === 'beta' ? 'beta' : 'production',
-    immediate: localStorage.getItem('pace-ota-immediate') === 'true',
-    message: 'Updates disabled until signing is configured.',
-  })
 }

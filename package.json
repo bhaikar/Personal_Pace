@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "guard": "node scripts/guard.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "preview": "vite preview",

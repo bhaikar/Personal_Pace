@@ -4,6 +4,8 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+Live updates B checks the signed app ID, channel, sequence, native minimum and encrypted zip, then activates only at a safe foreground moment. Capgo’s eight-second watchdog handles a live WebView. PaceUpdates guards process death before confirmation. Keep the pinned Capgo version and test its WebView preference path before changing it. Use npm run guard for the oldest supported API. Any native change must bump package.json nativeVersionCode, require the appropriate minimum, and trigger an APK release. Never mutate a released native API snapshot. Code must stay compatible with the oldest declared native version.
+
 Live updates A adds Capgo 8.54.6 in manual mode and an Android-only Updates panel. package.json owns native code 2, minimum code 2 and version 1.1.0. The checked-in debug verification key has no retained private counterpart. Keep publishing and installation disabled until real keys and native compatibility checks are provisioned. The desktop PWA stays on Vercel. Widget Step D remains deferred.
 
 Android widget Step C adds the resizable 4×2 FocusWidget. Use More → Today → Add widget. The title opens the selected task and Start uses the saved Pomodoro duration. A running or paused session displays Open timer. Never start a replacement from a stale shortcut. widgetRoute rechecks todaysFocus against the restored workspace, and TimerProvider guards repeated taps. The snapshot adds only a timer-present flag. The provider hides previous-day work on its next refresh. See README.md under Widgets. Run both FocusWidgetTest and JarGoalTest with :app:testDebugUnitTest.

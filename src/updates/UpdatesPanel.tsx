@@ -1,5 +1,12 @@
-import { Button, Panel, SegmentedControl } from '../app/ui'
+import { Button, Panel, SegmentedControl, Toast } from '../app/ui'
+import { check, activate } from './runtime'
 import { build, channels, selectChannel, toggleImmediate, useUpdates } from './device'
+
+export function UpdateNotice() {
+  const s = useUpdates()
+  if (!s.available || !s.immediate || s.busy) return null
+  return <Toast><button onClick={() => void activate(false)}>Update ready, tap to restart</button></Toast>
+}
 
 export function UpdatesPanel() {
   const s = useUpdates()
@@ -17,8 +24,12 @@ export function UpdatesPanel() {
         Apply updates immediately [{s.immediate ? 'on' : 'off'}]
       </Button>
       <small>By default, updates apply on the next safe cold start.</small>
-      <Button disabled>Check now</Button>
-      <Button disabled>Reset to the built-in version</Button>
+      <Button disabled={s.busy || !s.enabled} onClick={() => void check(true)}>Check now</Button>
+      {s.available && <Button disabled={s.busy} onClick={() => void activate(false)}>Restart to update</Button>}
+      <Button disabled={s.busy || build.channel === 'builtin'}
+        onClick={() => { if (confirm('Restart Pace with the built-in version?')) void activate(true) }}>
+        Reset to the built-in version
+      </Button>
       <small role="status">{s.message}</small>
       {s.incompatible && (
         <a href="https://github.com/bhaikar/Personal_Pace/blob/main/download.md"

@@ -9,6 +9,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle state) {
+        PaceUpdates.Companion.recover(this, getIntent().getComponent() != null &&
+            "com.personal.pace.WidgetEntry".equals(getIntent().getComponent().getClassName()));
+        registerPlugin(PaceUpdates.class);
         registerPlugin(PaceBarColors.class);
         registerPlugin(WidgetBridge.class);
         super.onCreate(state);

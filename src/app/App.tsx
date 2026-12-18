@@ -1,4 +1,5 @@
-import { boot } from '../updates/device'
+import { UpdateNotice } from '../updates/UpdatesPanel'
+import { initialize } from '../updates/runtime'
 import { WidgetSync, useWidgetLogout } from './WidgetSync'
 import { isNative } from '../platform'
 import { Palette } from './Palette'
@@ -388,6 +389,7 @@ function Workspace({
               </Dialog>
             )}
             <Celebration data={data} />
+            {isNative() && !toast && <UpdateNotice />}
             {toast && (
               <Toast>
                 {toast.message}
@@ -420,7 +422,7 @@ export default function App() {
   useEffect(() => {
     if (!isNative()) return
     // A committed React render, independent of the network or hosted Auth.
-    const frame = requestAnimationFrame(() => void boot().catch(() =>
+    const frame = requestAnimationFrame(() => void initialize().catch(() =>
       console.warn('Native update service unavailable')
     ))
     return () => cancelAnimationFrame(frame)
