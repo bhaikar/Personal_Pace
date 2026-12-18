@@ -45,9 +45,16 @@ Browser alerts need an open app. Sound and notifications depend on browser permi
 
 ## Widgets
 
+### Today’s Focus for Android
+
+1. Install the Step C debug APK over Pace. Open **More → Today → Add widget** and approve placement. Alternatively, long-press the home screen and choose **Widgets → Pace → Today’s Focus**. The card starts at 4×2 and supports resizing.
+2. Pin a task for today with a time and category. Return to the launcher. Check the task title, local due time, category and remaining count against Today. The count includes planned work even if it has no due time or pin.
+3. Tap the title to edit the task. Tap **Start** to start its Pomodoro with the duration saved in Timers. Pause it, return to the launcher and tap **Open timer**. The same session should still be paused. Use **Discard** to avoid logging a test session.
+4. Repeat with Pace swiped out of Recents. Complete the task in Pace and check the next priority or earliest outstanding deadline. With no eligible task, the card opens Today. After midnight, the next Android refresh prompts you to open Pace for the new day.
+
 ### Coin Jar for Android
 
-Install the Step B APK, sign in, then open **Goals → Add widget** and confirm placement. You can also long-press an empty space on your Android home screen and choose **Widgets → Pace → Coin Jar**. Start at 2×2 and long-press to resize. The Step A test APK predates the launcher widget.
+Install the Step B APK or later, sign in, then open **Goals → Add widget** and confirm placement. You can also long-press an empty space on your Android home screen and choose **Widgets → Pace → Coin Jar**. Start at 2×2 and long-press to resize. The Step A test APK predates the launcher widget.
 
 Tap the jar to open its goal. When several goals are available, use **⇄** to cycle through them. Each widget remembers its own choice. An empty jar opens Goals. Check in from Pace, return to the launcher and check the percentage and coin pile. Completion turns the jar gold for 24 hours. At the next update after expiry, the widget falls back to the first active goal. Android schedules refreshes roughly every 30 minutes and may delay them to save power. Archiving or deleting a goal switches jars when Pace publishes the change.
 
@@ -55,7 +62,7 @@ To test navigation, tap the widget while Pace is in the background. Repeat after
 
 ### Local data bridge
 
-The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, theme and update time. Signing out clears it. Widgets will read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
+The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, whether a Pomodoro exists, theme and update time. Signing out clears it. Widgets read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
 
 To check the bridge on a debug installation, sign in, pin a task for today, then return to the Android home screen. Run `adb shell run-as com.personal.pace ls -l shared_prefs/pace_widgets.xml` to check the file timestamp without printing private data. Edit the pinned title and repeat. The timestamp should advance.
 

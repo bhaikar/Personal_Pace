@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
@@ -71,12 +70,7 @@ class CoinJarWidget : AppWidgetProvider() {
             runCatching { JSONObject(it) }.getOrNull()
         }
         val goals = readGoals(snapshot, System.currentTimeMillis())
-        val dark = when (snapshot?.optString("theme")) {
-            "dark" -> true
-            "light" -> false
-            else -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
-        }
+        val dark = WidgetBridge.isDark(context, snapshot)
         val prefs = selection(context)
         for (id in ids) {
             val key = id.toString()

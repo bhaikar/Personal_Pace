@@ -2,13 +2,16 @@ package com.personal.pace
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import org.json.JSONObject
 
 @CapacitorPlugin(name = "WidgetBridge")
 class WidgetBridge : Plugin() {
@@ -20,6 +23,13 @@ class WidgetBridge : Plugin() {
         fun snapshot(context: Context): String? =
             context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(SNAPSHOT, null)
 
+        fun isDark(context: Context, snapshot: JSONObject?) = when (snapshot?.optString("theme")) {
+            "dark" -> true
+            "light" -> false
+            else -> context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                Configuration.UI_MODE_NIGHT_YES
+        }
+
         // A private alias prevents other apps from issuing Start commands.
         fun link(context: Context, route: String): PendingIntent {
             val intent = Intent(route).setClassName(context, ENTRY)
@@ -29,9 +39,14 @@ class WidgetBridge : Plugin() {
     }
 
     @PluginMethod
-    fun pinJar(call: PluginCall) {
+    fun pinJar(call: PluginCall) = pin(call, CoinJarWidget::class.java)
+
+    @PluginMethod
+    fun pinFocus(call: PluginCall) = pin(call, FocusWidget::class.java)
+
+    private fun pin(call: PluginCall, provider: Class<out AppWidgetProvider>) {
         val manager = AppWidgetManager.getInstance(context)
-        val component = android.content.ComponentName(context, CoinJarWidget::class.java)
+        val component = android.content.ComponentName(context, provider)
         val requested = android.os.Build.VERSION.SDK_INT >= 26 &&
             manager.isRequestPinAppWidgetSupported &&
             manager.requestPinAppWidget(component, null, null)

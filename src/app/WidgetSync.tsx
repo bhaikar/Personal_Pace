@@ -4,10 +4,12 @@ import { useEffect, useRef } from 'react'
 import { widgetRoute, widgetSnapshot } from '../lib/widgets'
 import { useWorkspace } from './workspace'
 import { useTimers } from './TimerProvider'
+import { dayKey } from '../lib/tasks'
 import { start } from '../lib/timers'
 import { isNative } from '../platform'
 
 interface Bridge {
+  pinFocus(): Promise<{ requested: boolean }>
   pinJar(): Promise<{ requested: boolean }>
   publish(options: { snapshot?: string }): Promise<void>
   addListener(
@@ -21,6 +23,12 @@ export async function pinJar(report: (message: string) => void) {
   const result = await bridge.pinJar().catch(() => null)
   if (!result?.requested)
     report('Long-press your home screen and choose Widgets → Pace → Coin Jar.')
+}
+
+export async function pinFocus(report: (message: string) => void) {
+  const result = await bridge.pinFocus().catch(() => null)
+  if (!result?.requested)
+    report('Long-press your home screen and choose Widgets → Pace → Today’s Focus.')
 }
 
 function publish(snapshot?: string) {
@@ -50,31 +58,33 @@ export function WidgetSync({
 }) {
   const { data } = useWorkspace()
   const { runs, put } = useTimers()
+  const hasPomodoro = runs.some((r) => r.kind === 'pomodoro')
   const last = useRef('')
   const current = useRef({ data, runs, put, navigate })
   useEffect(() => {
     current.current = { data, runs, put, navigate }
   })
   useEffect(() => {
-    const snapshot = widgetSnapshot(data, new Date())
+    const date = new Date()
+    const snapshot = widgetSnapshot(data, date, hasPomodoro)
     const content = JSON.stringify({
       ...snapshot,
-      timestamp: 0,
+      timestamp: dayKey(date),
       realtimeVersion,
     })
     if (last.current !== content) {
       last.current = content
       publish(JSON.stringify(snapshot))
     }
-  }, [data, now, realtimeVersion])
+  }, [data, now, realtimeVersion, hasPomodoro])
   useEffect(() => {
     let active = true
     const handles = [
       App.addListener('appStateChange', ({ isActive }) => {
-        if (active && !isActive)
-          publish(
-            JSON.stringify(widgetSnapshot(current.current.data, new Date()))
-          )
+        if (!active || isActive) return
+        const { data, runs } = current.current
+        const timer = runs.some((r) => r.kind === 'pomodoro')
+        publish(JSON.stringify(widgetSnapshot(data, new Date(), timer)))
       }),
       bridge.addListener('route', ({ route }) => {
         if (!active) return
@@ -82,6 +92,7 @@ export function WidgetSync({
         const target = widgetRoute(route, data)
         if (
           target.page === 'Today' &&
+          target.task &&
           !runs.some((r) => r.kind === 'pomodoro')
         ) {
           put(

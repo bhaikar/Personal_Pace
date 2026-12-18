@@ -105,6 +105,13 @@ function Workspace({
     if (page !== 'Goals' && goalLink.id) setGoalLink({ id: '', sequence: 0 })
     window.scrollTo(0, 0)
   }, [page])
+  // Wait for Today to mount and its normal page scroll to finish, even on cold start.
+  const [focusRequest, requestFocus] = useState(0)
+  useEffect(() => {
+    if (focusRequest) {
+      document.querySelector('.focus-card')?.scrollIntoView({ block: 'center' })
+    }
+  }, [focusRequest])
   const [sheet, setSheet] = useState(false)
   const [palette, showPalette] = useState(false),
     [coin, showCoin] = useState(false)
@@ -213,12 +220,8 @@ function Workspace({
                   }))
                 } else setGoalLink({ id: '', sequence: 0 })
                 setPage(target.page)
-                if (target.page === 'Today')
-                  requestAnimationFrame(() =>
-                    document
-                      .querySelector('.focus-card')
-                      ?.scrollIntoView({ block: 'center' })
-                  )
+                if (target.page === 'Today' && (target.task || target.timer))
+                  requestFocus((previous) => previous + 1)
               }}
             />
           )}

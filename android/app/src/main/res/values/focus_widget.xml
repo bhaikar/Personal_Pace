@@ -1,0 +1,18 @@
+<resources>
+    <string name="focus_widget">Today’s Focus</string>
+    <string name="focus_description">See your priority task and start a Pomodoro.</string>
+    <string name="focus_start">▶  Start %1$d min</string>
+    <string name="focus_open">Open timer</string>
+    <string name="focus_remaining">%1$d left</string>
+    <string name="focus_complete">All done today</string>
+    <string name="focus_empty">Plan your day</string>
+    <string name="focus_choose">Pick a priority</string>
+    <string name="focus_refresh">Open Pace to refresh</string>
+    <string name="focus_today">Open Today</string>
+    <string name="focus_example_title">Review study notes</string>
+    <string name="focus_example_meta">10:30 · Study</string>
+    <string name="focus_example_count">3 left</string>
+    <string name="focus_example_start">▶  Start 25 min</string>
+    <color name="focus_muted_dark">#B9B9C4</color>
+    <color name="focus_muted_light">#555561</color>
+</resources>

@@ -1,4 +1,6 @@
-import { Panel, Stat } from '../app/ui'
+import { Button, Panel, Stat } from '../app/ui'
+import { isNative } from '../platform'
+import { pinFocus } from '../app/WidgetSync'
 import { TodayGoals } from './goals/TodayGoals'
 import { useState } from 'react'
 import {
@@ -121,6 +123,9 @@ export function Today({ now }: { now: Date }) {
           New task
         </button>
       </header>
+      {isNative() && (
+        <Button onClick={() => void pinFocus(w.report)}>Add widget</Button>
+      )}
       <Panel className="summary-stats">
         <Stat label="on your plan" value={planned.length} />
         <Stat

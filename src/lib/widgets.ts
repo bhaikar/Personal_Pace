@@ -22,7 +22,7 @@ export function todaysFocus(tasks: Task[], now: Date) {
 }
 
 // Explicit allowlist. Never spread workspace rows, auth state or preferences.
-export function widgetSnapshot(data: Data, now: Date) {
+export function widgetSnapshot(data: Data, now: Date, hasPomodoro = false) {
   const settings = data.user_settings[0]?.settings
   const task = todaysFocus(data.tasks, now)
   const left = data.tasks.filter((t) => inPlanner(t, now)).length
@@ -37,6 +37,7 @@ export function widgetSnapshot(data: Data, now: Date) {
   return {
     timestamp: now.getTime(),
     theme: settings?.theme ?? 'system',
+    hasPomodoro,
     focusMinutes: settings?.pomodoro?.focus ?? defaults.focus,
     left,
     allDone:
@@ -76,7 +77,9 @@ export function widgetSnapshot(data: Data, now: Date) {
   }
 }
 
-export function widgetRoute(route: string, data: Data) {
+export function widgetRoute(route: string, data: Data, now = new Date()) {
+  if (route === 'today' || route === 'timer')
+    return { page: 'Today', timer: route === 'timer' } as const
   if (route === 'goals') return { page: 'Goals' } as const
   const [action, id, ...rest] = route.split('/')
   if (id && !rest.length) {
@@ -90,7 +93,11 @@ export function widgetRoute(route: string, data: Data) {
       (t) => t.id === id && !t.deleted_at && t.status !== 'done'
     )
     if (task && action === 'task') return { page: 'Tasks', task } as const
-    if (task && action === 'focus') return { page: 'Today', task } as const
+    if (task && action === 'focus') {
+      if (todaysFocus(data.tasks, now)?.id !== id)
+        return { page: 'Today', timer: false } as const
+      return { page: 'Today', task } as const
+    }
   }
   return { page: 'Home' } as const
 }

@@ -75,6 +75,12 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     tick(Date.now())
   }
   function put(r: Run) {
+    // Two launcher taps may arrive before React renders the first run.
+    if (
+      r.kind === 'pomodoro' &&
+      current.current.some((v) => v.kind === 'pomodoro' && v.id !== r.id)
+    )
+      return
     unlock()
     update([...current.current.filter((v) => v.id !== r.id), r])
   }

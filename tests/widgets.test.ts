@@ -110,6 +110,7 @@ it('serializes only display fields from local data and settings', () => {
   expect(widgetSnapshot(data, now)).toEqual({
     timestamp: now.getTime(),
     theme: 'dark',
+    hasPomodoro: false,
     focusMinutes: 35,
     left: 1,
     allDone: false,
@@ -157,7 +158,7 @@ it('resolves links against the restored workspace and rejects stale or malformed
     page: 'Tasks',
     task: due,
   })
-  expect(widgetRoute('focus/' + due.id, data)).toEqual({
+  expect(widgetRoute('focus/' + due.id, data, now)).toEqual({
     page: 'Today',
     task: due,
   })
@@ -169,4 +170,33 @@ it('resolves links against the restored workspace and rejects stale or malformed
   expect(widgetRoute('goal/' + goal.id, empty()).page).toBe('Goals')
   for (const route of ['home', 'focus/missing', 'task/' + due.id + '/extra'])
     expect(widgetRoute(route, data).page).toBe('Home')
+})
+
+it('exposes timer presence without leaking a session or restarting one', () => {
+  const data = empty()
+  data.tasks.push(pinned)
+  expect(widgetSnapshot(data, now, true)).toEqual({
+    ...widgetSnapshot(data, now),
+    hasPomodoro: true,
+  })
+  expect(widgetRoute('timer', data)).toEqual({ page: 'Today', timer: true })
+  expect(widgetRoute('today', data)).toEqual({ page: 'Today', timer: false })
+})
+
+it('rechecks the priority and eligibility before starting a widget Pomodoro', () => {
+  const data = empty()
+  data.tasks.push(due, pinned)
+  const route = 'focus/' + pinned.id
+  expect(widgetRoute(route, data, now)).toEqual({ page: 'Today', task: pinned })
+  expect(widgetRoute('focus/' + due.id, data, now)).not.toHaveProperty('task')
+  const tomorrow = new Date(now.getTime() + 86400000)
+  expect(widgetRoute(route, data, tomorrow)).not.toHaveProperty('task')
+  for (const change of [
+    { status: 'done' as const },
+    { status: 'snoozed' as const, snoozed_until: tomorrow.toISOString() },
+    { deleted_at: at },
+  ]) {
+    data.tasks = [{ ...pinned, ...change }]
+    expect(widgetRoute(route, data, now)).not.toHaveProperty('task')
+  }
 })
