@@ -45,7 +45,8 @@ function backup(material, passphrase) {
 async function setupStorage(material) {
   phase = 'checking Supabase access'
   console.log('Open https://supabase.com/dashboard/account/tokens and generate a temporary token.')
-  console.log('Select only Pace. Database: read and write. API keys and API key secrets: read only.')
+  console.log('Select only Pace (' + project + '). Choose Database with Read and write.')
+  console.log('Under Application services, set both API keys and API key secrets to Read only.')
   console.log('Copy the generated token value (starts with sbp_). Right-click here to paste, then press Enter.')
   let token
   while (true) {
@@ -60,9 +61,14 @@ async function setupStorage(material) {
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: body && JSON.stringify(body),
     })
-    const target = path === '/database/query' ? 'database query' : 'project key lookup'
+    const database = path === '/database/query'
+    const listing = path === '/api-keys?reveal=false'
+    const target = database ? 'database query' : listing ? 'API key listing' : 'API key secret lookup'
     if (res.status === 401 || res.status === 403) {
-      throw new AccessDenied('Supabase denied ' + target + ' (' + res.status + ').')
+      const help = res.status === 401 ? 'Check that the token is complete and has not expired.'
+        : database ? 'Check Database → Read and write for Pace.'
+        : 'The account query passed. Check both API keys and API key secrets under Application services.'
+      throw new AccessDenied('Supabase denied ' + target + ' (' + res.status + '). ' + help)
     }
     ensure(res.ok, 'Supabase management request failed (' + res.status + ') during ' + target)
     return res.json()
@@ -145,7 +151,7 @@ async function main() {
     } catch (error) {
       if (!(error instanceof AccessDenied)) throw error
       console.log(error.message, 'Revoke the rejected token and check project', project)
-      console.log('Choose Database, not Database config. Retry with a new token or press Ctrl+C to quit.')
+      console.log('Retry with a new scoped token or press Ctrl+C to quit.')
     }
   }
   phase = 'verifying publisher login'
