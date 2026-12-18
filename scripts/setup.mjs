@@ -16,6 +16,7 @@ const file = join(homedir(), 'Pace-release-v1.enc')
 let phase = 'checking prerequisites'
 const executable = 'C:\\Program Files\\GitHub CLI\\gh.exe'
 const gh = existsSync(executable) ? executable : 'gh'
+class AccessDenied extends Error {}
 function ensure(condition, message) {
   if (!condition) throw Error(message)
 }
@@ -59,8 +60,11 @@ async function setupStorage(material) {
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: body && JSON.stringify(body),
     })
-    ensure(res.ok, 'Supabase management request failed (' + res.status + ') during ' +
-      (path === '/database/query' ? 'database query' : 'project key lookup'))
+    const target = path === '/database/query' ? 'database query' : 'project key lookup'
+    if (res.status === 401 || res.status === 403) {
+      throw new AccessDenied('Supabase denied ' + target + ' (' + res.status + ').')
+    }
+    ensure(res.ok, 'Supabase management request failed (' + res.status + ') during ' + target)
     return res.json()
   }
   const sql = query => request('/database/query', { query })
@@ -134,7 +138,16 @@ async function main() {
   for (const [name, value] of Object.entries(vars)) {
     ensure(!pin(name) || pin(name) === value, 'Backup does not match the existing key pins')
   }
-  await setupStorage(material)
+  for (;;) {
+    try {
+      await setupStorage(material)
+      break
+    } catch (error) {
+      if (!(error instanceof AccessDenied)) throw error
+      console.log(error.message, 'Revoke the rejected token and check project', project)
+      console.log('Choose Database, not Database config. Retry with a new token or press Ctrl+C to quit.')
+    }
+  }
   phase = 'verifying publisher login'
   const client = createClient(endpoint, anon, { auth: { persistSession: false, autoRefreshToken: false } })
   const login = await client.auth.signInWithPassword({
