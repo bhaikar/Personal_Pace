@@ -4,23 +4,31 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
-### OTA delivery confirmed — repairing repeat publication
+### Live OTA and signed Android releases verified on the OnePlus
+
+PACE_OTA_ENABLED is true. Every main push, even a documentation update, runs CI and publishes a signed production bundle on success. Beta publishes from the beta branch. Both use the signing code on main. Do not provision again. Use the existing encrypted backup for disaster recovery. No APK change for web-only releases. For native changes bump the version and minimum, capture the new native API and run Signed Pace APK. Keep Widget Step D deferred.
+
+After the repeat-publish fix 8fc0699, all 97 tests, the compatibility guard and production build passed. GitHub delivered [production +18](https://github.com/bhaikar/Personal_Pace/actions/runs/50459084421). The owner saw +18 on the OnePlus. During the [beta +19 drill](https://github.com/bhaikar/Personal_Pace/actions/runs/50459271407) the owner saw the recovery page, automatic return to +18 and Release blocked on a second beta check. [Healthy beta +20](https://github.com/bhaikar/Personal_Pace/actions/runs/50460100396) replaced the failed release via normal beta push. Never repeat the drill on production. Return the channel selector to production after testing. A selected channel can differ from the active bundle until restart or after rollback.
+
+Verified on the phone by owner report. CI and installed APK integrity were checked directly. Automatic foreground timing, hard process death during trial, mid-edit and active timer behavior on physical hardware, a future native incompatibility, Obtainium installation and token revocation have not been witnessed. Check the most recent successful run on each branch for the latest sequence. The PC backup preview used localhost port 5173. No Vercel change was made.
+
+### First live delivery and repeat-publication history
 
 Pushing 5904534 delivered production 1.1.0+15. The owner verified the new Bundle built caption on Android versionCode 3. Fast-forwarding beta delivered +16, confirmed running with no edits or timers. The requested beta drill run 50458774238 failed at publication before replacing the pointer. Supabase Storage downloads return a Blob, so the publisher must read text before parsing JSON. Tests cover this second publication path. Check latest runs before proceeding. The APK and phone setup remain valid. Keep recovery tests on beta only and restore a healthy beta afterward.
 
 ### OnePlus release signed in — first production OTA test
 
-The owner confirmed both devices synced and exported a JSON backup. A recent nonempty Desktop export passed Pace's import schema and relationship checks without restoring it. The owner authorized the debug migration. Android reported the old package absent before installation, so no uninstall command was run. Installed the verified release via USB on the OnePlus CPH2613 owner profile only. Verified non-debug mode, version 1.1.0 (code 3), exact installed APK SHA-256 match and successful MainActivity launch. No USB connection is required for OTA. The owner confirmed sign-in, Synced, versionCode 3 and working Updates controls. The first production OTA test changes the Settings caption from Built to Bundle built. Confirm the production sequence on the phone before beta testing. The private bucket and release keys are already provisioned.
+The owner confirmed both devices synced and exported a JSON backup. A recent nonempty Desktop export passed Pace's import schema and relationship checks without restoring it. The owner authorized the debug migration. Android reported the old package absent before installation, so no uninstall command was run. Installed the verified release via USB on the OnePlus CPH2613 owner profile only. Verified non-debug mode, version 1.1.0 (code 3), exact installed APK SHA-256 match and successful MainActivity launch. No USB connection is required for OTA. The owner confirmed sign-in, Synced, versionCode 3 and working Updates controls. The first production OTA test changes the Settings caption from Built to Bundle built. The owner confirmed both production and beta on the phone. The private bucket and release keys are already provisioned.
 
 ### First signed APK published
 
 [Signed Pace APK run 50456136457](https://github.com/bhaikar/Personal_Pace/actions/runs/50456136457) passed on b3ec682. [android-v1.1.0-3](https://github.com/bhaikar/Personal_Pace/releases/tag/android-v1.1.0-3) is the first verified release. Downloaded Pace.apk into ignored .android-tools/verified-release-1.1.0-3 and verified SHA-256 9b50f8a0e2bb2169a997787507d944ea5b3b2a579776f9484ecb1f64d9a86908, signing certificate, app ID, code 3, version 1.1.0, manual mode and both OTA public keys. Hosted CI, R8 and Android tests passed. Do not rerun provisioning or republish this tag.
 
-Never uninstall without explicit approval. PACE_OTA_ENABLED controls publishing from main and beta. Check its live value and the run summary before another push. Then fast-forward beta, test a healthy beta, and only then run the beta-only recovery drill at a safe moment. Restore beta afterward. Live delivery has been verified. Rollback is pending. Widget Step D remains deferred.
+Never uninstall without explicit approval. PACE_OTA_ENABLED controls publishing from main and beta. Check its live value and the run summary before another push. Then fast-forward beta, test a healthy beta, and only then run the beta-only recovery drill at a safe moment. Restore beta afterward. Live delivery and rollback have been verified. Widget Step D remains deferred.
 
 ### OTA provisioning complete — first workflow attempt
 
-The owner confirmed private bucket and three Storage policies. The interactive setup at f24e5ac completed after verifying publisher login and listing Storage. GitHub has the ten expected Actions secret names and three public verification variables. Do not repeat setup. Keep the original encrypted backup. Temporary token revocation was requested but is unconfirmed. Publishing remains off. The first signed release run 50455872639 passed web checks but failed before Gradle or signing because sdkmanager was absent from PATH. Both jobs now use the Android SDK path explicitly. The following run succeeded as recorded above. Never remove the debug app without owner approval.
+The owner confirmed private bucket and three Storage policies. The interactive setup at f24e5ac completed after verifying publisher login and listing Storage. GitHub has the ten expected Actions secret names and three public verification variables. Do not repeat setup. Keep the original encrypted backup. Temporary token revocation was requested but is unconfirmed. Publishing was disabled until verified installation. The first signed release run 50455872639 passed web checks but failed before Gradle or signing because sdkmanager was absent from PATH. Both jobs now use the Android SDK path explicitly. The following run succeeded as recorded above. Never remove the debug app without owner approval.
 
 ### OTA provisioning resumed from 88585a8
 

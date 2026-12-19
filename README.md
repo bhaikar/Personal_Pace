@@ -108,6 +108,12 @@ Public Actions variables are `OTA_BUNDLE_PUBLIC`, `OTA_MANIFEST_PUBLIC` and `AND
 - A committed login or workspace screen calls `notifyAppReady()`. Capgo has an eight-second watchdog. A process-death marker protects the next start. Recovery uses the previous successful bundle and falls back to the APK. Pace remembers rejected hashes. **Reset to the built-in version** restarts the APK assets. To withdraw a faulty release, turn off publishing, revert the offending web change, test it, re-enable publishing and publish a fresh higher sequence. Repointing a channel at an older sequence can trigger replay protection. Removing a remote pointer cannot revoke an already downloaded offline bundle.
 - For OTA key rotation, pause publishing, keep the Android certificate, generate new independent RSA-2048 signing pairs under owner control, back up the new private material encrypted, replace the two matching private secrets and SPKI public variables, increment the native version and minimum, then distribute a signed APK before resuming OTA. An old client cannot trust a new key. After suspected compromise revoke affected credentials, audit workflow access and replace the APK from a trusted channel. Never use the setup command to replace the Android keystore.
 
+### Verified Android rollout
+
+On 2026-12-19 the OnePlus received production 1.1.0+15 and beta +16 on signed APK 1.1.0 (versionCode 3). A repeat-publication bug stopped +17 before upload. After the fix, production +18 reached the phone. The signed beta +19 recovery test returned to the previous working +18 bundle and the next beta check showed **Release blocked**. A normal beta push restored the channel with +20. These are historical test versions. Check the latest successful [workflow](https://github.com/bhaikar/Personal_Pace/actions/workflows/ota.yml) for current versions.
+
+The top line of **Settings → Updates** identifies the running bundle. The selected channel controls the next check. They can differ temporarily when you switch channels or after a rollback. Leave **production** selected for daily use.
+
 ### Test the release path
 
 1. Run `npm run guard`, `npm test`, `npm run cap:sync`, then from android run `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease`. From the repository root run `npm run ota:rehearse`. This tests a disposable signing certificate, encrypted backup round trip, both channels and tamper rejection. Never distribute the rehearsal APK.
