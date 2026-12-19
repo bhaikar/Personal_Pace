@@ -4,7 +4,11 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
-### Paused by owner on 2026-12-19 — resume OTA provisioning only when asked
+### OTA provisioning resumed from 88585a8
+
+The owner confirmed the Supabase Owner role. Both API key permissions and Project settings were Read only. Database was also Read only, sufficient for the initial account query but insufficient for Storage policy writes. This does not establish why the prior key lookup returned 403. Setup now checks transaction_read_only before publisher creation and reports known missing permissions without echoing the response. Reuse the original encrypted backup. At resume the worktree was clean, main CI passed and no secrets, pins or signed APK runs were present. All 91 tests, the native guard and production build passed. Keep publishing off until the signed APK is installed.
+
+### Previous pause on 2026-12-19
 
 - Last implementation commit `b6ba700` on main passed [GitHub CI](https://github.com/bhaikar/Personal_Pace/actions/runs/50395601202), 88 local tests and the production build. Beta remains at `376e5db`. Widget Step D stays deferred.
 - At pause the setup process had exited. The encrypted backup exists at `$HOME\Pace-release-v1.enc`. Reuse it and keep its passphrase private. GitHub had 0 of 10 release secrets, no public pins, no enable flag and no signed APK workflow run. No phone installation or live OTA test has taken place. Keep the debug installation intact.

@@ -8,6 +8,7 @@ import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { createClient } from '@supabase/supabase-js'
 import { generate, publicValues, encryptBackup, decryptBackup } from './key-material.mjs'
+import { AccessDenied, checkAccess, requireWritable } from './setup-access.mjs'
 
 const repository = 'bhaikar/Personal_Pace'
 const project = 'lbmddwfgkpyasseczzoc'
@@ -16,7 +17,6 @@ const file = join(homedir(), 'Pace-release-v1.enc')
 let phase = 'checking prerequisites'
 const executable = 'C:\\Program Files\\GitHub CLI\\gh.exe'
 const gh = existsSync(executable) ? executable : 'gh'
-class AccessDenied extends Error {}
 function ensure(condition, message) {
   if (!condition) throw Error(message)
 }
@@ -64,19 +64,16 @@ async function setupStorage(material) {
     const database = path === '/database/query'
     const listing = path === '/api-keys?reveal=false'
     const target = database ? 'database query' : listing ? 'API key listing' : 'API key secret lookup'
-    if (res.status === 401 || res.status === 403) {
-      const help = res.status === 401 ? 'Check that the token is complete and has not expired.'
-        : database ? 'Check Database → Read and write for Pace.'
-        : 'The account query passed. Check both API keys and API key secrets under Application services.'
-      throw new AccessDenied('Supabase denied ' + target + ' (' + res.status + '). ' + help)
-    }
+    await checkAccess(res, target)
     ensure(res.ok, 'Supabase management request failed (' + res.status + ') during ' + target)
     return res.json()
   }
   const sql = query => request('/database/query', { query })
-  const [accounts] = await sql(`select count(*) filter (where raw_app_meta_data->>'pace_role' = 'publisher') as publishers,
+  const [accounts] = await sql(`select current_setting('transaction_read_only') = 'off' as writable,
+    count(*) filter (where raw_app_meta_data->>'pace_role' = 'publisher') as publishers,
     count(*) filter (where raw_app_meta_data->>'pace_role' is distinct from 'publisher') as owners
     from auth.users where deleted_at is null`)
+  requireWritable(accounts)
   ensure(Number(accounts.owners) === 1 && Number(accounts.publishers) <= 1, 'Expected a single owner')
   if (!Number(accounts.publishers)) {
     phase = 'creating the restricted publisher'
