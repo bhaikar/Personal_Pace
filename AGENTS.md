@@ -8,6 +8,8 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 The owner confirmed the Supabase Owner role. Both API key permissions and Project settings were Read only. Database was also Read only, sufficient for the initial account query but insufficient for Storage policy writes. This does not establish why the prior key lookup returned 403. Setup now checks transaction_read_only before publisher creation and reports known missing permissions without echoing the response. Reuse the original encrypted backup. At resume the worktree was clean, main CI passed and no secrets, pins or signed APK runs were present. All 91 tests, the native guard and production build passed. Keep publishing off until the signed APK is installed.
 
+The next hosted attempt passed the writable account check and key listing, then returned HTTP 400 on single-key lookup before publisher creation. The original lookup preferred legacy service_role and did not validate the nullable ID. Supabase requires UUIDs on this route. The fix prefers a modern secret UUID and uses the list route only for legacy-only admin access. Keep secret values and response bodies out of all logs. All 94 local tests, the native guard and production build passed. Check hosted provisioning separately from the fixture tests.
+
 ### Previous pause on 2026-12-19
 
 - Last implementation commit `b6ba700` on main passed [GitHub CI](https://github.com/bhaikar/Personal_Pace/actions/runs/50395601202), 88 local tests and the production build. Beta remains at `376e5db`. Widget Step D stays deferred.

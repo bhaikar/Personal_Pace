@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { createClient } from '@supabase/supabase-js'
 import { generate, publicValues, encryptBackup, decryptBackup } from './key-material.mjs'
-import { AccessDenied, checkAccess, requireWritable } from './setup-access.mjs'
+import { AccessDenied, checkAccess, publisherAdminKey, requireWritable } from './setup-access.mjs'
 
 const repository = 'bhaikar/Personal_Pace'
 const project = 'lbmddwfgkpyasseczzoc'
@@ -77,11 +77,9 @@ async function setupStorage(material) {
   ensure(Number(accounts.owners) === 1 && Number(accounts.publishers) <= 1, 'Expected a single owner')
   if (!Number(accounts.publishers)) {
     phase = 'creating the restricted publisher'
-    const entries = await request('/api-keys?reveal=false')
-    const entry = entries.find(k => k.name === 'service_role') ?? entries.find(k => k.type === 'secret')
-    ensure(entry, 'No existing administrator API key for Auth provisioning')
-    const adminKey = await request('/api-keys/' + encodeURIComponent(entry.id) + '?reveal=true')
-    const admin = createClient(endpoint, adminKey.api_key, {
+    const adminKey = await publisherAdminKey(request, project)
+    ensure(adminKey, 'No usable administrative API key for the Pace project')
+    const admin = createClient(endpoint, adminKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     })
     const result = await admin.auth.admin.createUser({
