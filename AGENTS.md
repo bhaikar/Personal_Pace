@@ -4,9 +4,15 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
-### OTA provisioning complete — signed APK build in progress
+### First signed APK published — awaiting installation confirmation
 
-The owner confirmed private bucket and three Storage policies. The interactive setup at f24e5ac completed after verifying publisher login and listing Storage. GitHub has the ten expected Actions secret names and three public verification variables. Do not repeat setup. Keep the original encrypted backup. Temporary token revocation was requested but is unconfirmed. Publishing remains off. The first signed release run 50455872639 passed web checks but failed before Gradle or signing because sdkmanager was absent from PATH. Both jobs now use the Android SDK path explicitly. Check the latest android.yml run and release before dispatching another. Never remove the debug app without owner approval.
+[Signed Pace APK run 50456136457](https://github.com/bhaikar/Personal_Pace/actions/runs/50456136457) passed on b3ec682. [android-v1.1.0-3](https://github.com/bhaikar/Personal_Pace/releases/tag/android-v1.1.0-3) is the first verified release. Downloaded Pace.apk into ignored .android-tools/verified-release-1.1.0-3 and verified SHA-256 9b50f8a0e2bb2169a997787507d944ea5b3b2a579776f9484ecb1f64d9a86908, signing certificate, app ID, code 3, version 1.1.0, manual mode and both OTA public keys. Hosted CI, R8 and Android tests passed. Do not rerun provisioning or republish this tag.
+
+Before replacing the OnePlus debug build, verify PC sync, save a JSON export outside the app, finish timers and save drafts. Never uninstall without explicit approval. After the owner confirms the signed APK and login, enable PACE_OTA_ENABLED, push the small Settings caption change to main and verify production on the phone. Then fast-forward beta, test a healthy beta, and only then run the beta-only recovery drill at a safe moment. Restore beta afterward. No live OTA upload or rollback has been verified yet. Widget Step D remains deferred.
+
+### OTA provisioning complete — first workflow attempt
+
+The owner confirmed private bucket and three Storage policies. The interactive setup at f24e5ac completed after verifying publisher login and listing Storage. GitHub has the ten expected Actions secret names and three public verification variables. Do not repeat setup. Keep the original encrypted backup. Temporary token revocation was requested but is unconfirmed. Publishing remains off. The first signed release run 50455872639 passed web checks but failed before Gradle or signing because sdkmanager was absent from PATH. Both jobs now use the Android SDK path explicitly. The following run succeeded as recorded above. Never remove the debug app without owner approval.
 
 ### OTA provisioning resumed from 88585a8
 
