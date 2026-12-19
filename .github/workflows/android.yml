@@ -41,7 +41,7 @@ jobs:
           OTA_MANIFEST_PUBLIC: ${{ vars.OTA_MANIFEST_PUBLIC }}
       - working-directory: android
         run: |
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
           bash gradlew :app:testDebugUnitTest :app:assembleRelease --no-daemon
           test -s app/build/outputs/mapping/release/mapping.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
@@ -61,7 +61,8 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
           name: android-unsigned
-      - run: sdkmanager 'build-tools;36.0.0'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
       - name: Sign, verify release certificate and checksum
         shell: bash
         env:

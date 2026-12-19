@@ -4,6 +4,10 @@ Last updated 2026-12-19. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+### OTA provisioning complete — signed APK build in progress
+
+The owner confirmed private bucket and three Storage policies. The interactive setup at f24e5ac completed after verifying publisher login and listing Storage. GitHub has the ten expected Actions secret names and three public verification variables. Do not repeat setup. Keep the original encrypted backup. Temporary token revocation was requested but is unconfirmed. Publishing remains off. The first signed release run 50455872639 passed web checks but failed before Gradle or signing because sdkmanager was absent from PATH. Both jobs now use the Android SDK path explicitly. Check the latest android.yml run and release before dispatching another. Never remove the debug app without owner approval.
+
 ### OTA provisioning resumed from 88585a8
 
 The owner confirmed the Supabase Owner role. Both API key permissions and Project settings were Read only. Database was also Read only, sufficient for the initial account query but insufficient for Storage policy writes. This does not establish why the prior key lookup returned 403. Setup now checks transaction_read_only before publisher creation and reports known missing permissions without echoing the response. Reuse the original encrypted backup. At resume the worktree was clean, main CI passed and no secrets, pins or signed APK runs were present. All 91 tests, the native guard and production build passed. Keep publishing off until the signed APK is installed.
