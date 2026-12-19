@@ -23,7 +23,7 @@ export function UpdatesPanel() {
         Bundle {build.version}{build.sequence && '+' + build.sequence}
         {' · '}{build.channel} · Android versionCode {s.code || '…'}
       </small>
-      <small>Built {new Date(build.built).toLocaleString()}</small>
+      <small>Bundle built {new Date(build.built).toLocaleString()}</small>
       <SegmentedControl label="Update channel" options={channels}
         value={s.channel} onChange={selectChannel} />
       <small>Last check · {s.last ? new Date(s.last).toLocaleString() : 'Never'}</small>
