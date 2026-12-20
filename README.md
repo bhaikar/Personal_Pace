@@ -6,6 +6,27 @@ A personal task manager and daily planner built for a static Vercel site and a h
 
 ### Calendar setup for the owner
 
+**Pace is already provisioned.** The owner installed the SQL and all three Calendar functions are active. To connect a calendar, skip to [Test on PC and Android](#test-on-pc-and-android). Do not generate another encryption key. The encrypted backup on the deployment PC is tied to the Windows user profile.
+
+For future function updates from a PC signed in to another Supabase account, open a fresh PowerShell window. Create a short-lived [scoped token](https://supabase.com/dashboard/account/tokens) for Pace only with **Edge Functions → Read and write**. For a code-only deployment leave secret permissions off. Run the following from the repository root. This overrides the login only in this process. Afterward revoke the token in the dashboard. See [Supabase token scopes](https://supabase.com/docs/guides/platform/personal-access-tokens).
+
+```powershell
+$token = Read-Host 'Temporary Pace token' -AsSecureString
+try {
+  $env:SUPABASE_ACCESS_TOKEN = [System.Net.NetworkCredential]::new('', $token).Password
+  foreach ($name in 'calendar-add','calendar-sync','calendar-remove') {
+    npx.cmd --yes supabase@3.7.0 functions deploy $name --remote=lbmddwfgkpyasseczzoc --use-api
+    if ($LASTEXITCODE) { throw "Deployment failed for $name" }
+  }
+  npx.cmd --yes supabase@3.7.0 functions list --remote=lbmddwfgkpyasseczzoc
+} finally {
+  $env:SUPABASE_ACCESS_TOKEN = $null
+  $token.Dispose()
+}
+```
+
+### First-time Calendar setup only
+
 Calendar runs on the existing Android app, the PC development site and Supabase. Vercel is optional. The Android app can refresh with the PC turned off. An internet connection is needed to connect, refresh, change or disconnect feeds. The rest of Pace works before Calendar is configured.
 
 1. Sign in to [Supabase](https://supabase.com/dashboard), choose **Pace** and confirm the project reference is `lbmddwfgkpyasseczzoc`. Click **SQL Editor → New query**. Open [integrations-calendar.sql](supabase/integrations-calendar.sql), click **Raw** if viewing it on GitHub, copy the entire file, paste it into the empty editor and click **Run** once. The script creates the four tables, indexes, triggers, rate limiter and transactional sync function. It does not run any previous migrations. Do not run `db push`.

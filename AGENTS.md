@@ -1,8 +1,12 @@
 # Pace project handoff
 
-Last updated 2026-12-20. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-21. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Current checkpoint
+
+**V4 Calendar hosted deployment · 2026-12-21** The owner ran the SQL and reported success. Do not reapply it or regenerate the existing PACE_INTEGRATIONS_KEY. The local backup at `$HOME\pace-calendar-key.dpapi` is protected by the current Windows account. Keep it outside Git. Use the explicit Pace project ref with a temporary scoped token for future deployment. The saved CLI login targets a different project. The deployment process cleared its token and asked the owner to revoke it.
+
+Deployed calendar-add, calendar-sync and calendar-remove from b0d7ea3. Supabase reported all three ACTIVE with verify_jwt enabled. Each live endpoint passed Android and localhost preflights, rejected a disallowed origin (403) and rejected a POST without JWT (401). All four tables denied anonymous HEAD requests. Nine local Deno tests and all function type checks passed. No authenticated feed was added. Hosted outbound DNS/TLS, signed-in refresh, cross-device delivery and OnePlus testing remain open. Use README → Test on PC and Android. Wait for explicit Part B approval.
 
 **V4 Calendar A5** Part A complete in code. See README → Integrations for manual owner SQL, CLI 3.7.0 link, secrets, deploy and device steps. Do not run hosted migrations. No Vercel deployment needed. 104 web tests, 9 Deno tests, 6 Android unit tests, native guard, production web build and debug APK passed. Local Google public holiday fetch returned seven events. Simulated Edge tests at 375 and 1280 px covered Settings, calendar, event-to-task link, Up next, mobile timeline, offline reload and cache removal. Hosted Edge DNS/TLS, real private feeds, cross-device Realtime and OnePlus UI unverified. Uses existing native code 4. Stop here until the owner explicitly requests Part B. Focus widget Step D still deferred.
 
