@@ -7,6 +7,9 @@ coverage/
 playwright-report/
 pace-private.txt
 .android-tools/
+supabase/.temp/
+supabase/.branches/
+supabase/functions/deno.lock
 *.pem
 *.p12
 *.key

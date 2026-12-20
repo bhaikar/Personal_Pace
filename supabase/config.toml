@@ -1,0 +1,7 @@
+project_id = "pace"
+[functions.calendar-add]
+verify_jwt = true
+[functions.calendar-sync]
+verify_jwt = true
+[functions.calendar-remove]
+verify_jwt = true

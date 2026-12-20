@@ -4,6 +4,9 @@ Last updated 2026-12-20. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+**V4 Calendar A1** SQL is for the owner to paste manually. No hosted changes. PGlite checks passed repeat installation, RLS, rates, revision checks, event replacement and disconnect. Two Deno tests, 100 web tests, guard, web and Android builds passed. No Vercel origin yet. Only Part A authorized.
+
+
 ### Android Notes widget • Pace 1.2.0 (versionCode and minimum 4)
 
 Use the signed APK upgrade over the existing signed OnePlus app. Never uninstall for this upgrade. Check main and Signed Pace APK for the release status. Code 3 cannot receive this native widget through OTA. Keep interactive Focus Step D deferred.
