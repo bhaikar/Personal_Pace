@@ -4,6 +4,9 @@ Last updated 2026-12-20. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+**V4 Calendar A2** Run deno check **/index.ts and deno test --allow-env --allow-read --allow-sys from supabase/functions. Eight local Deno tests and a public Google holiday feed passed, plus web and debug Android checks. No hosted deployment or private feed test yet. No insecure fallback if a host denies pinned TLS.
+
+
 **V4 Calendar A1** SQL is for the owner to paste manually. No hosted changes. PGlite checks passed repeat installation, RLS, rates, revision checks, event replacement and disconnect. Two Deno tests, 100 web tests, guard, web and Android builds passed. No Vercel origin yet. Only Part A authorized.
 
 
