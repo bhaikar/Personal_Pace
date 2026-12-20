@@ -1,3 +1,4 @@
+import { calendarMetadata, type CalendarSource } from '../data/calendar'
 import { z } from 'zod'
 import { dataSchema, type Change, type Data } from '../data/model'
 export const backupSchema = z.object({
@@ -6,9 +7,10 @@ export const backupSchema = z.object({
   exported_at: z.iso.datetime(),
   data: dataSchema,
 })
-export function exportBackup(data: Data) {
+export function exportBackup(data: Data, sources: CalendarSource[] = []) {
   return {
     app: 'Pace',
+    integrations: { calendar: calendarMetadata(sources) },
     version: 1,
     exported_at: new Date().toISOString(),
     data: {

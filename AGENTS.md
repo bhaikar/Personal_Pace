@@ -4,6 +4,9 @@ Last updated 2026-12-20. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+**V4 Calendar A3** Settings → Integrations supports multiple feeds and exports metadata only. No URLs in the write queue. Calendar uses its own owner-scoped IndexedDB cache, Realtime and 15-minute refresh. 101 tests plus web and Android builds passed. Simulated Edge browser tests passed at 375 and 1280 px. SQL and deployment are still manual.
+
+
 **V4 Calendar A2** Run deno check **/index.ts and deno test --allow-env --allow-read --allow-sys from supabase/functions. Eight local Deno tests and a public Google holiday feed passed, plus web and debug Android checks. No hosted deployment or private feed test yet. No insecure fallback if a host denies pinned TLS.
 
 

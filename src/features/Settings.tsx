@@ -1,3 +1,5 @@
+import { Integrations } from './integrations/Integrations'
+import { useCalendar } from '../data/calendar'
 import { UpdatesPanel } from '../updates/UpdatesPanel'
 import { presets, dailyFocusTarget } from '../data/model'
 import { themes, accents } from '../data/model'
@@ -21,6 +23,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
   const [vibrate, setVibrate] = useState(() => isNative() && hapticsEnabled())
   const [ring, setRing] = useState(timerSound)
   const [sound, setSound] = useState(soundEnabled)
+  const calendar = useCalendar()
   const w = useWorkspace(),
     [name, setName] = useState(''),
     [color, setColor] = useState<string>(itemColors.category)
@@ -45,7 +48,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
     }
   }
   function download() {
-    const blob = new Blob([JSON.stringify(exportBackup(w.data), null, 2)], {
+    const blob = new Blob([JSON.stringify(exportBackup(w.data, calendar.sources), null, 2)], {
       type: 'application/json',
     })
     const url = URL.createObjectURL(blob),
@@ -142,6 +145,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
             />
           </label>
         </Panel>
+        <Integrations />
         {isNative() && <UpdatesPanel />}
         <section className="card">
           <h2>Sound and haptics</h2>

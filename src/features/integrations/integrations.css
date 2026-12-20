@@ -1,0 +1,31 @@
+.feed-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.feed-actions small:first-child,
+.feed-actions strong {
+  margin-right: auto;
+}
+.feed-actions label.feed-actions {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.feed-source {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.feed-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--pill);
+  background: var(--accent);
+}

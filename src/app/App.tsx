@@ -33,6 +33,7 @@ import { Focus, Timers } from '../features/Focus'
 import { Stats } from '../features/Stats'
 import { Today } from '../features/Today'
 import { Tasks, TaskEditor } from '../features/Tasks'
+import { CalendarContext, useCalendarStore } from '../data/calendar'
 import { useStore } from '../data/store'
 import { newTask, type Task, type Change } from '../data/model'
 import { completion } from '../lib/tasks'
@@ -69,6 +70,7 @@ function Workspace({
   owner,
   ...appearance
 }: { owner: string } & ReturnType<typeof useTheme>) {
+  const calendar = useCalendarStore(owner)
   const [noteLink, setNoteLink] = useState({ id: '', order: false, sequence: 0 })
   const [goalLink, setGoalLink] = useState({ id: '', sequence: 0 })
   const {
@@ -207,6 +209,7 @@ function Workspace({
       <WorkspaceContext.Provider
         value={{ owner, data, save, edit: setEditor, add, finish, report }}
       >
+        <CalendarContext.Provider value={calendar}>
         <TimerProvider>
           {isNative() && ready && (
             <WidgetSync
@@ -417,6 +420,7 @@ function Workspace({
             )}
           </div>
         </TimerProvider>
+        </CalendarContext.Provider>
       </WorkspaceContext.Provider>
     </DepositEffects>
   )
