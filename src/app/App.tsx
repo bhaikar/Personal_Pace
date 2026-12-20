@@ -22,6 +22,7 @@ import {
   ClipboardList,
 } from 'lucide-react'
 import { Auth, Brand, ResetPassword, useIdentity } from '../features/Auth'
+import { Calendar } from '../features/calendar/Calendar'
 import { Settings } from '../features/Settings'
 import { useTheme, useSharedAppearance } from './theme'
 import { DepositEffects } from '../features/goals/Deposits'
@@ -51,6 +52,7 @@ import { Home } from '../features/Home'
 const links = {
   Home: House,
   Today: CalendarDays,
+  Calendar: CalendarDays,
   Tasks: ListChecks,
   Goals: Target,
   Notes: NotebookPen,
@@ -247,6 +249,7 @@ function Workspace({
                     'Goals',
                     'Notes',
                     'More',
+                    'Calendar',
                     'Timers',
                     'Study',
                     'Settings',
@@ -309,6 +312,8 @@ function Workspace({
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />
+              ) : page === 'Calendar' ? (
+                <Calendar settings={() => setPage('Settings')} />
               ) : page === 'Clocks' ? (
                 <Clocks />
               ) : page === 'Weather' ? (
@@ -385,7 +390,7 @@ function Workspace({
                   'Drop a coin': () => showCoin(true),
                   ...Object.fromEntries(
                     pages.map((p) => [
-                      p,
+                      p === 'Calendar' ? ':calendar' : p,
                       () => (p === 'More' ? setSheet(true) : setPage(p)),
                     ])
                   ),

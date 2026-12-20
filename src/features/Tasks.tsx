@@ -1,3 +1,4 @@
+import { TaskEventLink } from './calendar/Calendar'
 import { CircleCheckbox, Tile, ListRow, SegmentedControl } from '../app/ui'
 import { Input, Chip, Tabs, Panel, Button } from '../app/ui'
 import { useState } from 'react'
@@ -182,6 +183,7 @@ export function TaskEditor({
       title={existing ? 'Edit task' : t.parent_id ? 'New subtask' : 'New task'}
       close={close}
     >
+      <TaskEventLink notes={t.notes} />
       <form
         onSubmit={(e) => {
           e.preventDefault()

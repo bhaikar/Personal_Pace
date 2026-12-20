@@ -1,0 +1,74 @@
+.cal-layout {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cal-layout > .card {
+  min-width: 0;
+}
+.cal-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 4px 0;
+}
+.cal-month button {
+  padding: 0;
+  min-width: 0;
+  min-height: 48px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.cal-month button[data-outside='true'] {
+  color: var(--muted);
+}
+.cal-month button[aria-current='date'] {
+  border-color: var(--accent-text);
+}
+.cal-month button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cal-month span {
+  height: 6px;
+  display: flex;
+  gap: 3px;
+}
+.cal-month i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--pill);
+  outline: 1px solid var(--surface);
+}
+.cal-details,
+.cal-event {
+  overflow-wrap: anywhere;
+}
+button.cal-event {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--accent);
+  padding: 12px;
+  width: 100%;
+  border-radius: var(--tile);
+}
+@media (min-width: 1000px) {
+  .cal-layout {
+    grid-template-columns: minmax(340px, 1.1fr) minmax(0, 1fr);
+  }
+  .cal-month button {
+    min-height: 60px;
+  }
+}

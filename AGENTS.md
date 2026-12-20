@@ -4,6 +4,9 @@ Last updated 2026-12-20. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+**V4 Calendar A4** Calendar appears in More, desktop navigation and :calendar. Keep the Pace event reference line in task notes to retain the in-app link. All-day events use local midnight for tasks. Web tests, guard, web and Android builds and synthetic dark mobile and light desktop event details, task draft, link and offline viewing passed.
+
+
 **V4 Calendar A3** Settings → Integrations supports multiple feeds and exports metadata only. No URLs in the write queue. Calendar uses its own owner-scoped IndexedDB cache, Realtime and 15-minute refresh. 101 tests plus web and Android builds passed. Simulated Edge browser tests passed at 375 and 1280 px. SQL and deployment are still manual.
 
 
