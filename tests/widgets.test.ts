@@ -124,6 +124,7 @@ it('serializes only display fields from local data and settings', () => {
       }),
       category: 'Work',
     },
+    notes: [],
     goals: [
       {
         id: goal.id,

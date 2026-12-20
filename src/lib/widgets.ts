@@ -1,6 +1,7 @@
 import type { Data, Task } from '../data/model'
 import { dayKey, group, inPlanner } from './tasks'
 import { progress } from './goals'
+import { noteCards } from './noteWidget'
 import { defaults } from './timers'
 
 export function todaysFocus(tasks: Task[], now: Date) {
@@ -66,6 +67,7 @@ export function widgetSnapshot(data: Data, now: Date, hasPomodoro = false) {
             )?.name ?? null,
         }
       : null,
+    notes: noteCards(data),
     goals: goals.map((g) => ({
       id: g.id,
       name: g.title,
@@ -80,9 +82,15 @@ export function widgetSnapshot(data: Data, now: Date, hasPomodoro = false) {
 export function widgetRoute(route: string, data: Data, now = new Date()) {
   if (route === 'today' || route === 'timer')
     return { page: 'Today', timer: route === 'timer' } as const
+  if (route === 'notes' || route === 'notes-order')
+    return { page: 'Notes', id: '', order: route === 'notes-order' } as const
   if (route === 'goals') return { page: 'Goals' } as const
   const [action, id, ...rest] = route.split('/')
   if (id && !rest.length) {
+    if (action === 'note') {
+      const card = noteCards(data).find(n => n.id === id)
+      return { page: 'Notes', id: card?.id ?? '', order: false } as const
+    }
     if (action === 'goal') {
       const goal = data.goals.find(
         (g) => g.id === id && !g.deleted_at && g.status !== 'archived'

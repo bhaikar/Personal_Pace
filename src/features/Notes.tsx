@@ -1,5 +1,8 @@
 import { MasterDetail, Input } from '../app/ui'
 import { useRef, useState, useEffect } from 'react'
+import { NoteOrder } from './NoteOrder'
+import { pinNotes } from '../app/WidgetSync'
+import { isNative } from '../platform'
 import { Plus } from 'lucide-react'
 import { Dialog } from '../app/Dialog'
 import { useWorkspace } from '../app/workspace'
@@ -237,10 +240,13 @@ function Editor({ initial, close }: { initial: Note; close: () => void }) {
     </Dialog>
   )
 }
-export function Notes() {
+export function Notes({ initialId, showOrder }: { initialId: string; showOrder: boolean }) {
   const { owner, data, save, report } = useWorkspace()
   const [query, search] = useState(''),
-    [opened, open] = useState<Note | null>(null)
+    [ordering, order] = useState(showOrder),
+    [opened, open] = useState<Note | null>(() =>
+      data.notes.find(n => n.id === initialId && !n.pinned && !n.deleted_at) ?? null
+    )
   const rows = data.notes
     .filter(
       (n) =>
@@ -279,6 +285,11 @@ export function Notes() {
         </button>
       </header>
       <div className="tool-stack">
+        <div className="tool-row">
+          <button onClick={() => order(true)}>Widget order</button>
+          {isNative() && <button onClick={() => void pinNotes(report)}>Add widget</button>}
+        </div>
+        <small>Pinned notes stay off widgets. Unpinned notes can show previews.</small>
         <Input
           type="search"
           placeholder="Search notes"
@@ -348,6 +359,7 @@ export function Notes() {
           )}
         </div>
       </div>
+      {ordering && <NoteOrder close={() => order(false)} />}
       {opened && <Editor initial={opened} close={() => open(null)} />}
     </>
   )

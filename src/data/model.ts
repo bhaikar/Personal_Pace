@@ -130,6 +130,7 @@ export const themes = ['system', 'dark', 'light'] as const
 export const accents = ['default', 'green', 'amber', 'cyan', 'blue'] as const
 export const settingsSchema = z
   .object({
+    noteWidgetOrder: z.array(uuid).refine((ids) => new Set(ids).size === ids.length),
     dailyFocusTarget: z.int().nonnegative().nullable(),
     preset: z.enum(presets),
     theme: z.enum(themes),

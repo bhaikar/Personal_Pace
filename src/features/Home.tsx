@@ -1,3 +1,4 @@
+import { noteCards } from '../lib/noteWidget'
 import { HeroCard } from '../app/ui'
 import { dailyFocusTarget } from '../data/model'
 import { display, start, toggle, timeText, defaults } from '../lib/timers'
@@ -86,9 +87,9 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
     case 'Study':
       return <StudySummary now={now} />
     case 'Notes': {
-      const pinned = data.notes.filter((n) => n.pinned && !n.deleted_at)
-      return pinned.length ? (
-        pinned.map((n) => (
+      const cards = noteCards(data)
+      return cards.length ? (
+        cards.map((n) => (
           <div
             key={n.id}
             style={{
@@ -97,11 +98,11 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
             }}
           >
             <h3>{n.title || 'Untitled'}</h3>
-            <p className="excerpt">{n.content}</p>
+            <p className="excerpt">{n.excerpt}</p>
           </div>
         ))
       ) : (
-        <small>Pin a note to see it here.</small>
+        <small>Only unpinned notes appear here.</small>
       )
     }
     case 'Checklists': {

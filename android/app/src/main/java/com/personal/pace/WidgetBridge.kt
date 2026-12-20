@@ -39,6 +39,9 @@ class WidgetBridge : Plugin() {
     }
 
     @PluginMethod
+    fun pinNotes(call: PluginCall) = pin(call, NotesWidget::class.java)
+
+    @PluginMethod
     fun pinJar(call: PluginCall) = pin(call, CoinJarWidget::class.java)
 
     @PluginMethod

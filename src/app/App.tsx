@@ -69,6 +69,7 @@ function Workspace({
   owner,
   ...appearance
 }: { owner: string } & ReturnType<typeof useTheme>) {
+  const [noteLink, setNoteLink] = useState({ id: '', order: false, sequence: 0 })
   const [goalLink, setGoalLink] = useState({ id: '', sequence: 0 })
   const {
     data,
@@ -104,6 +105,7 @@ function Workspace({
   }, [page])
   useNativeBack(goBack)
   useEffect(() => {
+    if (page !== 'Notes' && noteLink.sequence) setNoteLink({ id: '', order: false, sequence: 0 })
     if (page !== 'Goals' && goalLink.id) setGoalLink({ id: '', sequence: 0 })
     window.scrollTo(0, 0)
   }, [page])
@@ -211,6 +213,10 @@ function Workspace({
               now={now}
               realtimeVersion={realtimeVersion}
               navigate={(target) => {
+                if (target.page === 'Notes') {
+                  if (document.querySelector('dialog[open]')) return
+                  setNoteLink(old => ({ id: target.id, order: target.order, sequence: old.sequence + 1 }))
+                }
                 setSheet(false)
                 showPalette(false)
                 showCoin(false)
@@ -309,7 +315,7 @@ function Workspace({
               ) : page === 'Timers' ? (
                 <Timers />
               ) : page === 'Notes' ? (
-                <Notes />
+                <Notes key={noteLink.sequence} initialId={noteLink.id} showOrder={noteLink.order} />
               ) : page === 'Checklists' ? (
                 <Checklists />
               ) : page === 'Today' ? (

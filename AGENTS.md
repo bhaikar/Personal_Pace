@@ -1,8 +1,16 @@
 # Pace project handoff
 
-Last updated 2026-12-19. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-20. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Current checkpoint
+
+### Android Notes widget • Pace 1.2.0 (versionCode and minimum 4)
+
+Use the signed APK upgrade over the existing signed OnePlus app. Never uninstall for this upgrade. Check main and Signed Pace APK for the release status. Code 3 cannot receive this native widget through OTA. Keep interactive Focus Step D deferred.
+
+Notes → Widget order and the launcher Reorder link open the same list. Persist noteWidgetOrder through preference() and the existing offline queue. Both Home and the Android snapshot use noteCards() for up to three unpinned, live notes. Exclude pinned notes before ranking and serializing. Do not expose them through old shortcuts. The snapshot includes only note IDs, colors and bounded title and body previews. Pinning controls widget visibility only. Open Pace on the phone to sync changes from other devices.
+
+Local checks passed 100 web tests, strict production build, code 4 guard, Capacitor sync, Android debug unit tests and APK assembly. On a separate Android 15 emulator with synthetic notes, tested drag ordering, moving down, row taps, and replacing a newly pinned note with the next eligible one. Restored regular web assets and rebuilt. OnePlus installation and live desktop-to-phone ordering remain to be verified. See README.md under Widgets.
 
 ### Live OTA and signed Android releases verified on the OnePlus
 

@@ -45,6 +45,13 @@ Browser alerts need an open app. Sound and notifications depend on browser permi
 
 ## Widgets
 
+### Notes for Android
+
+1. [Update to Pace 1.2.0 or newer](download.md). In **Notes → Widget order**, drag the handles up or down or use the arrows. Changes save as you move. The first three unpinned notes appear on both Pace Home and your Android widget. Until you choose an order, the newest notes appear first. Once you arrange them, new notes follow the ordered list. Editing a note does not promote it.
+2. Choose **Notes → Add widget** or long-press the phone home screen and choose **Widgets → Pace → Notes**. Resize the widget as needed. Tap a row to edit its note or **Reorder** to open the list in Pace.
+3. Pin a visible note and check that the next unpinned note takes its place. If you pin all notes, the widget shows an empty message. Pinning hides previews from widgets only. Notes remain available in Pace and its backups. Anyone who can see your home screen can read the displayed previews.
+4. Try changing the order offline, then reconnect. The order syncs as a single preference. If you pin or move a note on another device, open Pace on your phone and allow it to sync before checking the launcher.
+
 ### Today’s Focus for Android
 
 1. Install a build from Step C or later with a compatible signer. Open **More → Today → Add widget** and approve placement. Alternatively, long-press the home screen and choose **Widgets → Pace → Today’s Focus**. The card starts at 4×2 and supports resizing.
@@ -62,13 +69,13 @@ To test navigation, tap the widget while Pace is in the background. Repeat after
 
 ### Local data bridge
 
-The Android app saves a private, offline snapshot of the selected task, planner count, goal progress, focus length, whether a Pomodoro exists, theme and update time. Signing out clears it. Widgets read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
+The Android app saves a private, offline snapshot of up to three unpinned notes (ID, color, title and excerpt limited to 72 characters each for text), the selected task, planner count, goal progress, focus length, whether a Pomodoro exists, theme and update time. Signing out clears it. Widgets read this snapshot without connecting to Supabase. Open Pace to pick up remote changes while the app is closed. The widget prioritizes today's first pinned task, then the earliest incomplete task due today or overdue. Home still prefers the next scheduled task.
 
 To check the bridge on a debug installation, sign in, pin a task for today, then return to the Android home screen. Run `adb shell run-as com.personal.pace ls -l shared_prefs/pace_widgets.xml` to check the file timestamp without printing private data. Edit the pinned title and repeat. The timestamp should advance.
 
 ## Live updates
 
-Android only. The first release baseline is `com.personal.pace` version **1.1.0**, Android **versionCode 3**, minimum **3**. `package.json` owns these values. GitHub adds the workflow run number to identify each immutable bundle, for example `1.1.0+42`. Open **More → Settings → Updates** for the active bundle and channel, Android code, build date, selected channel and last check. Vercel continues serving the PC site and its service worker separately.
+Android only. The current release is `com.personal.pace` version **1.2.0**, Android **versionCode 4**, minimum **4**. `package.json` owns these values. GitHub adds the workflow run number to identify each immutable bundle, for example `1.2.0+42`. Open **More → Settings → Updates** for the active bundle and channel, Android code, build date, selected channel and last check. Vercel continues serving the PC site and its service worker separately.
 
 | Change | Delivery |
 | --- | --- |

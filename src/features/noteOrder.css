@@ -1,0 +1,39 @@
+.note-order {
+  max-height: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+.note-position {
+  display: grid;
+  grid-template-columns: 44px 2ch minmax(0, 1fr) 44px 44px;
+  gap: 4px;
+  height: 60px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.note-position span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-position b {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.note-position[data-visible='true'] b {
+  color: var(--accent-text);
+}
+.note-position:nth-child(3) {
+  border-color: var(--accent-text);
+}
+.note-position[data-dragging='true'] {
+  background: var(--inset);
+}
+.note-position .note-grip {
+  touch-action: none;
+  cursor: grab;
+}
+.note-position button:disabled {
+  opacity: 0.35;
+}

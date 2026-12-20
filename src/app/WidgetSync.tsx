@@ -9,6 +9,7 @@ import { start } from '../lib/timers'
 import { isNative } from '../platform'
 
 interface Bridge {
+  pinNotes(): Promise<{ requested: boolean }>
   pinFocus(): Promise<{ requested: boolean }>
   pinJar(): Promise<{ requested: boolean }>
   publish(options: { snapshot?: string }): Promise<void>
@@ -18,6 +19,12 @@ interface Bridge {
   ): Promise<PluginListenerHandle>
 }
 const bridge = registerPlugin<Bridge>('WidgetBridge')
+
+export async function pinNotes(report: (message: string) => void) {
+  const result = await bridge.pinNotes().catch(() => null)
+  if (!result?.requested)
+    report('Long-press your home screen and choose Widgets → Pace → Notes.')
+}
 
 export async function pinJar(report: (message: string) => void) {
   const result = await bridge.pinJar().catch(() => null)

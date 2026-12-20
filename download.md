@@ -4,6 +4,12 @@
 
 Sign in to GitHub with access to this private repository. The first signed release is [Pace 1.1.0, Android versionCode 3](https://github.com/bhaikar/Personal_Pace/releases/tag/android-v1.1.0-3). Older `Pace-debug.apk` builds use a different signing certificate.
 
+## Updating an existing signed release
+
+The Notes widget requires Pace 1.2.0 (Android versionCode 4) or newer. Finish edits and timers, open the latest signed APK above and tap **Update**. Keep your installed app and data. If Android refuses the update, stop and check the signing certificate instead of uninstalling.
+
+Open **Notes → Widget order**, drag the notes into place, then select **Add widget** in Notes. The first three unpinned notes can show previews on your phone home screen. Pin anything you want to keep off the widget.
+
 ## Moving from the debug app
 
 1. Download the signed APK first. Finish timers, save drafts and confirm the latest phone changes are visible on your PC.

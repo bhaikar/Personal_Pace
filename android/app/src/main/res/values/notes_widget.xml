@@ -1,0 +1,7 @@
+<resources>
+    <string name="notes_widget">Notes</string>
+    <string name="notes_description">Your first three unpinned notes in your chosen order.</string>
+    <string name="notes_reorder">Reorder</string>
+    <string name="notes_empty">No unpinned notes. Tap to open Notes.</string>
+    <string name="notes_preview">Up to three notes</string>
+</resources>
