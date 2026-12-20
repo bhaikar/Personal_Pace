@@ -4,6 +4,9 @@ Last updated 2026-12-20. Read this file before continuing. Use README.md for Sup
 
 ## Current checkpoint
 
+**V4 Calendar A5** Part A complete in code. See README → Integrations for manual owner SQL, CLI 3.7.0 link, secrets, deploy and device steps. Do not run hosted migrations. No Vercel deployment needed. 104 web tests, 9 Deno tests, 6 Android unit tests, native guard, production web build and debug APK passed. Local Google public holiday fetch returned seven events. Simulated Edge tests at 375 and 1280 px covered Settings, calendar, event-to-task link, Up next, mobile timeline, offline reload and cache removal. Hosted Edge DNS/TLS, real private feeds, cross-device Realtime and OnePlus UI unverified. Uses existing native code 4. Stop here until the owner explicitly requests Part B. Focus widget Step D still deferred.
+
+
 **V4 Calendar A4** Calendar appears in More, desktop navigation and :calendar. Keep the Pace event reference line in task notes to retain the in-app link. All-day events use local midnight for tasks. Web tests, guard, web and Android builds and synthetic dark mobile and light desktop event details, task draft, link and offline viewing passed.
 
 

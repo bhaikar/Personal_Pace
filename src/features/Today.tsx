@@ -1,3 +1,6 @@
+import { useCalendar, lastUpdated } from '../data/calendar'
+import { agenda, eventStart } from '../lib/calendar'
+import { EventTile } from './calendar/Calendar'
 import { Button, Panel, Stat } from '../app/ui'
 import { isNative } from '../platform'
 import { pinFocus } from '../app/WidgetSync'
@@ -22,6 +25,8 @@ import { newTask, type Task } from '../data/model'
 export function Today({ now }: { now: Date }) {
   const w = useWorkspace(),
     today = dayKey(now)
+  const calendar = useCalendar()
+  const meetings = agenda(calendar.events, now)
   const open = w.data.tasks.filter((t) => !t.deleted_at && t.status !== 'done')
   const planned = open
     .filter((t) => inPlanner(t, now))
@@ -216,12 +221,23 @@ export function Today({ now }: { now: Date }) {
           <p className="timeline-hint">
             Drop a task or tap an hour to plan it.
           </p>
+          {calendar.sources.some((s) => s.enabled) && (
+            <div className="tool-stack calendar-blocks">
+              <small>
+                Calendar · Read only · {calendar.offline ? 'Offline · ' : ''}
+                {lastUpdated(calendar.sources)}
+              </small>
+              {meetings.filter((e) => e.all_day).map((e) => (
+                <EventTile key={e.id} event={e} />
+              ))}
+            </div>
+          )}
           <div
             className="hours"
             ref={(el) => {
               if (el && !el.dataset.positioned) {
-                el.scrollTop =
-                  Math.max(0, Math.min(17, now.getHours() - 1)) * 54
+                const hour = el.children[Math.max(0, now.getHours() - 1)]
+                if (hour) el.scrollTop = hour.getBoundingClientRect().top - el.getBoundingClientRect().top
                 el.dataset.positioned = 'true'
               }
             }}
@@ -265,6 +281,10 @@ export function Today({ now }: { now: Date }) {
                       <b>now</b>
                     </span>
                   )}
+                  {meetings
+                    .filter((e) => !e.all_day && (dayKey(eventStart(e)) < today
+                      ? 0 : eventStart(e).getHours()) === h)
+                    .map((e) => <EventTile key={e.id} event={e} />)}
                   {blocks
                     .filter(
                       (t) =>

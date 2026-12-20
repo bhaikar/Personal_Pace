@@ -2,6 +2,58 @@
 
 A personal task manager and daily planner built for a static Vercel site and a hosted Supabase project.
 
+## Integrations
+
+### Calendar setup for the owner
+
+Calendar runs on the existing Android app, the PC development site and Supabase. Vercel is optional. The Android app can refresh with the PC turned off. An internet connection is needed to connect, refresh, change or disconnect feeds. The rest of Pace works before Calendar is configured.
+
+1. Sign in to [Supabase](https://supabase.com/dashboard), choose **Pace** and confirm the project reference is `lbmddwfgkpyasseczzoc`. Click **SQL Editor → New query**. Open [integrations-calendar.sql](supabase/integrations-calendar.sql), click **Raw** if viewing it on GitHub, copy the entire file, paste it into the empty editor and click **Run** once. The script creates the four tables, indexes, triggers, rate limiter and transactional sync function. It does not run any previous migrations. Do not run `db push`.
+2. Open **Table Editor → public**. Check RLS is enabled for all four new tables. Only `calendar_sources` and `calendar_events` should have owner SELECT policies. Under **Database → Publications → supabase_realtime**, confirm these two tables are enabled. Leave `calendar_source_secrets` and `integration_rate_limits` out of Realtime. The SQL configures this automatically.
+3. On Windows, open the project folder in File Explorer, right-click the folder background and choose **Open in Terminal**. Choose PowerShell. Run the commands below one at a time. The first npx command downloads the pinned [Supabase CLI](https://supabase.com/docs/reference/cli/introduction) into npm's cache. No global install or Docker is required. At login, approve the CLI in your browser and complete any verification prompt in the terminal. If linking prompts for the database password, enter it only in the terminal.
+
+```powershell
+Set-Location 'D:\PROJECT\PROJECT\Personal-analytic'
+node --version
+npx.cmd --yes supabase@3.7.0 --version
+npx.cmd --yes supabase@3.7.0 login
+npx.cmd --yes supabase@3.7.0 link --project-ref lbmddwfgkpyasseczzoc
+```
+
+4. In **Edge Functions → Secrets**, first check whether `PACE_INTEGRATIONS_KEY` exists. **Skip generation and upload if it exists.** Replacing this key makes existing links unreadable. On first setup, generate a 32-byte key using the following commands. This writes a new file in your Windows profile outside the repository. Back it up in your password manager or encrypted storage, then remove the unencrypted file after confirming upload. Keep the key out of chat, shell history, screenshots and all Vite variables.
+
+```powershell
+node -e "const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'); fs.writeFileSync(path.join(os.homedir(),'pace-integrations.env'),'PACE_INTEGRATIONS_KEY='+crypto.randomBytes(32).toString('base64')+'\n',{flag:'wx',mode:0o600})"
+npx.cmd --yes supabase@3.7.0 secrets set --env-file "$HOME\pace-integrations.env"
+```
+
+5. Check that the secret **name** appears in the dashboard. Supabase supplies the project URL and service role to the functions. Leave `PACE_WEB_ORIGIN` unset for now. The exact origin list in [security.ts](supabase/functions/_shared/security.ts) contains `http://localhost:5173`, `http://127.0.0.1:5173` and Android's `https://localhost`. If you later deploy the PC site, run `npx.cmd --yes supabase@3.7.0 secrets set PACE_WEB_ORIGIN=https://your-project.vercel.app` with the actual stable HTTPS origin and no trailing slash. No wildcard origins or external feed hosts are needed in the browser.
+6. From the same folder, deploy each function. Leave JWT verification enabled. The gateway check is followed by an Auth user lookup inside the handler. See [Supabase authorization](https://supabase.com/docs/guides/functions/auth-headers), [secrets](https://supabase.com/docs/guides/functions/secrets) and [deployment](https://supabase.com/docs/guides/functions/deploy).
+
+```powershell
+npx.cmd --yes supabase@3.7.0 functions deploy calendar-add --use-api
+npx.cmd --yes supabase@3.7.0 functions deploy calendar-sync --use-api
+npx.cmd --yes supabase@3.7.0 functions deploy calendar-remove --use-api
+npx.cmd --yes supabase@3.7.0 functions list
+```
+
+7. Open **Edge Functions → Functions** and check all three names are active. GitHub OTA updates the client independently. Repeat the appropriate deploy command after changing server code. A client update alone cannot install tables or deploy these functions.
+
+### Test on PC and Android
+
+1. Run `npm.cmd run dev -- --port 5173 --strictPort`. Open [Pace locally](http://localhost:5173), sign in and select **Settings → Integrations → Calendar → Connect**. Name the source, select a color and paste a subscription URL in the masked field. Test with a non-sensitive calendar first. Use an ICS subscription address that can be fetched without signing in or cookies. A normal calendar webpage will fail. Do not make a private calendar public for this test.
+2. Confirm the masked hostname and last update. Try **Refresh**, **Edit** and the **Enabled** checkbox. Add a second source in a different color. Open **Calendar** in the sidebar or press Ctrl+K, enter `:calendar` and press Enter. Compare a recurring event, exception and all-day date with the original. Select an event, choose **Create task from event**, confirm the due time, then save. Open the task and choose **Open calendar event**. Keep the Pace event reference in the notes. The link requires the occurrence to remain available. All-day tasks use local midnight.
+3. On Android, check **More → Settings → Updates**. Use a signed [APK with versionCode 4 or newer](download.md), select **production**, tap **Check now**, finish edits and timers, then restart to update if offered. Open **More → Calendar** with the same account. Confirm the source added on PC appears. Check Home's **Up next** and **More → Today → Day timeline** against the agenda. Tap a calendar block to see details. Drag a task onto another hour and confirm only the task changes.
+4. After one successful refresh, switch to airplane mode and reopen Pace. Check cached events and **Offline · Last updated**. Create a task, reconnect and check it reaches the PC once. Edit a source color on the PC with the phone open. Disconnect the test calendar and confirm it disappears from Calendar, Home and Today on both devices. User-created tasks stay intact. If a device is offline it clears the cached data on its next successful sync.
+5. For automated checks use `npm.cmd test`, `npm.cmd run guard` and `npm.cmd run cap:sync` before Gradle. From `supabase/functions` with Deno 2 installed run `deno check **/index.ts` and `deno test --allow-env --allow-read --allow-sys`. The Edge tests use synthetic data and do not need a production key.
+
+### Calendar limits and privacy
+
+- Private ICS links act like passwords. Only the Connect request carries the link from the app. AES-GCM binds the encrypted value to its source and owner. No URL is saved in the offline queue or returned by the function. Only the hostname followed by `/…` is displayed. The server reads calendars, never edits them. Disconnect removes the stored secret and cached events. Revoke the original link at the provider if it was exposed.
+- Event titles, times, locations and up to 300 characters of notes are readable by the owner through RLS and cached on signed-in devices. Protect the device. Calendar backup metadata contains source ID, name, color, enabled state and last sync only. Restoring a backup does not reconnect calendars. User-created tasks remain ordinary task data.
+- Sync runs on open, foreground, reconnect, manual refresh and every 15 minutes while visible. The last good calendar stays visible on errors. Google and other ICS publishers can lag for hours. The server accepts HTTPS on port 443, converts webcal to HTTPS, checks every DNS result, pins the connection to a validated address and permits up to three checked redirects within 10 seconds and 5 MiB. No credentials in the authority, local addresses, literal IP hosts or login pages. Hosted runtimes must support the DNS and TLS APIs. Failures do not bypass these controls.
+- The rolling window is seven days back through 60 days ahead. Over 2,000 occurrences or excessive recurrence work triggers an error instead of a partial replacement. UTC instants display locally. All-day dates stay on their original calendar day. Floating times use the feed timezone when supplied and UTC otherwise. Home shows the next three starts and a free-until line when the next start is over an hour away and no timed event is running. The limiter allows six adds and 30 each of sync and remove per account per minute. Sync requests are per source.
+
 ## Appearance
 
 Pace opens with **Slate** and follows the system color mode. Under **Settings → Appearance** select dark, light or system. Slate uses rounded charcoal or light cards with blue highlights. **Terminal** uses compact corners, tinted surfaces and green highlights. Accent **Default** follows the preset. Explicit blue, green, amber and cyan overrides apply to both presets. Preset, mode and accent sync independently.

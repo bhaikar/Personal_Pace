@@ -63,15 +63,20 @@ function expand(text: string, now: number) {
     const base = components.find((c) => !c.hasProperty('recurrence-id'))
     const status = (c: Component) => value(c, 'status').toLowerCase()
     if (base && status(base) === 'cancelled') continue
-    const tz = base ? zone(base, 'dtstart') : ''
+    const tz = (base ? zone(base, 'dtstart') : '') ||
+      value(calendar, 'x-wr-timezone')
     const keys = new Set<number>()
+    const durations = new Map<Component, number>()
     const add = (c: Component, t: Time, key: number) => {
-      const event = new ICAL.Event(c, { exceptions: [] })
       const local = zone(c, 'dtstart') || tz
-      const start = instant(t, local)
-      const endTime = event.endDate
-      const duration = instant(endTime, zone(c, 'dtend') || local) -
-        instant(event.startDate, local)
+      const start = c === base ? key : instant(t, local)
+      let duration = durations.get(c)
+      if (duration === undefined) {
+        const event = new ICAL.Event(c, { exceptions: [] })
+        duration = instant(event.endDate, zone(c, 'dtend') || local) -
+          instant(event.startDate, local)
+        durations.set(c, duration)
+      }
       const end = start + duration
       if (!Number.isFinite(end) || duration < 0) throw invalid()
       if (start >= max || end < min) return

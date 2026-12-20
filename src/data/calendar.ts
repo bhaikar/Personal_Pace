@@ -58,7 +58,7 @@ export function lastUpdated(sources: CalendarSource[]) {
     : 'Not synced yet'
 }
 const messages: Record<string, string> = {
-  invalid_link: 'Invalid or private link. Check the secret ICS address.',
+  invalid_link: 'Invalid calendar link. Check the secret ICS address.',
   invalid_input: 'Check the name, color and calendar link.',
   too_large: 'This feed exceeds 5 MB.',
   unreachable: 'Calendar unreachable. Try again later.',
@@ -190,10 +190,8 @@ export function useCalendarStore(owner: string) {
       }
       active = true
       setOffline(false)
-      if (cmd !== 'read') {
-        setBusy(true)
-        setError('')
-      }
+      setBusy(true)
+      if (cmd !== 'read') setError('')
       try {
         let failure = ''
         if (!cmd) {

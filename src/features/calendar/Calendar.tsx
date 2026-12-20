@@ -134,7 +134,7 @@ export function Calendar({ settings }: { settings: () => void }) {
       <header className="section-head">
         <h1>Calendar</h1>
         <Button onClick={settings}>
-          {sources.length ? 'Manage' : 'Connect calendar'}
+          {sources.length ? 'Manage' : 'Connect'}
         </Button>
       </header>
       <CalendarStatus />

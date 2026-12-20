@@ -43,6 +43,17 @@ Deno.test('all-day dates, notes, cancelled and outside-window events', async () 
   assert.equal(rows[0].end_at, '2026-03-10T00:00:00.000Z')
   assert.equal(rows[0].notes_snippet.length, 300)
 })
+Deno.test('floating times respect the calendar timezone and feeds redact links', async () => {
+  const rows = await parse(
+    event(
+      'DTSTART:20260309T090000\nDESCRIPTION:https://example.org/private',
+      'https://example.org/private',
+    ),
+    'X-WR-TIMEZONE:Asia/Kolkata',
+  )
+  assert.equal(rows[0].start_at, '2026-03-09T03:30:00.000Z')
+  assert(!JSON.stringify(rows).includes('private'))
+})
 Deno.test('embedded VTIMEZONE with a non-IANA name', async () => {
   const rows = await parse(
     event('DTSTART;TZID=PrivateZone:20260309T090000'),

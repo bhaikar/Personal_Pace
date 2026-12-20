@@ -1,3 +1,4 @@
+import { UpNext } from './calendar/UpNext'
 import { noteCards } from '../lib/noteWidget'
 import { HeroCard } from '../app/ui'
 import { dailyFocusTarget } from '../data/model'
@@ -117,7 +118,7 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
     }
   }
 }
-export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
+export function Home({ now, go }: { now: Date; go: (page: Widget | 'Calendar') => void }) {
   const { data, owner, save, add } = useWorkspace()
   const [editing, set] = useState(false)
   const priority = data.tasks.find(
@@ -326,6 +327,7 @@ export function Home({ now, go }: { now: Date; go: (page: Widget) => void }) {
         </button>
       </div>
       <div className="tools-grid dashboard">
+        <UpNext now={now} open={() => go('Calendar')} />
         {layout
           .filter(
             (w) =>

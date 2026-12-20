@@ -1,3 +1,16 @@
+.calendar-blocks {
+  margin-bottom: 12px;
+}
+.time-slot button.cal-event {
+  margin: 4px 0;
+  padding: 8px;
+}
+.cal-next button.cal-event {
+  padding: 8px 12px;
+}
+.cal-next button.cal-event small:last-child {
+  display: none;
+}
 .cal-layout {
   display: grid;
   gap: 12px;
@@ -13,7 +26,8 @@
   text-align: center;
   gap: 4px 0;
 }
-.cal-month button {
+.cal-layout .cal-month button {
+  border-radius: var(--tile);
   padding: 0;
   min-width: 0;
   min-height: 48px;
@@ -25,13 +39,13 @@
   border: 1px solid transparent;
   font-variant-numeric: tabular-nums;
 }
-.cal-month button[data-outside='true'] {
+.cal-layout .cal-month button[data-outside='true'] {
   color: var(--muted);
 }
-.cal-month button[aria-current='date'] {
+.cal-layout .cal-month button[aria-current='date'] {
   border-color: var(--accent-text);
 }
-.cal-month button[aria-pressed='true'] {
+.cal-layout .cal-month button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
 }
@@ -68,7 +82,7 @@ button.cal-event {
   .cal-layout {
     grid-template-columns: minmax(340px, 1.1fr) minmax(0, 1fr);
   }
-  .cal-month button {
+  .cal-layout .cal-month button {
     min-height: 60px;
   }
 }
