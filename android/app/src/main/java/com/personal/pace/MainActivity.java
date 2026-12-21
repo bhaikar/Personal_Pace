@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PaceUpdates.class);
         registerPlugin(PaceBarColors.class);
         registerPlugin(WidgetBridge.class);
+        registerPlugin(MusicBridge.class);
         super.onCreate(state);
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         // Channel sound and vibration are immutable after creation on Android.

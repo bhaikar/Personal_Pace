@@ -29,10 +29,19 @@ export type PlayerModel = {
   launch: (name: Launcher) => void
 }
 
-function Position({ track, readAt }: { track: Track; readAt: number }) {
+function Position({
+  track,
+  readAt,
+  active,
+}: {
+  track: Track
+  readAt: number
+  active: boolean
+}) {
   const [now, tick] = useState(readAt)
   useEffect(() => {
     if (
+      !active ||
       !track.playing ||
       track.buffering ||
       !track.duration ||
@@ -41,7 +50,7 @@ function Position({ track, readAt }: { track: Track; readAt: number }) {
       return
     const timer = setInterval(() => tick(performance.now()), 1000)
     return () => clearInterval(timer)
-  }, [track, readAt])
+  }, [track, readAt, active])
   const value = elapsed(track, now - readAt)
   if (value === null) return null
   return (
@@ -93,7 +102,9 @@ function Transport({ track, model }: { track: Track; model: PlayerModel }) {
 export function Player({
   model,
   open,
+  active = true,
 }: {
+  active?: boolean
   model: PlayerModel
   open?: () => void
 }) {
@@ -133,7 +144,7 @@ export function Player({
               )}
             </div>
           </div>
-          <Position track={track} readAt={model.readAt} />
+          <Position track={track} readAt={model.readAt} active={active} />
           <Transport model={model} track={track} />
           {!open && permitted(track, 'open') && (
             <Button

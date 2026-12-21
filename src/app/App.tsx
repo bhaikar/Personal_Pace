@@ -12,6 +12,7 @@ import {
   BarChart3,
   Target,
   CalendarDays,
+  Music2,
   CloudCheck,
   CloudOff,
   RefreshCw,
@@ -22,6 +23,7 @@ import {
   ClipboardList,
 } from 'lucide-react'
 import { Auth, Brand, ResetPassword, useIdentity } from '../features/Auth'
+import { NowPlaying } from '../features/music/Music'
 import { Calendar } from '../features/calendar/Calendar'
 import { Settings } from '../features/Settings'
 import { useTheme, useSharedAppearance } from './theme'
@@ -53,6 +55,7 @@ const links = {
   Home: House,
   Today: CalendarDays,
   Calendar: CalendarDays,
+  'Now Playing': Music2,
   Tasks: ListChecks,
   Goals: Target,
   Notes: NotebookPen,
@@ -67,7 +70,9 @@ const links = {
 }
 type Page = keyof typeof links
 const tabs: Page[] = ['Home', 'Tasks', 'Goals', 'Notes', 'More']
-const pages = Object.keys(links) as Page[]
+const pages = (Object.keys(links) as Page[]).filter(
+  (p) => p !== 'Now Playing' || isNative()
+)
 function Workspace({
   owner,
   ...appearance
@@ -250,6 +255,7 @@ function Workspace({
                     'Notes',
                     'More',
                     'Calendar',
+                    ...(isNative() ? ['Now Playing'] : []),
                     'Timers',
                     'Study',
                     'Settings',
@@ -307,11 +313,13 @@ function Workspace({
                 :_
               </Button>
               {page !== 'Home' && (
-                <div className="path">~/pace/{page.toLowerCase()}</div>
+                <div className="path">~/pace/{page === 'Now Playing' ? 'music' : page.toLowerCase()}</div>
               )}
               {error && <p role="alert">{error}</p>}
               {page === 'Home' ? (
                 <Home now={now} go={setPage} />
+              ) : page === 'Now Playing' ? (
+                <NowPlaying />
               ) : page === 'Calendar' ? (
                 <Calendar settings={() => setPage('Settings')} />
               ) : page === 'Clocks' ? (
@@ -390,7 +398,11 @@ function Workspace({
                   'Drop a coin': () => showCoin(true),
                   ...Object.fromEntries(
                     pages.map((p) => [
-                      p === 'Calendar' ? ':calendar' : p,
+                      p === 'Calendar'
+                        ? ':calendar'
+                        : p === 'Now Playing'
+                        ? ':music · Now Playing'
+                        : p,
                       () => (p === 'More' ? setSheet(true) : setPage(p)),
                     ])
                   ),

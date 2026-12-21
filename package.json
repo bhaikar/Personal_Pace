@@ -1,9 +1,9 @@
 {
   "name": "pace-planner",
   "private": true,
-  "version": "1.2.0",
-  "nativeVersionCode": 4,
-  "minNativeVersionCode": 4,
+  "version": "1.3.0",
+  "nativeVersionCode": 5,
+  "minNativeVersionCode": 5,
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

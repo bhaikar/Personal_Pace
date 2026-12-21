@@ -6,6 +6,8 @@ Sign in to GitHub with access to this private repository. The first signed relea
 
 ## Updating an existing signed release
 
+[Now Playing](README.md#now-playing-on-android) requires Pace 1.3.0 (Android versionCode 5) or newer. Install the signed APK to add the Android integration, then use **More → Settings → Integrations → Now Playing → Connect**. Notification access is optional.
+
 The Notes widget requires Pace 1.2.0 (Android versionCode 4) or newer. Finish edits and timers, open the latest signed APK above and tap **Update**. Keep your installed app and data. If Android refuses the update, stop and check the signing certificate instead of uninstalling.
 
 Open **Notes → Widget order**, drag the notes into place, then select **Add widget** in Notes. The first three unpinned notes can show previews on your phone home screen. Pin anything you want to keep off the widget.

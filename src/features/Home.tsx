@@ -1,3 +1,5 @@
+import { isNative } from '../platform'
+import { NowPlayingCard } from './music/Music'
 import { UpNext } from './calendar/UpNext'
 import { noteCards } from '../lib/noteWidget'
 import { HeroCard } from '../app/ui'
@@ -118,7 +120,7 @@ function WidgetBody({ name, now }: { name: Widget; now: Date }) {
     }
   }
 }
-export function Home({ now, go }: { now: Date; go: (page: Widget | 'Calendar') => void }) {
+export function Home({ now, go }: { now: Date; go: (page: Widget | 'Calendar' | 'Now Playing') => void }) {
   const { data, owner, save, add } = useWorkspace()
   const [editing, set] = useState(false)
   const priority = data.tasks.find(
@@ -327,6 +329,7 @@ export function Home({ now, go }: { now: Date; go: (page: Widget | 'Calendar') =
         </button>
       </div>
       <div className="tools-grid dashboard">
+        {isNative() && <NowPlayingCard open={() => go('Now Playing')} />}
         <UpNext now={now} open={() => go('Calendar')} />
         {layout
           .filter(

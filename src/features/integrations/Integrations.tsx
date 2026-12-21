@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { isNative } from '../../platform'
+import { MusicSettings } from '../music/Music'
 import { CalendarDays, RefreshCw } from 'lucide-react'
 import { z } from 'zod'
 import { Card, Button, Input } from '../../app/ui'
@@ -206,6 +208,7 @@ export function Integrations() {
           Read-only ICS feeds can lag. Google may take hours to publish changes.
         </small>
       </Card>
+      {isNative() && <MusicSettings />}
       {form && (
         <SourceForm
           source={form === 'new' ? undefined : form}

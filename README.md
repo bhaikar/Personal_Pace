@@ -4,6 +4,18 @@ A personal task manager and daily planner built for a static Vercel site and a h
 
 ## Integrations
 
+### Now Playing on Android
+
+1. Install the [signed APK](download.md) for Pace 1.3.0 (versionCode 5) or newer over your signed release. Choose **Update**. An OTA bundle alone cannot add the Android media bridge. Keep the installed app if an upgrade fails.
+2. Open **More → Settings → Integrations → Now Playing → Connect**. Review Android’s notification access warning for **Pace music** and allow it only if comfortable. If the device opens a list, select Pace. Return to Pace and check for **Connected**.
+3. Start playback in Spotify, YouTube Music or another player on **this phone**. Return to Home, scroll to **Now Playing** and tap its heading. You can also open **More → Now Playing** or search for `:music`. Check the song, cover and position. Try pause, resume, next, previous and opening the source app. Switch players to check that the active session wins. Stop all sessions to see **Nothing playing**.
+4. In Settings, **Disconnect** hides the Home card and stops using media sessions for this Pace account on this device. Use **Manage access** to revoke Android’s separate, device-wide grant. To test denial, return to Pace with the grant off. Reconnecting should offer the permission screen again.
+5. On PC, run `npm.cmd run dev`, open the local address and check Home, More or the command palette, and Settings. Calendar stays available. Now Playing is Android-only. No desktop setup is required.
+
+Pace uses [Android media sessions](https://developer.android.com/reference/android/media/session/MediaSessionManager) and requires no Spotify developer account, Premium subscription, OAuth, Edge Function, SQL or additional network access. It controls an existing session. Each player decides whether it can play in the background, whether it exposes a session, artwork and duration, and which commands are available. Account restrictions still apply. Android ranks sessions and Pace prioritizes playing, then buffering, then paused. A player may keep a paused session available after you leave it.
+
+**Privacy** · Notification access is a broad Android permission. Pace ignores notification contents. Only the opt-in flag is stored locally. Song information and bounded embedded artwork stay in memory, outside JSON backups, sync and widgets. No remote artwork URLs are fetched. While the card or screen is visible, session events update it and Pace rechecks every five seconds while playing or fifteen seconds otherwise. Leaving the screen or backgrounding Pace stops monitoring. Android may keep the permission service bound until you revoke access.
+
 ### Calendar setup for the owner
 
 **Pace is already provisioned.** The owner installed the SQL and all three Calendar functions are active. To connect a calendar, skip to [Test on PC and Android](#test-on-pc-and-android). Do not generate another encryption key. The encrypted backup on the deployment PC is tied to the Windows user profile.
@@ -64,7 +76,7 @@ npx.cmd --yes supabase@3.7.0 functions list
 
 1. Run `npm.cmd run dev -- --port 5173 --strictPort`. Open [Pace locally](http://localhost:5173), sign in and select **Settings → Integrations → Calendar → Connect**. Name the source, select a color and paste a subscription URL in the masked field. Test with a non-sensitive calendar first. Use an ICS subscription address that can be fetched without signing in or cookies. A normal calendar webpage will fail. Do not make a private calendar public for this test.
 2. Confirm the masked hostname and last update. Try **Refresh**, **Edit** and the **Enabled** checkbox. Add a second source in a different color. Open **Calendar** in the sidebar or press Ctrl+K, enter `:calendar` and press Enter. Compare a recurring event, exception and all-day date with the original. Select an event, choose **Create task from event**, confirm the due time, then save. Open the task and choose **Open calendar event**. Keep the Pace event reference in the notes. The link requires the occurrence to remain available. All-day tasks use local midnight.
-3. On Android, check **More → Settings → Updates**. Use a signed [APK with versionCode 4 or newer](download.md), select **production**, tap **Check now**, finish edits and timers, then restart to update if offered. Open **More → Calendar** with the same account. Confirm the source added on PC appears. Check Home's **Up next** and **More → Today → Day timeline** against the agenda. Tap a calendar block to see details. Drag a task onto another hour and confirm only the task changes.
+3. On Android, check **More → Settings → Updates**. Use a signed [APK with versionCode 5 or newer](download.md), select **production**, tap **Check now**, finish edits and timers, then restart to update if offered. Open **More → Calendar** with the same account. Confirm the source added on PC appears. Check Home's **Up next** and **More → Today → Day timeline** against the agenda. Tap a calendar block to see details. Drag a task onto another hour and confirm only the task changes.
 4. After one successful refresh, switch to airplane mode and reopen Pace. Check cached events and **Offline · Last updated**. Create a task, reconnect and check it reaches the PC once. Edit a source color on the PC with the phone open. Disconnect the test calendar and confirm it disappears from Calendar, Home and Today on both devices. User-created tasks stay intact. If a device is offline it clears the cached data on its next successful sync.
 5. For automated checks use `npm.cmd test`, `npm.cmd run guard` and `npm.cmd run cap:sync` before Gradle. From `supabase/functions` with Deno 2 installed run `deno check **/index.ts` and `deno test --allow-env --allow-read --allow-sys`. The Edge tests use synthetic data and do not need a production key.
 
@@ -148,7 +160,7 @@ To check the bridge on a debug installation, sign in, pin a task for today, then
 
 ## Live updates
 
-Android only. The current release is `com.personal.pace` version **1.2.0**, Android **versionCode 4**, minimum **4**. `package.json` owns these values. GitHub adds the workflow run number to identify each immutable bundle, for example `1.2.0+42`. Open **More → Settings → Updates** for the active bundle and channel, Android code, build date, selected channel and last check. Vercel continues serving the PC site and its service worker separately.
+Android only. The current release is `com.personal.pace` version **1.3.0**, Android **versionCode 5**, minimum **5**. `package.json` owns these values. GitHub adds the workflow run number to identify each immutable bundle, for example `1.3.0+42`. Open **More → Settings → Updates** for the active bundle and channel, Android code, build date, selected channel and last check. Vercel continues serving the PC site and its service worker separately.
 
 | Change | Delivery |
 | --- | --- |

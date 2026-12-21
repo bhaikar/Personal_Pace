@@ -4,4 +4,5 @@
     <string name="title_activity_main">Pace</string>
     <string name="package_name">com.personal.pace</string>
     <string name="custom_url_scheme">com.personal.pace</string>
+    <string name="music_listener">Pace music</string>
 </resources>
