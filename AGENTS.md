@@ -1,8 +1,10 @@
 # Pace project handoff
 
-Last updated 2026-12-21. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
+Last updated 2026-12-22. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Current checkpoint
+
+**Part B1 · Universal Android player** The owner chose Android media sessions for Spotify Free, YouTube Music and other players. Skip Spotify OAuth, server tables and PC playback. The player views and capability rules are staged without enabling them on versionCode 4. Run `npm.cmd test -- tests/playback.test.tsx` for play state, timing, privacy and restricted commands. Keep media data off disk, out of backups and out of sync. Part C and interactive Focus Step D remain deferred.
 
 **V4 Calendar hosted deployment · 2026-12-21** The owner ran the SQL and reported success. Do not reapply it or regenerate the existing PACE_INTEGRATIONS_KEY. The local backup at `$HOME\pace-calendar-key.dpapi` is protected by the current Windows account. Keep it outside Git. Use the explicit Pace project ref with a temporary scoped token for future deployment. The saved CLI login targets a different project. The deployment process cleared its token and asked the owner to revoke it.
 

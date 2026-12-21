@@ -1,0 +1,98 @@
+.music-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.music-link svg:last-child {
+  margin-left: auto;
+}
+.music-full {
+  width: min(100%, 460px);
+  margin-inline: auto;
+  gap: 16px;
+  text-align: center;
+}
+.music-info,
+.music-label {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.music-label {
+  gap: 4px;
+}
+.music-label strong {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.music-mini .music-info {
+  grid-template-columns: 76px minmax(0, 1fr);
+}
+.music-mini .music-label > * {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-full .music-label strong {
+  font-size: 1.375rem;
+}
+.music-sleeve {
+  background: var(--inset);
+  color: var(--accent-text);
+  border: 3px solid var(--line);
+  border-radius: var(--tile);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.music-sleeve img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+.music-full .music-sleeve {
+  width: min(100%, 35dvh, 296px);
+  margin: 0 auto;
+}
+.music-position .meter {
+  width: 100%;
+  display: block;
+}
+.music-position div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.music-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.music-transport button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: var(--inset);
+  color: var(--text);
+}
+.music-transport .music-main {
+  width: 56px;
+  height: 56px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+.music-transport button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.music-card .feed-actions {
+  justify-content: center;
+}
