@@ -1,5 +1,7 @@
 # Pace project handoff
 
+**Start every new session by reading [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).** It covers the application baseline, verified releases, setup, missing schema scripts and pending decisions. Check the current branch and the owner's latest instructions before acting on older entries below.
+
 Last updated 2026-12-22. Read this file before continuing. Use README.md for Supabase dashboard setup, checkpoint smoke tests, and Vercel deployment instructions. Check current files and remote state before acting on this snapshot.
 
 ## Current checkpoint
